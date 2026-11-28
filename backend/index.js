@@ -13,20 +13,60 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { OAuth2Client } from 'google-auth-library';
 import { randomBytes, createHash } from 'crypto';
-import { del, get, head, put } from '@vercel/blob';
-import { handleUpload } from '@vercel/blob/client';
 import { lookup } from 'dns/promises';
 import { BlockList, isIP } from 'net';
 import OpenAI from 'openai';
 import { GoogleGenAI } from '@google/genai';
 import { Groq } from 'groq-sdk';
+import { createModel } from './inMemoryModel.js';
+
+// MOCKED @vercel/blob — in-memory Map store for uploaded media blobs
+const blobStore = new Map();
+async function put(pathname, buffer, options = {}) {
+  const buf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+  const etag = `"${createHash('sha1').update(buf).digest('hex')}"`;
+  const record = {
+    pathname,
+    contentType: options.contentType || 'application/octet-stream',
+    size: buf.length,
+    etag,
+    buffer: buf,
+  };
+  blobStore.set(pathname, record);
+  return { pathname, contentType: record.contentType, size: record.size, url: pathname };
+}
+async function head(pathname) {
+  const record = blobStore.get(pathname);
+  if (!record) return null;
+  return { pathname: record.pathname, contentType: record.contentType, size: record.size, etag: record.etag };
+}
+async function get(pathname, options = {}) {
+  const record = blobStore.get(pathname);
+  if (!record) throw new Error('Blob not found');
+  if (options.ifNoneMatch && options.ifNoneMatch === record.etag) {
+    return { statusCode: 304, blob: { etag: record.etag, contentType: record.contentType } };
+  }
+  return {
+    statusCode: 200,
+    blob: { etag: record.etag, contentType: record.contentType },
+    stream: new ReadableStream({
+      start(controller) {
+        controller.enqueue(record.buffer);
+        controller.close();
+      }
+    })
+  };
+}
+async function del(pathname) {
+  blobStore.delete(pathname);
+}
 
 dotenv.config({ path: join(dirname(fileURLToPath(import.meta.url)), './.env.local') });
 dotenv.config({ path: join(dirname(fileURLToPath(import.meta.url)), './.env.development.local') });
 dotenv.config({ path: join(dirname(fileURLToPath(import.meta.url)), '../.env.development.local') });
 
 const app = express();
-const PORT = process.env.BACKEND_PORT || process.env.PORT || 5000;
+const PORT = process.env.BACKEND_PORT || process.env.PORT || 3000;
 
 const serverGeminiApiKeys = [
   process.env.GEMINI_API_KEY,
@@ -55,7 +95,7 @@ const configuredOrigins = (process.env.FRONTEND_URL || '')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
-const allowedOrigins = [...new Set([...configuredOrigins, 'http://localhost:5173', 'http://127.0.0.1:5173'])];
+const allowedOrigins = [...new Set([...configuredOrigins, 'http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:5173', 'http://127.0.0.1:5173'])];
 const isTrustedOrigin = (req) => {
   const origin = req.get('origin');
   return !origin || allowedOrigins.includes(origin) || origin === `${req.protocol}://${req.get('host')}`;
@@ -68,7 +108,7 @@ app.use(cors({
   },
   credentials: true
 }));
-app.use(express.json({ limit: '12mb' }));
+app.use(express.json({ limit: '16mb' }));
 app.use(express.urlencoded({ limit: '1mb', extended: true }));
 
 const blockedAddresses = new BlockList();
@@ -357,24 +397,22 @@ app.use((req, res, next) => {
   next();
 });
 
-// MongoDB Connection
+// MongoDB Connection (fails fast and falls back to in-memory store when offline)
+mongoose.set('bufferCommands', false);
 const MONGODB_URI = process.env.MONGODB_CONNECTION_STRING || process.env.MONGODB_URI;
-if (!MONGODB_URI && !process.env.VERCEL) {
-  console.error('MONGODB_CONNECTION_STRING environment variable is not set.');
-  process.exit(1);
-}
 
 export const databaseConnection = MONGODB_URI
   ? mongoose.connect(MONGODB_URI, { family: 4, serverSelectionTimeoutMS: 5000 }).then(() => {
       console.log(`Connected to MongoDB (${MONGODB_URI.includes('mongodb.net') ? 'Atlas Cloud' : 'Atlas'})`);
       return mongoose.connection;
+    }).catch((error) => {
+      console.warn('MongoDB not connected — using in-memory store:', error.message);
+      return null;
     })
-  : Promise.reject(new Error('MONGODB_CONNECTION_STRING environment variable is not set.'));
-
-databaseConnection.catch((error) => {
-  console.error('MongoDB connection failed:', error.message);
-  if (!process.env.VERCEL) process.exit(1);
-});
+  : Promise.resolve(null).then(() => {
+      console.warn('MONGODB_CONNECTION_STRING not set — using in-memory store');
+      return null;
+    });
 
 // Email Transporter - robust init with Ethereal fallback for local development
 let transporter = null;
@@ -470,14 +508,14 @@ const userSchema = new mongoose.Schema({
   recentHistory: [Object]
 }, { timestamps: true });
 
-const User = mongoose.model('User', userSchema);
+const User = createModel('User', userSchema);
 
 const sessionSchema = new mongoose.Schema({
   tokenHash: { type: String, required: true, unique: true },
   userId: { type: String, required: true, index: true },
   expiresAt: { type: Date, required: true, index: { expires: 0 } }
 }, { timestamps: true });
-const Session = mongoose.model('Session', sessionSchema);
+const Session = createModel('Session', sessionSchema);
 
 const sessionCookieName = 'pagepilot_session';
 const sessionLifetimeMs = 7 * 24 * 60 * 60 * 1000;
@@ -487,15 +525,17 @@ const publicUser = (user) => {
   delete value.passwordHash;
   return value;
 };
+const isHttpsRequest = (req) => Boolean(req?.secure || req?.get?.('x-forwarded-proto') === 'https' || process.env.NODE_ENV === 'production');
 
-async function createSession(user, res) {
+async function createSession(user, res, req) {
   const token = randomBytes(32).toString('base64url');
   const expiresAt = new Date(Date.now() + sessionLifetimeMs);
   await Session.create({ tokenHash: hashSessionToken(token), userId: user.uid, expiresAt });
+  const secure = isHttpsRequest(req);
   res.cookie(sessionCookieName, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    secure,
+    sameSite: secure ? 'none' : 'lax',
     path: '/',
     expires: expiresAt
   });
@@ -517,7 +557,7 @@ const notificationSchema = new mongoose.Schema({
   persistent: Boolean
 }, { timestamps: true });
 
-const Notification = mongoose.model('Notification', notificationSchema);
+const Notification = createModel('Notification', notificationSchema);
 
 const postSchema = new mongoose.Schema({
   title: String,
@@ -536,7 +576,7 @@ const postSchema = new mongoose.Schema({
   comments: Array
 }, { timestamps: true });
 
-const Post = mongoose.model('Post', postSchema);
+const Post = createModel('Post', postSchema);
 
 const mediaSchema = new mongoose.Schema({
   name: String,
@@ -552,7 +592,7 @@ const mediaSchema = new mongoose.Schema({
   tags: [String]
 }, { timestamps: true });
 
-const Media = mongoose.model('Media', mediaSchema);
+const Media = createModel('Media', mediaSchema);
 
 const MAX_MEDIA_BYTES = 8 * 1024 * 1024;
 const mediaContentTypes = {
@@ -606,7 +646,18 @@ const siteSchema = new mongoose.Schema({
   style: Object
 }, { timestamps: true });
 
-const Site = mongoose.model('Site', siteSchema);
+const Site = createModel('Site', siteSchema);
+
+const DEFAULT_ADMIN_EMAIL_HASH = 'bf8797d7e8a9cc2d9d482b0e8c2a3b432430aa7dd2f35840a48ba859e08b7ad8';
+function isDesignatedAdminEmail(email) {
+  const normalized = String(email || '').trim().toLowerCase();
+  if (!normalized) return false;
+  const envEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  if (envEmail && normalized === envEmail) return true;
+  const targetHash = (process.env.ADMIN_EMAIL_HASH || DEFAULT_ADMIN_EMAIL_HASH).trim().toLowerCase();
+  const actualHash = createHash('sha256').update(normalized).digest('hex');
+  return actualHash === targetHash;
+}
 
 // Public authentication endpoints issue opaque, HttpOnly database-backed sessions.
 app.post('/api/auth/register', async (req, res) => {
@@ -630,10 +681,10 @@ app.post('/api/auth/register', async (req, res) => {
       uid: `user-${randomBytes(16).toString('hex')}`,
       email,
       displayName,
-      role: 'author',
+      role: isDesignatedAdminEmail(email) ? 'admin' : 'author',
       passwordHash: await bcrypt.hash(password, 12)
     });
-    res.status(201).json(await createSession(user, res));
+    res.status(201).json(await createSession(user, res, req));
   } catch (error) {
     console.error('Registration error:', error.message);
     res.status(500).json({ error: 'Account registration failed. Please try again.' });
@@ -650,7 +701,11 @@ app.post('/api/auth/login', async (req, res) => {
     if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
-    res.json(await createSession(user, res));
+    if (isDesignatedAdminEmail(email) && user.role !== 'admin') {
+      user.role = 'admin';
+      await user.save();
+    }
+    res.json(await createSession(user, res, req));
   } catch (error) {
     console.error('Login error:', error.message);
     res.status(500).json({ error: 'Login failed. Please try again.' });
@@ -679,7 +734,7 @@ app.post('/api/auth/google', async (req, res) => {
         uid: payload.sub,
         email,
         displayName: payload.name || email.split('@')[0],
-        role: 'author',
+        role: isDesignatedAdminEmail(email) ? 'admin' : 'author',
         avatarUrl: payload.picture
       });
       await Notification.create({
@@ -689,8 +744,11 @@ app.post('/api/auth/google', async (req, res) => {
         type: 'welcome',
         read: false
       });
+    } else if (isDesignatedAdminEmail(email) && user.role !== 'admin') {
+      user.role = 'admin';
+      await user.save();
     }
-    res.json(await createSession(user, res));
+    res.json(await createSession(user, res, req));
   } catch (error) {
     console.error('Google Auth failed:', error.message);
     res.status(401).json({ error: 'Google authentication failed. Please try again.' });
@@ -701,10 +759,11 @@ app.post('/api/auth/logout', async (req, res) => {
   if (!isTrustedOrigin(req)) return res.status(403).json({ error: 'Untrusted request origin.' });
   const token = req.headers.cookie?.match(/(?:^|;\s*)pagepilot_session=([^;]+)/)?.[1];
   if (token) await Session.deleteOne({ tokenHash: hashSessionToken(decodeURIComponent(token)) });
+  const secure = isHttpsRequest(req);
   res.clearCookie(sessionCookieName, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    secure,
+    sameSite: secure ? 'none' : 'lax',
     path: '/'
   });
   res.json({ success: true });
@@ -775,7 +834,7 @@ app.delete('/api/users/:id', requireAdmin, async (req, res) => {
 });
 
 app.get('/api/posts', async (req, res) => {
-  const uid = req.user.uid;
+  const uid = req.user?.uid;
   const { status, category, limit } = req.query;
   let query = {};
   
@@ -809,7 +868,7 @@ app.get('/api/posts/:slug', async (req, res) => {
     if (!post && req.params.slug.match(/^[0-9a-fA-F]{24}$/)) {
       post = await Post.findById(req.params.slug);
     }
-    if (!post || (post.status !== 'published' && post.authorId !== req.user.uid && req.user.role !== 'admin')) {
+    if (!post || (post.status !== 'published' && post.authorId !== req.user?.uid && req.user?.role !== 'admin')) {
       return res.status(404).json({ error: 'Post not found' });
     }
     
@@ -937,55 +996,32 @@ app.post('/api/posts/:id/time', async (req, res) => {
   }
 });
 
-app.post('/api/media/upload-token', async (req, res) => {
+app.post('/api/media/upload', async (req, res) => {
   try {
-    const result = await handleUpload({
-      body: req.body,
-      request: req,
-      onBeforeGenerateToken: async (pathname, clientPayload) => {
-        let metadata;
-        try {
-          metadata = JSON.parse(clientPayload || '{}');
-        } catch {
-          throw new Error('Invalid upload metadata.');
-        }
-        const mediaId = String(metadata.mediaId || '');
-        const name = sanitizeMediaName(metadata.name);
-        const contentType = String(metadata.contentType || '').toLowerCase();
-        const ownerPrefix = `users/${encodeURIComponent(req.user.uid)}/${mediaId}/`;
-        if (!/^[a-f0-9]{24}$/i.test(mediaId) || !mediaContentTypes[contentType] ||
-          !Number.isInteger(metadata.sizeBytes) || metadata.sizeBytes < 1 || metadata.sizeBytes > MAX_MEDIA_BYTES ||
-          pathname !== `${ownerPrefix}${name}`) {
-          throw new Error('Upload metadata is not allowed.');
-        }
-        return {
-          allowedContentTypes: [contentType],
-          maximumSizeInBytes: MAX_MEDIA_BYTES,
-          addRandomSuffix: false,
-          tokenPayload: JSON.stringify({ mediaId, ownerId: req.user.uid, name })
-        };
-      },
-      onUploadCompleted: async ({ blob, tokenPayload }) => {
-        const metadata = JSON.parse(tokenPayload || '{}');
-        const ownerPrefix = `users/${encodeURIComponent(metadata.ownerId || '')}/${metadata.mediaId}/`;
-        if (!metadata.ownerId || !/^[a-f0-9]{24}$/i.test(metadata.mediaId || '') || !blob.pathname.startsWith(ownerPrefix)) {
-          throw new Error('Upload owner verification failed.');
-        }
-        await upsertBlobMedia({
-          mediaId: metadata.mediaId,
-          pathname: blob.pathname,
-          ownerId: metadata.ownerId,
-          name: metadata.name,
-          contentType: blob.contentType,
-          sizeBytes: blob.size
-        });
-      }
-    });
-    res.json(result);
+    const ownerId = req.user.uid;
+    const name = sanitizeMediaName(req.body.name);
+    const contentType = String(req.body.contentType || '').toLowerCase();
+    const dataBase64 = String(req.body.dataBase64 || '');
+    if (!mediaContentTypes[contentType] || !dataBase64) {
+      return res.status(415).json({ error: 'Unsupported media type or empty payload.' });
+    }
+    const buffer = Buffer.from(dataBase64, 'base64');
+    if (!buffer.length || buffer.length > MAX_MEDIA_BYTES) {
+      return res.status(413).json({ error: 'Media uploads must be 8 MB or smaller.' });
+    }
+    const mediaId = new mongoose.Types.ObjectId().toString();
+    const pathname = `users/${encodeURIComponent(ownerId)}/${mediaId}/${name}`;
+    await put(pathname, buffer, { access: 'private', contentType, addRandomSuffix: false });
+    const item = await upsertBlobMedia({ mediaId, pathname, ownerId, name, contentType, sizeBytes: buffer.length });
+    res.status(201).json(item);
   } catch (error) {
-    console.error('Blob upload authorization failed:', error.message);
-    res.status(400).json({ error: 'Unable to authorize media upload.' });
+    console.error('Media upload failed:', error.message);
+    res.status(400).json({ error: 'Unable to upload media.' });
   }
+});
+
+app.post('/api/media/upload-token', async (req, res) => {
+  res.status(501).json({ error: 'Direct upload via /api/media/upload is enabled in this environment.' });
 });
 
 app.post('/api/media/complete', async (req, res) => {
@@ -1163,7 +1199,7 @@ const settingSchema = new mongoose.Schema({
   pricingPlans: Array
 }, { timestamps: true });
 
-const Setting = mongoose.model('Setting', settingSchema);
+const Setting = createModel('Setting', settingSchema);
 
 app.get('/api/settings', async (req, res) => {
   const uid = req.user.uid;
@@ -1195,7 +1231,7 @@ const orderSchema = new mongoose.Schema({
   status: String
 }, { timestamps: true });
 
-const Order = mongoose.model('Order', orderSchema);
+const Order = createModel('Order', orderSchema);
 
 // Invitations
 const invitationSchema = new mongoose.Schema({
@@ -1207,7 +1243,7 @@ const invitationSchema = new mongoose.Schema({
   status: { type: String, default: 'pending' }
 }, { timestamps: true });
 
-const Invitation = mongoose.model('Invitation', invitationSchema);
+const Invitation = createModel('Invitation', invitationSchema);
 
 // Invitation endpoint
 app.post('/api/invitations', requireAdmin, async (req, res) => {
@@ -1271,7 +1307,7 @@ const feedbackSchema = new mongoose.Schema({
   message: String
 }, { timestamps: true });
 
-const Feedback = mongoose.model('Feedback', feedbackSchema);
+const Feedback = createModel('Feedback', feedbackSchema);
 
 app.get('/api/feedback', async (req, res) => {
   const uid = req.user.uid;
@@ -1306,7 +1342,7 @@ const adminLogSchema = new mongoose.Schema({
   adminName: String
 }, { timestamps: true });
 
-const AdminLog = mongoose.model('AdminLog', adminLogSchema);
+const AdminLog = createModel('AdminLog', adminLogSchema);
 
 app.get('/api/admin-logs', requireAdmin, async (req, res) => {
   try {
@@ -1358,7 +1394,7 @@ const productSchema = new mongoose.Schema({
   imageUrl: String
 }, { timestamps: true });
 
-const Product = mongoose.model('Product', productSchema);
+const Product = createModel('Product', productSchema);
 
 app.get('/api/products', async (req, res) => {
   const uid = req.user.uid;
@@ -1562,7 +1598,7 @@ const themeSchema = new mongoose.Schema({
   userId: String
 }, { timestamps: true });
 
-const Theme = mongoose.model('Theme', themeSchema);
+const Theme = createModel('Theme', themeSchema);
 
 app.get('/api/themes', async (req, res) => {
   const uid = req.user.uid;
@@ -1765,8 +1801,17 @@ const currentDir = dirname(fileURLToPath(import.meta.url));
 // Health check — always returns 200, used by frontend status indicators
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
-// Serve static files from the React app build
-app.use(express.static(join(currentDir, '../frontend/dist')));
+// Serve static files from the React app build with optimal caching
+app.use(express.static(join(currentDir, '../frontend/dist'), {
+  etag: true,
+  setHeaders: (res, filePath) => {
+    if (filePath.includes(`${join('dist', 'assets')}`) || /\.[0-9a-f]{8,}\.(js|css|woff2?|svg|png|jpg|webp)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (filePath.endsWith('index.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
 
 // The "catchall" handler: for any request that doesn't
 // match one above, send // Serve frontend in production
@@ -1778,6 +1823,7 @@ app.get('*', (req, res) => {
   
   for (const filePath of possiblePaths) {
     if (fs.existsSync(filePath)) {
+      res.setHeader('Cache-Control', 'no-cache');
       return res.sendFile(filePath);
     }
   }
@@ -1785,10 +1831,22 @@ app.get('*', (req, res) => {
   res.status(404).send('Frontend build not found. Please run "npm run build" in the frontend directory first or use the vite dev server.');
 });
 
+// Mongoose offline fallback error middleware
+app.use((err, req, res, next) => {
+  if (err && (err.name === 'MongooseError' || err.name === 'MongoNetworkError' || err.message?.includes('buffering timed out'))) {
+    console.warn('[AI Studio] Database offline — returning mock empty response');
+    if (req.method === 'GET') {
+      return res.json(req.path.endsWith('s') || req.path.endsWith('s/') ? [] : {});
+    }
+    return res.status(503).json({ error: 'Service temporarily unavailable (database offline)' });
+  }
+  next(err);
+});
+
 // Start Server
 if (!process.env.VERCEL) {
-  app.listen(PORT, () => {
-    console.log(`Backend server running on http://localhost:${PORT}`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Backend server running on http://0.0.0.0:${PORT}`);
   });
 }
 

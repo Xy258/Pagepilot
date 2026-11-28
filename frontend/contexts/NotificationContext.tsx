@@ -115,31 +115,33 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       {children}
       
       {/* Toast Container */}
-      <div className="fixed bottom-6 right-6 z-[9999] flex flex-col gap-3 pointer-events-none">
+      <div className="fixed bottom-5 right-5 z-[9999] flex flex-col gap-3 pointer-events-none max-w-[calc(100vw-2.5rem)]" role="status" aria-live="polite">
         <AnimatePresence>
           {toasts.map(t => (
             <motion.div
               key={t.id}
-              initial={{ opacity: 0, x: 50, scale: 0.9 }}
+              initial={{ opacity: 0, x: 40, scale: 0.96 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-              className="pointer-events-auto w-80 bg-white rounded-2xl shadow-2xl border border-stone-100 p-4 flex gap-4 overflow-hidden group relative"
+              exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16 } }}
+              className="pointer-events-auto w-80 max-w-full bg-white dark:bg-stone-900 rounded-2xl shadow-xl border border-stone-200 dark:border-stone-800 p-4 flex gap-3.5 overflow-hidden group relative"
             >
-              <div className="shrink-0 w-10 h-10 rounded-xl bg-stone-50 flex items-center justify-center border border-stone-100">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-stone-50 dark:bg-stone-800 flex items-center justify-center border border-stone-200/60 dark:border-stone-700">
                 {getIcon(t.type)}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-bold text-stone-900 truncate">{t.title}</h4>
-                <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">{t.message}</p>
+                <h4 className="text-sm font-bold text-stone-900 dark:text-white truncate">{t.title}</h4>
+                <p className="text-xs text-stone-600 dark:text-stone-400 line-clamp-2 leading-relaxed">{t.message}</p>
               </div>
-              <button 
+              <button
+                type="button"
+                aria-label="Dismiss notification"
                 onClick={() => setToasts(prev => prev.filter(toast => toast.id !== t.id))}
-                className="p-1 text-stone-300 hover:text-stone-900 transition-colors shrink-0"
+                className="p-1.5 text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 self-start"
               >
                 <X size={14} />
               </button>
-              <div className="absolute bottom-0 left-0 h-1 bg-emerald-500/20 w-full">
-                <motion.div 
+              <div className="absolute bottom-0 left-0 h-0.5 bg-emerald-500/20 w-full">
+                <motion.div
                   initial={{ width: "100%" }}
                   animate={{ width: "0%" }}
                   transition={{ duration: 5, ease: "linear" }}

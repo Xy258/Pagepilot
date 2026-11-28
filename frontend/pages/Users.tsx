@@ -307,55 +307,55 @@ export default function Users() {
               className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm"
             />
             <motion.div 
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.94, opacity: 0, y: 14 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="bg-white w-full max-w-xl rounded-[2rem] shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]"
+              exit={{ scale: 0.94, opacity: 0, y: 14 }}
+              className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 w-full max-w-xl rounded-3xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]"
             >
-              <div className="p-6 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
+              <div className="p-6 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between bg-stone-50/50 dark:bg-stone-950/40">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                  <div className="p-2 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl">
                     <Edit2 size={18} />
                   </div>
                   <div>
-                    <h3 className="font-serif font-bold text-stone-900">Edit Member</h3>
-                    <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">{editingUser?.email}</p>
+                    <h3 className="font-serif font-bold text-stone-900 dark:text-white">Edit Member</h3>
+                    <p className="text-[11px] text-stone-500 dark:text-stone-400 font-semibold">{editingUser?.email}</p>
                   </div>
                 </div>
-                <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-stone-100 rounded-xl text-stone-400 transition-colors">
+                <button type="button" onClick={() => setIsModalOpen(false)} aria-label="Close modal" className="p-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-400 dark:text-stone-500 transition-colors">
                   <X size={20} />
                 </button>
               </div>
 
-              <form onSubmit={handleUpdateUser} className="flex-1 overflow-y-auto p-8 space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <form onSubmit={handleUpdateUser} className="flex-1 overflow-y-auto p-6 md:p-8 space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-stone-500 uppercase tracking-widest">Display Name</label>
+                    <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">Display Name</label>
                     <input 
                       type="text" 
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-stone-500 uppercase tracking-widest">Professional Title</label>
+                    <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">Professional Title</label>
                     <input 
                       type="text" 
                       value={jobTitle}
                       onChange={(e) => setJobTitle(e.target.value)}
-                      placeholder="e.g. CMS Architect"
-                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      placeholder="e.g. Managing Editor"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-stone-500 uppercase tracking-widest">Role</label>
+                  <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">Role</label>
                   <select 
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none"
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
                     <option value="admin">Admin</option>
                     <option value="editor">Editor</option>
@@ -365,54 +365,54 @@ export default function Users() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-stone-500 uppercase tracking-widest">Short Bio</label>
+                  <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">Short Bio</label>
                   <textarea 
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 h-24 resize-none"
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 h-24 resize-none"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-stone-500 uppercase tracking-widest">Occupation</label>
+                    <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">Occupation</label>
                     <input 
                       type="text" 
                       value={occupation}
                       onChange={(e) => setOccupation(e.target.value)}
-                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-stone-500 uppercase tracking-widest">Location</label>
+                    <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">Location</label>
                     <input 
                       type="text" 
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-stone-500 uppercase tracking-widest">Personal Website</label>
+                  <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">Personal Website</label>
                   <input 
                     type="text" 
                     value={website}
                     onChange={(e) => setWebsite(e.target.value)}
                     placeholder="https://example.com"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-stone-500 uppercase tracking-widest">Avatar URL</label>
+                  <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest">Avatar URL</label>
                   <input 
                     type="text" 
                     value={avatarUrl}
                     onChange={(e) => setAvatarUrl(e.target.value)}
                     placeholder="https://example.com/avatar.jpg"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
 
@@ -420,14 +420,14 @@ export default function Users() {
                   <button 
                     type="submit"
                     disabled={loading}
-                    className="flex-1 bg-stone-900 text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-stone-800 transition-all disabled:opacity-50 shadow-xl shadow-stone-900/10"
+                    className="flex-1 bg-stone-900 dark:bg-emerald-600 text-white py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors disabled:opacity-50"
                   >
                     {loading ? <Loader2 size={18} className="animate-spin" /> : <><Save size={18} /> Update Member</>}
                   </button>
                   <button 
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-8 bg-stone-100 text-stone-500 py-4 rounded-2xl font-bold hover:bg-stone-200 transition-all"
+                    className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3.5 rounded-2xl font-bold hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
                   >
                     Cancel
                   </button>
@@ -450,46 +450,42 @@ export default function Users() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.94, opacity: 0, y: 14 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden p-8"
+              exit={{ scale: 0.94, opacity: 0, y: 14 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl overflow-hidden p-7"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                  <Trash2 size={28} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                  <Trash2 size={22} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900">Vanish Artisan</h3>
-                  <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Permanent Revocation</p>
+                  <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Remove Member</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Permanent access revocation</p>
                 </div>
               </div>
 
-              <div className="space-y-4 mb-8">
-                <p className="text-sm text-stone-600 leading-relaxed">
-                  Are you certain you wish to let <span className="font-bold text-stone-900">{userToDelete?.displayName || userToDelete?.email}</span> fade from the workshop record? 
-                  This will permanently purge their identity and revoke all craftsmanship privileges.
+              <div className="space-y-4 mb-6">
+                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                  Are you sure you want to remove <span className="font-bold text-stone-900 dark:text-white">{userToDelete?.displayName || userToDelete?.email}</span> from the workspace? This action cannot be undone.
                 </p>
-                <div className="p-4 bg-rose-50/50 rounded-2xl border border-rose-100/50">
-                  <p className="text-[10px] font-bold text-rose-600 uppercase tracking-widest leading-tight">
-                    Absolute: This action is final. The artisan's footprint will be erased immediately.
-                  </p>
-                </div>
               </div>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={confirmDelete}
                   disabled={isDeleting}
-                  className="flex-1 bg-rose-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-rose-700 transition-all shadow-xl shadow-rose-900/20 active:scale-95 disabled:opacity-50"
+                  className="flex-1 bg-rose-600 text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-rose-700 transition-colors disabled:opacity-50"
                 >
-                  {isDeleting ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Confirm Vanishing'}
+                  {isDeleting ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Remove Member'}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowDeleteModal(false)}
-                  className="px-6 bg-stone-100 text-stone-500 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 transition-all font-display"
+                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors font-display"
                 >
-                  Hold
+                  Cancel
                 </button>
               </div>
             </motion.div>
@@ -509,54 +505,54 @@ export default function Users() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.94, opacity: 0, y: 14 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-lg bg-white rounded-[2.5rem] shadow-2xl overflow-hidden p-0"
+              exit={{ scale: 0.94, opacity: 0, y: 14 }}
+              className="relative w-full max-w-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl overflow-hidden p-0"
             >
-              <div className="p-8 border-b border-stone-50 bg-stone-50/30 flex items-center justify-between">
+              <div className="p-6 border-b border-stone-100 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/40 flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                    <Mail size={24} />
+                  <div className="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                    <Mail size={20} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-serif font-black text-stone-900 tracking-tight">Direct Dispatch</h3>
-                    <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest leading-none mt-0.5">Recipient: {userToMessage?.email}</p>
+                    <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white tracking-tight">Direct Message</h3>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">To: {userToMessage?.email}</p>
                   </div>
                 </div>
-                <button onClick={() => setShowMsgModal(false)} className="p-2 hover:bg-stone-100 rounded-xl text-stone-300 transition-colors">
-                  <X size={24} />
+                <button type="button" onClick={() => setShowMsgModal(false)} aria-label="Close message dialog" className="p-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-400 transition-colors">
+                  <X size={20} />
                 </button>
               </div>
 
-              <form onSubmit={handleSendMessage} className="p-8 space-y-6">
+              <form onSubmit={handleSendMessage} className="p-6 md:p-8 space-y-5">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest px-1">Message Subject</label>
+                  <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest px-1">Subject</label>
                   <input 
                     type="text"
                     value={msgTitle}
                     onChange={(e) => setMsgTitle(e.target.value)}
                     placeholder="Brief objective..."
-                    className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-5 py-4 text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/5 transition-all text-stone-900 font-medium"
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl px-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-stone-900 dark:text-white font-medium"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest px-1">Internal Communiqué</label>
+                  <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest px-1">Message</label>
                   <textarea 
                     autoFocus
                     required
                     value={msgBody}
                     onChange={(e) => setMsgBody(e.target.value)}
-                    placeholder="Inscribe your message to the artisan here..."
-                    className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-5 py-4 text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/5 transition-all text-stone-900 font-medium min-h-[160px] resize-none"
+                    placeholder="Write your message here..."
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl px-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-stone-900 dark:text-white font-medium min-h-[140px] resize-none"
                   />
                 </div>
 
-                <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100/50 flex gap-3">
-                   <Info size={16} className="text-blue-500 shrink-0 mt-0.5" />
-                   <p className="text-[10px] text-blue-700/70 leading-relaxed font-bold uppercase tracking-wide">
-                     The recipient will view this dispatch in their workshop notifications center immediately upon transmission.
+                <div className="bg-blue-50/70 dark:bg-blue-950/30 p-3.5 rounded-2xl border border-blue-100 dark:border-blue-900/40 flex gap-3">
+                   <Info size={16} className="text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
+                   <p className="text-xs text-blue-800 dark:text-blue-300 leading-relaxed">
+                     The recipient will receive this message in their notification center immediately.
                    </p>
                 </div>
 
@@ -564,16 +560,16 @@ export default function Users() {
                   <button
                     type="submit"
                     disabled={isSendingMsg || !msgBody.trim()}
-                    className="flex-1 bg-stone-900 text-white py-5 rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] hover:bg-stone-800 transition-all shadow-xl shadow-stone-900/20 active:scale-95 disabled:opacity-50"
+                    className="flex-1 bg-stone-900 dark:bg-emerald-600 text-white py-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors disabled:opacity-50"
                   >
-                    {isSendingMsg ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Transmit Dispatch'}
+                    {isSendingMsg ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Send Message'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowMsgModal(false)}
-                    className="px-8 bg-stone-100 text-stone-500 py-5 rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] hover:bg-stone-200 transition-all"
+                    className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
                   >
-                    Hold
+                    Cancel
                   </button>
                 </div>
               </form>
@@ -584,14 +580,15 @@ export default function Users() {
 
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-2">
         <div>
-          <h2 className="text-3xl font-serif font-black text-stone-900 mb-2 tracking-tight">Member Directory</h2>
-          <p className="text-sm text-stone-500 max-w-md font-medium">Orchestrate your team of writers, editors, and administrators with granular control.</p>
+          <h2 className="text-3xl font-serif font-bold text-stone-900 dark:text-white mb-1 tracking-tight">Member Directory</h2>
+          <p className="text-sm text-stone-500 dark:text-stone-400 max-w-md font-medium">Manage your team of writers, editors, and administrators.</p>
         </div>
-        <button 
+        <button
+          type="button"
           onClick={() => setShowInviteModal(true)}
-          className="bg-stone-900 text-white px-8 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] flex items-center gap-2 hover:bg-stone-800 transition-all shadow-xl shadow-stone-900/10 active:scale-95"
+          className="bg-stone-900 dark:bg-emerald-600 text-white px-6 py-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors shadow-sm self-start md:self-auto"
         >
-          <UserPlus size={16} /> Invite Artisan
+          <UserPlus size={16} /> Invite Member
         </button>
       </div>
 
@@ -607,43 +604,43 @@ export default function Users() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.94, opacity: 0, y: 14 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-lg bg-white rounded-[2.5rem] shadow-2xl overflow-hidden p-8"
+              exit={{ scale: 0.94, opacity: 0, y: 14 }}
+              className="relative w-full max-w-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl overflow-hidden p-7"
             >
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                     <UserPlus size={20} />
                   </div>
-                  <h3 className="text-2xl font-serif font-bold text-stone-900">Invite Artisan</h3>
+                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Invite Member</h3>
                 </div>
-                <button onClick={() => setShowInviteModal(false)} className="text-stone-400 hover:text-stone-900"><X size={24} /></button>
+                <button type="button" onClick={() => setShowInviteModal(false)} aria-label="Close invite dialog" className="p-2 rounded-xl text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"><X size={20} /></button>
               </div>
 
-              <form onSubmit={handleInvite} className="space-y-6">
-                <div className="space-y-3">
-                  <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest px-1">Email Address</label>
+              <form onSubmit={handleInvite} className="space-y-5">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest px-1">Email Address</label>
                   <div className="relative">
                     <input 
                       required
                       type="email"
                       value={inviteEmail}
                       onChange={(e) => setInviteEmail(e.target.value)}
-                      className="w-full bg-stone-50 border border-stone-200 rounded-2xl pl-12 pr-4 py-4 text-sm focus:outline-none focus:ring-4 focus:ring-emerald-500/5 transition-all text-stone-900"
-                      placeholder="artisan@sculpt.io"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl pl-12 pr-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-stone-900 dark:text-white"
+                      placeholder="colleague@example.com"
                     />
                     <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest px-1">Privilege Tier</label>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest px-1">Role</label>
                   <select 
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-5 py-4 text-sm appearance-none focus:outline-none focus:ring-4 focus:ring-emerald-500/5 transition-all text-stone-900"
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl px-4 py-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-stone-900 dark:text-white"
                   >
                     <option value="admin">Administrator</option>
                     <option value="editor">Editor</option>
@@ -652,26 +649,26 @@ export default function Users() {
                   </select>
                 </div>
 
-                <div className="p-5 bg-stone-50 rounded-[1.5rem] border border-stone-100 flex gap-4">
-                   <div className="p-2 bg-white rounded-xl text-stone-400 shrink-0 h-fit">
+                <div className="p-4 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/70 dark:border-stone-800 flex gap-3">
+                   <div className="p-2 bg-white dark:bg-stone-900 rounded-xl text-stone-400 shrink-0 h-fit">
                       <AlertTriangle size={16} />
                    </div>
-                   <p className="text-[11px] text-stone-500 leading-relaxed italic">
-                     User will be automatically granted this role when they register with this specific email address.
+                   <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                     The user will automatically be assigned this role when they sign up with this email address.
                    </p>
                 </div>
 
                 <button 
                   type="submit"
                   disabled={isInviting}
-                  className="w-full bg-emerald-600 text-white py-5 rounded-2xl font-bold text-xs uppercase tracking-[0.2em] hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-900/10 disabled:opacity-50 active:scale-95"
+                  className="w-full bg-emerald-600 text-white py-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-emerald-700 transition-colors disabled:opacity-50"
                 >
                   {isInviting ? (
                     <div className="flex items-center justify-center gap-2">
                        <Loader2 size={16} className="animate-spin" />
-                       Dispatching...
+                       Sending Invite...
                     </div>
-                  ) : 'Dispatch Invitation'}
+                  ) : 'Send Invitation'}
                 </button>
               </form>
             </motion.div>
@@ -740,24 +737,19 @@ export default function Users() {
                 <td className="px-8 py-6">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-400 dark:text-stone-500 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-950/40 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-all font-bold shadow-sm border border-stone-200/50 dark:border-stone-800 overflow-hidden relative">
-{user.avatarUrl ? <img src={user.avatarUrl} referrerPolicy="no-referrer" alt={`${user.displayName || user.email} avatar`} className="w-full h-full object-cover" /> : (user.displayName?.charAt(0) || user.email?.charAt(0))}
-                      {user.role === 'admin' && (
-                        <div className="absolute inset-0 bg-stone-900/10 flex items-center justify-center">
-                          <Activity size={12} className="text-emerald-600 animate-pulse" />
-                        </div>
-                      )}
+                      {user.avatarUrl ? <img src={user.avatarUrl} referrerPolicy="no-referrer" alt={`${user.displayName || user.email} avatar`} className="w-full h-full object-cover" /> : (user.displayName?.charAt(0) || user.email?.charAt(0))}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="text-sm font-bold text-stone-900 dark:text-white tracking-tight">{user.displayName || 'Anonymous Artisan'}</p>
+                        <p className="text-sm font-bold text-stone-900 dark:text-white tracking-tight">{user.displayName || 'Team Member'}</p>
                         {user.role === 'admin' && (
-                          <span className="text-[8px] font-black bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 px-1.5 py-0.5 rounded uppercase tracking-widest shadow-lg shadow-stone-900/20">Founder</span>
+                          <span className="text-[10px] font-bold bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 px-2 py-0.5 rounded uppercase tracking-wider">Admin</span>
                         )}
                       </div>
                       <div className="flex items-center gap-1.5 mt-1">
-                        <p className="text-[11px] text-stone-400 font-bold uppercase tracking-tight">{user.email}</p>
+                        <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">{user.email}</p>
                         {user.jobTitle && (
-                          <span className="text-[8px] font-black bg-emerald-600 dark:bg-emerald-500 text-white px-2 py-0.5 rounded-full uppercase tracking-widest leading-none shadow-sm shadow-emerald-900/10 border border-emerald-400/20">
+                          <span className="text-[10px] font-bold bg-emerald-600 dark:bg-emerald-500 text-white px-2 py-0.5 rounded-full leading-none">
                             {user.jobTitle}
                           </span>
                         )}
@@ -789,18 +781,16 @@ export default function Users() {
                 </td>
                 <td className="px-8 py-6">
                    <div className="flex items-center gap-3">
-                      <div className="relative">
-                        <div className={`w-3 h-3 rounded-full border-2 border-white dark:border-stone-900 shadow-sm ${
-                          isActive ? 'bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'bg-stone-300 dark:bg-stone-750'
-                        }`} />
-                      </div>
+                      <div className={`w-2.5 h-2.5 rounded-full ${
+                        isActive ? 'bg-emerald-500' : 'bg-stone-300 dark:bg-stone-700'
+                      }`} />
                       <div className="flex flex-col">
-                        <span className={`text-[10px] font-bold uppercase tracking-widest ${
-                          isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-400 dark:text-stone-500'
+                        <span className={`text-[11px] font-bold uppercase tracking-wider ${
+                          isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-500 dark:text-stone-400'
                         }`}>
                           {isActive ? 'Active now' : user.lastLogin ? 'Inactive' : 'No activity yet'}
                         </span>
-                        <span className="text-[10px] text-stone-400 dark:text-stone-500 font-medium">
+                        <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">
                           {isActive ? 'Current Session' : user.lastLogin ? (
                             safeFormatDistanceToNow(user.lastLogin)
                           ) : safeFormatDistanceToNow(user.createdAt || new Date())}
@@ -809,39 +799,45 @@ export default function Users() {
                    </div>
                 </td>
                 <td className="px-8 py-6">
-                   <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 font-medium text-xs">
-                      <Calendar size={14} className="text-stone-300" />
+                   <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 font-medium text-xs tabular-nums">
+                      <Calendar size={14} className="text-stone-400 dark:text-stone-500" />
                       {user.createdAt ? new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
                    </div>
                 </td>
                 <td className="px-8 py-6">
-                   <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 px-3 py-1.5 rounded-lg uppercase tracking-[0.14em] border border-emerald-100/50 dark:border-emerald-900/30 font-display">
-                     {isEmailVerified === true ? 'Verified' : isEmailVerified === false ? 'Unverified' : 'Not available'}
+                   <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-lg uppercase tracking-wider border border-emerald-200/60 dark:border-emerald-900/40 font-display">
+                     {isEmailVerified === true ? 'Verified' : isEmailVerified === false ? 'Unverified' : 'Registered'}
                    </span>
                 </td>
                 <td className="px-8 py-6 text-right">
                   <div className="flex items-center justify-end gap-1">
-                    <button 
+                    <button
+                      type="button"
                       onClick={() => handleEditUser(user)}
-                      className="w-10 h-10 rounded-xl text-stone-300 hover:text-blue-600 hover:bg-blue-50 transition-all flex items-center justify-center border border-transparent hover:border-blue-100"
+                      className="w-10 h-10 rounded-xl text-stone-400 dark:text-stone-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors flex items-center justify-center border border-transparent hover:border-blue-100 dark:hover:border-blue-900/40"
+                      aria-label={`Edit ${user.displayName || user.email}`}
                       title="Edit User"
                     >
-                      <Edit2 size={18} />
+                      <Edit2 size={17} />
                     </button>
-                    <button 
+                    <button
+                      type="button"
                       onClick={() => initiateMessage(user)}
-                      className="w-10 h-10 rounded-xl text-stone-300 hover:text-emerald-600 hover:bg-emerald-50 transition-all flex items-center justify-center border border-transparent hover:border-emerald-100"
+                      className="w-10 h-10 rounded-xl text-stone-400 dark:text-stone-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors flex items-center justify-center border border-transparent hover:border-emerald-100 dark:hover:border-emerald-900/40"
+                      aria-label={`Message ${user.displayName || user.email}`}
                       title="Send Private Message"
                     >
-                      <Mail size={18} />
+                      <Mail size={17} />
                     </button>
                     {(profile?._id !== (user._id || user.id)) && (
-                      <button 
+                      <button
+                        type="button"
                         onClick={() => initiateDelete(user)}
-                        className="w-10 h-10 rounded-xl text-stone-300 hover:text-rose-600 hover:bg-rose-50 transition-all flex items-center justify-center border border-transparent hover:border-rose-100"
+                        className="w-10 h-10 rounded-xl text-stone-400 dark:text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors flex items-center justify-center border border-transparent hover:border-rose-100 dark:hover:border-rose-900/40"
+                        aria-label={`Delete ${user.displayName || user.email}`}
                         title="Delete User"
                       >
-                        <Trash2 size={18} />
+                        <Trash2 size={17} />
                       </button>
                     )}
                   </div>
@@ -922,9 +918,9 @@ export default function Users() {
                   isActive ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100/30 dark:border-emerald-900/30 text-emerald-600 dark:text-emerald-400' : 'bg-white dark:bg-stone-950 border-stone-100 dark:border-stone-850 text-stone-500 dark:text-stone-400'
                 }`}>
                   <div className={`w-1.5 h-1.5 rounded-full ${
-                    isActive ? 'bg-emerald-500 animate-pulse' : 'bg-stone-300 dark:bg-stone-750'
+                    isActive ? 'bg-emerald-500' : 'bg-stone-300 dark:bg-stone-700'
                   }`} />
-                  <span className="text-[9px] font-bold uppercase tracking-widest leading-none">
+                  <span className="text-[10px] font-bold uppercase tracking-wider leading-none">
                     {isActive ? 'Active now' : user.lastLogin ? 'Inactive' : 'No activity yet'}
                   </span>
                 </div>

@@ -3,29 +3,52 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import MainLayout from './layout/MainLayout';
-import Dashboard from './pages/Dashboard';
-import ContentEditor from './pages/ContentEditor';
-import Ecommerce from './pages/Ecommerce';
-import Settings from './pages/Settings';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import Plugins from './pages/Plugins';
-import PluginApp from './pages/PluginApp';
-import Users from './pages/Users';
-import SiteBuilder from './pages/SiteBuilder';
-import MySites from './pages/MySites';
-import LandingPage from './pages/LandingPage';
-import Blog from './pages/Blog';
-import BlogPost from './pages/BlogPost';
-import Media from './pages/Media';
 import LoadingScreen from './components/LoadingScreen';
-import { AnimatePresence } from 'motion/react';
+
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const Blog = lazy(() => import('./pages/Blog'));
+const BlogPost = lazy(() => import('./pages/BlogPost'));
+const Login = lazy(() => import('./pages/Login'));
+const Signup = lazy(() => import('./pages/Signup'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const ContentEditor = lazy(() => import('./pages/ContentEditor'));
+const Ecommerce = lazy(() => import('./pages/Ecommerce'));
+const Settings = lazy(() => import('./pages/Settings'));
+const Plugins = lazy(() => import('./pages/Plugins'));
+const PluginApp = lazy(() => import('./pages/PluginApp'));
+const Users = lazy(() => import('./pages/Users'));
+const SiteBuilder = lazy(() => import('./pages/SiteBuilder'));
+const MySites = lazy(() => import('./pages/MySites'));
+const Media = lazy(() => import('./pages/Media'));
+
+function WorkspaceFallback() {
+  return (
+    <div className="space-y-6 py-4" role="status" aria-label="Loading view">
+      <div className="h-9 w-56 rounded-xl bg-stone-100 dark:bg-stone-800/80" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="h-32 rounded-3xl bg-stone-100 dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800" />
+        ))}
+      </div>
+      <div className="h-72 rounded-3xl bg-stone-100 dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800" />
+    </div>
+  );
+}
+
+function PublicPageFallback() {
+  return (
+    <div className="min-h-screen bg-white dark:bg-stone-950 flex items-center justify-center" role="status" aria-label="Loading page">
+      <div className="w-7 h-7 rounded-full border-2 border-stone-200 dark:border-stone-800 border-t-emerald-600 animate-spin" />
+    </div>
+  );
+}
 
 function ProtectedRoute({ children, role }: { children: React.ReactNode, role?: string[] }) {
   const { user, profile, loading } = useAuth();
@@ -37,45 +60,43 @@ function ProtectedRoute({ children, role }: { children: React.ReactNode, role?: 
   return <>{children}</>;
 }
 
-function AnimatedRoutes() {
-  const location = useLocation();
-  
+function AppRoutes() {
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/blog/:slug" element={<BlogPost />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        
-        <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/designs" element={<ProtectedRoute role={['admin', 'editor']}><MySites /></ProtectedRoute>} />
-          <Route path="/content" element={<ContentEditor />} />
-          <Route path="/builder" element={<ProtectedRoute role={['admin', 'editor']}><SiteBuilder /></ProtectedRoute>} />
-          <Route path="/media" element={<ProtectedRoute role={['admin', 'editor', 'author']}><Media /></ProtectedRoute>} />
-          <Route path="/ecommerce" element={<ProtectedRoute role={['admin', 'editor']}><Ecommerce /></ProtectedRoute>} />
-          <Route path="/plugins" element={<Plugins />} />
-          <Route path="/plugin/:id" element={<PluginApp />} />
-          <Route path="/users" element={<ProtectedRoute role={['admin']}><Users /></ProtectedRoute>} />
-          <Route path="/settings" element={<Settings />} />
-        </Route>
-      </Routes>
-    </AnimatePresence>
+    <Routes>
+      <Route path="/" element={<Suspense fallback={<PublicPageFallback />}><LandingPage /></Suspense>} />
+      <Route path="/blog" element={<Suspense fallback={<PublicPageFallback />}><Blog /></Suspense>} />
+      <Route path="/blog/:slug" element={<Suspense fallback={<PublicPageFallback />}><BlogPost /></Suspense>} />
+      <Route path="/login" element={<Suspense fallback={<PublicPageFallback />}><Login /></Suspense>} />
+      <Route path="/signup" element={<Suspense fallback={<PublicPageFallback />}><Signup /></Suspense>} />
+
+      <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+        <Route path="/dashboard" element={<Suspense fallback={<WorkspaceFallback />}><Dashboard /></Suspense>} />
+        <Route path="/designs" element={<ProtectedRoute role={['admin', 'editor']}><Suspense fallback={<WorkspaceFallback />}><MySites /></Suspense></ProtectedRoute>} />
+        <Route path="/content" element={<Suspense fallback={<WorkspaceFallback />}><ContentEditor /></Suspense>} />
+        <Route path="/builder" element={<ProtectedRoute role={['admin', 'editor']}><Suspense fallback={<WorkspaceFallback />}><SiteBuilder /></Suspense></ProtectedRoute>} />
+        <Route path="/media" element={<ProtectedRoute role={['admin', 'editor', 'author']}><Suspense fallback={<WorkspaceFallback />}><Media /></Suspense></ProtectedRoute>} />
+        <Route path="/ecommerce" element={<ProtectedRoute role={['admin', 'editor']}><Suspense fallback={<WorkspaceFallback />}><Ecommerce /></Suspense></ProtectedRoute>} />
+        <Route path="/plugins" element={<Suspense fallback={<WorkspaceFallback />}><Plugins /></Suspense>} />
+        <Route path="/plugin/:id" element={<Suspense fallback={<WorkspaceFallback />}><PluginApp /></Suspense>} />
+        <Route path="/users" element={<ProtectedRoute role={['admin']}><Suspense fallback={<WorkspaceFallback />}><Users /></Suspense></ProtectedRoute>} />
+        <Route path="/settings" element={<Suspense fallback={<WorkspaceFallback />}><Settings /></Suspense>} />
+      </Route>
+    </Routes>
   );
 }
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <NotificationProvider>
-          <BrowserRouter>
-            <AnimatedRoutes />
-          </BrowserRouter>
-        </NotificationProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AuthProvider>
+          <NotificationProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </NotificationProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

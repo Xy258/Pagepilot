@@ -1,5 +1,3 @@
-import { upload as uploadBlob } from '@vercel/blob/client';
-
 // API client connecting to the backend.
 // It automatically prefixes every endpoint with the base URL.
 // The base URL is taken from the VITE_API_BASE_URL env variable (set in .env files).
@@ -65,7 +63,7 @@ export const api = {
     addComment: async (id: string, data: any) => request(`/posts/${id}/comments`, { method: 'POST', body: JSON.stringify(data) }),
     addReply: async (id: string, commentId: string, data: any) => request(`/posts/${id}/comments/${commentId}/reply`, { method: 'POST', body: JSON.stringify(data) })
   },
-  // Media helpers (unchanged)
+  // Media helpers
   media: {
     list: async () => request('/media'),
     update: async (id: string, data: any) => request(`/media/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
@@ -86,19 +84,20 @@ export const api = {
       if (!contentType || !mediaTypes[contentType]) throw new Error('Unsupported media type.');
       if (!file.size || file.size > 8 * 1024 * 1024) throw new Error('Media uploads must be 8 MB or smaller.');
 
-      const currentUser = await request('/auth/me');
-      const mediaId = Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) => byte.toString(16).padStart(2, '0')).join('');
       const name = file.name.replaceAll('/', '_').replaceAll(String.fromCharCode(92), '_').replace(/[\x00-\x1f\x7f]/g, '_').slice(0, 180) || 'upload';
-      const pathname = `users/${encodeURIComponent(currentUser.uid)}/${mediaId}/${name}`;
-      const blob = await uploadBlob(pathname, file, {
-        access: 'private',
-        contentType,
-        handleUploadUrl: `${API_BASE_URL}/media/upload-token`,
-        clientPayload: JSON.stringify({ mediaId, name, contentType, sizeBytes: file.size })
+      const dataBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const commaIndex = result.indexOf(',');
+          resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('Failed to read media file.'));
+        reader.readAsDataURL(file);
       });
-      return request('/media/complete', {
+      return request('/media/upload', {
         method: 'POST',
-        body: JSON.stringify({ mediaId, pathname: blob.pathname, name })
+        body: JSON.stringify({ name, contentType, dataBase64 })
       });
     },
     saveReference: async (data: any) => request('/media', { method: 'POST', body: JSON.stringify(data) }),

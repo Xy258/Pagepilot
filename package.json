@@ -1,9 +1,18 @@
 {
-  "name": "workspace",
+  "name": "pagepilot-workspace",
   "version": "1.0.0",
   "description": "This contains everything you need to run your app locally.",
-  "main": "index.js",
+  "type": "module",
+  "main": "backend/index.js",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
+    "dev": "npm run build --workspace=frontend && node backend/index.js",
+    "build": "npm run build --workspace=frontend",
+    "start": "node backend/index.js",
+    "lint": "npm run lint --workspace=frontend",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

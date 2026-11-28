@@ -856,7 +856,7 @@ export default function SiteBuilder() {
       pushToHistory(updatedSections);
     } catch (error) {
       console.error('Refinement failed:', error);
-      alert('AI refinement went off track. Try a simpler prompt.');
+      toast('Refinement Failed', 'Could not apply AI refinement. Try a shorter prompt.', 'error');
     } finally {
       setIsRefining(false);
     }
@@ -932,11 +932,7 @@ export default function SiteBuilder() {
       console.error('Theme deletion failed:', error);
       // Revert on error
       fetchThemes();
-      if (typeof toast === 'function') {
-        toast('Deletion Failed', 'Permission denied or connection lost.', 'error');
-      } else {
-        alert('Theme deletion failed. Permission denied or connection lost.');
-      }
+      toast('Deletion Failed', 'Permission denied or connection lost.', 'error');
     } finally {
       setIsDeletingTheme(false);
     }

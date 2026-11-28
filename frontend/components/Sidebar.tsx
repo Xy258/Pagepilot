@@ -56,33 +56,30 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
   const filteredItems = navItems.filter(item => item.roles.includes(role));
 
   return (
-    <aside aria-label="Workspace navigation" className="w-full lg:w-72 h-full bg-stone-950 text-stone-400 flex flex-col shrink-0 relative">
-      {/* Texture Overlay */}
-      <div className="absolute inset-0 opacity-[0.05] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
-      
-      <div className="h-24 flex items-center justify-between px-8 relative z-10 border-b border-stone-900/50">
-        <Link to="/dashboard" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 group-hover:bg-emerald-500/20 transition-all duration-500">
-            <Logo size={24} textColor="text-emerald-500" />
+    <aside aria-label="Workspace navigation" className="w-full lg:w-68 h-full bg-stone-950 text-stone-400 flex flex-col shrink-0 relative border-r border-stone-900">
+      <div className="h-20 flex items-center justify-between px-6 relative z-10 border-b border-stone-900">
+        <Link to="/dashboard" onClick={onClose} className="flex items-center gap-3 group">
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 group-hover:bg-emerald-500/20 transition-colors">
+            <Logo size={22} textColor="text-emerald-500" />
           </div>
           <div className="flex flex-col">
-            <span className="text-xl font-black text-white tracking-tighter block leading-none group-hover:text-emerald-400 transition-colors uppercase">Page Pilot</span>
-            <span className="text-[8px] font-bold text-stone-500 uppercase tracking-[0.3em] mt-1 block group-hover:text-stone-300 transition-colors">Content workspace</span>
+            <span className="text-lg font-extrabold text-white tracking-tight block leading-none group-hover:text-emerald-400 transition-colors">Page Pilot</span>
+            <span className="text-[11px] font-medium text-stone-400 mt-1 block group-hover:text-stone-300 transition-colors">Content workspace</span>
           </div>
         </Link>
         <button 
           type="button"
           onClick={onClose}
           aria-label="Close navigation menu"
-          className="lg:hidden p-2.5 text-stone-300 hover:text-white bg-stone-900 rounded-xl transition-all active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="lg:hidden p-2 text-stone-300 hover:text-white bg-stone-900 rounded-xl transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
-          <X size={20} />
+          <X size={18} />
         </button>
       </div>
 
-      <nav aria-label="Main navigation" className="flex-1 px-5 mt-6 sm:mt-8 space-y-1 relative z-10 overflow-y-auto no-scrollbar">
-        <div className="px-4 mb-4">
-          <p className="text-[10px] font-bold text-stone-500 uppercase tracking-[0.15em] flex items-center gap-2">
+      <nav aria-label="Main navigation" className="flex-1 px-4 mt-5 space-y-1 relative z-10 overflow-y-auto no-scrollbar pb-6">
+        <div className="px-3 mb-2">
+          <p className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
             Workspace
           </p>
         </div>
@@ -95,29 +92,29 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
               to={item.path}
               onClick={onClose}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all group relative overflow-hidden ${
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-colors group relative overflow-hidden ${
                 isActive 
                   ? 'text-white' 
-                  : 'hover:text-stone-200 hover:bg-stone-900/50'
+                  : 'text-stone-400 hover:text-stone-100 hover:bg-stone-900/60'
               }`}
             >
-              <item.icon size={18} strokeWidth={isActive ? 2.5 : 2} className={isActive ? 'text-emerald-400 relative z-10' : `${item.color} opacity-60 group-hover:opacity-100 relative z-10 transition-all duration-300`} />
-              <span className={`text-[13px] font-medium tracking-tight relative z-10 ${isActive ? 'translate-x-1' : 'group-hover:translate-x-0.5'} transition-transform whitespace-nowrap`}>
+              <item.icon size={18} strokeWidth={isActive ? 2.25 : 1.9} className={isActive ? 'text-emerald-400 relative z-10 shrink-0' : `${item.color} opacity-75 group-hover:opacity-100 relative z-10 transition-opacity shrink-0`} />
+              <span className="text-[13px] font-medium tracking-tight relative z-10 whitespace-nowrap truncate">
                 {item.name}
               </span>
               {isActive && (
                 <motion.div 
                   layoutId="sidebarActive"
                   className="absolute inset-0 bg-stone-900 border-r-2 border-emerald-500"
-                  transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 32 }}
                 />
               )}
             </Link>
           );
         })}
 
-        <div className="pt-8 px-4 mb-4">
-          <p className="text-[10px] font-bold text-stone-500 uppercase tracking-[0.15em] flex items-center gap-2">
+        <div className="pt-6 px-3 mb-2">
+          <p className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider">
             Resources
           </p>
         </div>
@@ -126,14 +123,13 @@ export default function Sidebar({ onClose }: { onClose?: () => void }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Read the Page Pilot blog (opens in a new tab)"
-          className="flex items-center gap-3.5 px-4 py-3 rounded-xl text-stone-400 hover:text-stone-100 hover:bg-stone-900/50 transition-all font-medium text-[13px] group"
+          className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-stone-400 hover:text-stone-100 hover:bg-stone-900/60 transition-colors font-medium text-[13px] group"
         >
-          <Shapes aria-hidden="true" size={18} className="text-stone-400" />
-          <span>Blog</span>
+          <Shapes aria-hidden="true" size={18} className="text-stone-400 shrink-0" />
+          <span>Public Blog</span>
           <ChevronRight size={14} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
         </a>
       </nav>
-
     </aside>
   );
 }

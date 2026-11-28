@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import React from 'react';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { useNotifications } from '../contexts/NotificationContext';
 import { notificationService } from '../services/notificationService';
 import { 
   Plus, 
@@ -19,7 +20,6 @@ import {
   Globe, 
   Image as ImageIcon,
   Type,
-  ChevronDown,
   Wand2,
   ArrowLeft,
   X,
@@ -30,7 +30,6 @@ import {
   ListOrdered,
   Quote,
   Code,
-  Table as TableIcon,
   AlignLeft,
   AlignCenter,
   AlignRight,
@@ -46,7 +45,8 @@ import {
   PanelRight,
   Loader2,
   Video,
-  Music
+  Music,
+  Link2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import ReactQuill from 'react-quill-new';
@@ -64,7 +64,7 @@ const AI_TONES = [
 
 export default function ContentEditor() {
   const { profile, user } = useAuth();
-  const role = profile?.role || 'author';
+  const { toast } = useNotifications();
   const isAdminOrEditor = profile?.role === 'admin' || profile?.role === 'editor' || profile?.role === 'author';
   
   const [posts, setPosts] = useState<any[]>([]);
@@ -77,13 +77,11 @@ export default function ContentEditor() {
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [showPublishConfirm, setShowPublishConfirm] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [showSplitPreview, setShowSplitPreview] = useState(true);
   const [showMediaInsertModal, setShowMediaInsertModal] = useState(false);
   const [mediaTarget, setMediaTarget] = useState<'content' | 'featured'>('content');
   const [externalImageUrl, setExternalImageUrl] = useState('');
   const [activeFormats, setActiveFormats] = useState<any>({});
   const quillRef = React.useRef<ReactQuill>(null);
-  const textAreaRef = React.useRef<HTMLTextAreaElement>(null);
   const saveHandlerRef = React.useRef<() => void>(() => {});
   const createPostHandlerRef = React.useRef<() => void>(() => {});
 
@@ -104,7 +102,15 @@ export default function ContentEditor() {
   const [autoSaveStatus, setAutoSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   
   const [searchQuery, setSearchQuery] = useState('');
-  const filteredPosts = posts.filter((post) => post.title?.toLowerCase().includes(searchQuery.trim().toLowerCase()));
+  const filteredPosts = useMemo(
+    () => posts.filter((post) => post.title?.toLowerCase().includes(searchQuery.trim().toLowerCase())),
+    [posts, searchQuery]
+  );
+  const { wordCount, readTimeMins } = useMemo(() => {
+    const plain = (content || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').trim();
+    const words = plain ? plain.split(/\s+/).filter(Boolean).length : 0;
+    return { wordCount: words, readTimeMins: Math.max(1, Math.ceil(words / 200)) };
+  }, [content]);
   const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
 
   // Modal State
@@ -114,6 +120,9 @@ export default function ContentEditor() {
   const [showPurgeModal, setShowPurgeModal] = useState(false);
   const [showTagModal, setShowTagModal] = useState(false);
   const [newTagInput, setNewTagInput] = useState('');
+  const [showLinkModal, setShowLinkModal] = useState(false);
+  const [linkUrlInput, setLinkUrlInput] = useState('https://');
+  const savedSelectionRef = React.useRef<any>(null);
 
   // Update refs to latest handlers to avoid stale closures in event listener
   useEffect(() => {
@@ -146,7 +155,7 @@ export default function ContentEditor() {
   const fetchPosts = async () => {
     try {
       const data = await api.posts.list();
-      setPosts(data);
+      setPosts(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Failed to fetch posts:', err);
     }
@@ -155,7 +164,7 @@ export default function ContentEditor() {
   const fetchMedia = async () => {
     try {
       const data = await api.media.list();
-      setGallery(data);
+      setGallery(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Failed to fetch media:', err);
     }
@@ -164,7 +173,9 @@ export default function ContentEditor() {
   useEffect(() => {
     fetchPosts();
     fetchMedia();
-    const interval = setInterval(fetchPosts, 30000); // Refresh every 30s
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchPosts();
+    }, 30000);
     return () => clearInterval(interval);
   }, []);
 
@@ -403,7 +414,10 @@ export default function ContentEditor() {
   }, [title, content, slug, status, category, featuredImage, excerpt, seoTitle, seoDescription, selectedPost, lastSavedData, isEditing]);
 
   const handleGenerateAI = async () => {
-    if (!title) return alert('Enter a title first');
+    if (!title.trim()) {
+      toast('Title required', 'Enter an article title first so AI can draft from it.', 'warning');
+      return;
+    }
     setAiLoading(true);
     try {
       const prompt = `
@@ -429,6 +443,7 @@ export default function ContentEditor() {
       
       setContent(htmlContent);
       setShowAiGeneratorModal(false);
+      toast('Content Generated', 'AI has finished drafting your article.', 'success');
       notificationService.createNotification({
         userId: user?.uid || '',
         title: 'Content Generated',
@@ -444,9 +459,9 @@ export default function ContentEditor() {
           message: 'Your AI provider has reached its usage limit (429). Please wait for the quota to reset.',
           type: 'error'
         });
-        alert('AI Quota Exhausted: Your current plan has reached its limits. Please try again later.');
+        toast('AI Quota Exhausted', 'Your current plan has reached its usage limits. Please try again later.', 'warning');
       } else {
-        alert('AI generation failed: ' + (err.message || 'Unknown error'));
+        toast('AI Generation Failed', err.message || 'Unable to generate content right now.', 'error');
       }
     }
     setAiLoading(false);
@@ -458,14 +473,14 @@ export default function ContentEditor() {
     const range = quill.getSelection();
 
     if (!range || range.length === 0) {
-      alert('Please select the text you want to rewrite.');
+      toast('Select text first', 'Highlight the text section you want AI to rewrite.', 'info');
       return;
     }
 
     const selectedText = quill.getText(range.index, range.length);
 
     if (!selectedText || selectedText.trim().length < 5) {
-      alert('Selection too short. Please select the section you want to rewrite.');
+      toast('Selection too short', 'Please select at least a few words to rewrite.', 'info');
       return;
     }
 
@@ -478,14 +493,13 @@ export default function ContentEditor() {
       quill.deleteText(range.index, range.length);
       quill.clipboard.dangerouslyPasteHTML(range.index, htmlRewritten);
       
-      // Update state since direct Quill calls might not trigger onChange immediately
       setContent(quill.root.innerHTML);
       
-      // Select the rewritten text
       setTimeout(() => {
         quill.setSelection(range.index, rewritten.length);
       }, 50);
 
+      toast('Section Rewritten', 'Selected text has been updated.', 'success');
       notificationService.createNotification({
         userId: user?.uid || '',
         title: 'Content Rewritten',
@@ -494,49 +508,59 @@ export default function ContentEditor() {
       });
     } catch (err: any) {
       console.error('Rewrite Error:', err);
-      alert('Rewrite failed: ' + (err.message || 'AI service error'));
+      toast('Rewrite Failed', err.message || 'AI service error', 'error');
     } finally {
       setAiLoading(false);
     }
   };
 
   const handleSummarize = async () => {
-    if (!content) return alert('Enter some content first');
+    if (!content.trim()) {
+      toast('Content required', 'Write some article content before generating a summary.', 'info');
+      return;
+    }
     setAiLoading(true);
     try {
       const summary = await geminiService.summarizeContent(content);
       setExcerpt(summary);
+      toast('Summary Ready', 'Article summary updated in the sidebar.', 'success');
     } catch (err: any) {
       console.error('Summarization Error:', err);
       if (err.message?.includes('429') || err.message?.toLowerCase().includes('quota')) {
-        alert('AI Quota Exhausted: Could not summarize at this time.');
+        toast('AI Quota Exhausted', 'Could not summarize at this time.', 'warning');
       } else {
-        alert('Summarization failed');
+        toast('Summarization Failed', 'Please try again in a moment.', 'error');
       }
     }
     setAiLoading(false);
   };
 
   const handleSEO = async () => {
-    if (!content) return alert('Enter some content first');
+    if (!content.trim()) {
+      toast('Content required', 'Write some article content before optimizing SEO tags.', 'info');
+      return;
+    }
     setAiLoading(true);
     try {
       const seoJson = await geminiService.optimizeSEO(title, content);
       
       try {
-        const seoData = JSON.parse(seoJson);
+        const cleanJson = seoJson.replace(/```json|```/g, '').trim();
+        const seoData = JSON.parse(cleanJson);
         setSeoTitle(seoData.metaTitle || seoData.title || '');
         setSeoDescription(seoData.metaDescription || seoData.description || '');
+        toast('SEO Updated', 'Meta title and description populated.', 'success');
       } catch (parseErr) {
         console.error('Failed to parse SEO JSON:', parseErr, seoJson);
-        alert('SEO Suggestion:\n' + seoJson);
+        setSeoDescription(String(seoJson).slice(0, 160));
+        toast('SEO Suggestion Applied', 'Inserted generated suggestion into Meta Description.', 'info');
       }
     } catch (err: any) {
       console.error('SEO Error:', err);
       if (err.message?.includes('429') || err.message?.toLowerCase().includes('quota')) {
-        alert('AI Quota Exhausted: SEO optimization unavailable right now.');
+        toast('AI Quota Exhausted', 'SEO optimization unavailable right now.', 'warning');
       } else {
-        alert('SEO optimization failed');
+        toast('SEO Optimization Failed', 'Unable to generate SEO metadata right now.', 'error');
       }
     }
     setAiLoading(false);
@@ -556,7 +580,7 @@ export default function ContentEditor() {
         await api.media.upload(file);
       } catch (err) {
         console.error(`Failed to upload ${file.name}:`, err);
-        alert(`Failed to upload ${file.name}`);
+        toast('Upload Failed', `Could not upload ${file.name}.`, 'error');
       }
     }
 
@@ -620,12 +644,37 @@ export default function ContentEditor() {
     } catch (err: any) {
       console.error('Image Gen Error:', err);
       if (err.message?.includes('429') || err.message?.toLowerCase().includes('quota')) {
-        alert('AI Quota Exhausted: Image generation is currently unavailable.');
+        toast('AI Quota Exhausted', 'Image generation is currently unavailable.', 'warning');
       } else {
-        alert('Image generation failed');
+        toast('Image Generation Failed', 'Could not generate image. Please try again.', 'error');
       }
     }
     setAiLoading(false);
+  };
+
+  const confirmInsertLink = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = linkUrlInput.trim();
+    if (!cleaned || !quillRef.current) {
+      setShowLinkModal(false);
+      return;
+    }
+    const safeUrl = /^https?:\/\//i.test(cleaned) || cleaned.startsWith('/') ? cleaned : `https://${cleaned}`;
+    const quill = quillRef.current.getEditor();
+    const range = savedSelectionRef.current;
+    if (range) {
+      quill.setSelection(range.index, range.length);
+      if (range.length === 0) {
+        quill.insertText(range.index, safeUrl, 'link', safeUrl);
+      } else {
+        quill.format('link', safeUrl);
+      }
+    } else {
+      const len = quill.getLength();
+      quill.insertText(Math.max(0, len - 1), safeUrl, 'link', safeUrl);
+    }
+    setShowLinkModal(false);
+    setLinkUrlInput('https://');
   };
 
   const insertFormatting = (format: string, value: any = true) => {
@@ -633,10 +682,9 @@ export default function ContentEditor() {
     const quill = quillRef.current.getEditor();
     
     if (format === 'link') {
-      const url = window.prompt('Enter URL:', 'https://');
-      if (url) {
-        quill.format('link', url);
-      }
+      savedSelectionRef.current = quill.getSelection(true);
+      setLinkUrlInput('https://');
+      setShowLinkModal(true);
       return;
     }
 
@@ -789,6 +837,60 @@ export default function ContentEditor() {
         )}
       </AnimatePresence>
 
+      {/* Insert Link Modal */}
+      <AnimatePresence>
+        {showLinkModal && (
+          <div className="fixed inset-0 z-[65] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="insert-link-title">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowLinkModal(false)}
+              className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-3xl shadow-2xl overflow-hidden p-7 border border-stone-200 dark:border-stone-800"
+            >
+              <div className="flex items-center justify-between mb-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                    <Link2 size={20} />
+                  </div>
+                  <div>
+                    <h3 id="insert-link-title" className="text-lg font-serif font-bold text-stone-900 dark:text-white">Insert Link</h3>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">Attach a URL to your selected text</p>
+                  </div>
+                </div>
+                <button type="button" onClick={() => setShowLinkModal(false)} aria-label="Close link dialog" className="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                  <X size={18} />
+                </button>
+              </div>
+              <form onSubmit={confirmInsertLink} className="space-y-4">
+                <input
+                  autoFocus
+                  type="url"
+                  value={linkUrlInput}
+                  onChange={(e) => setLinkUrlInput(e.target.value)}
+                  placeholder="https://example.com"
+                  className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                />
+                <div className="flex gap-3">
+                  <button type="submit" className="flex-1 bg-stone-900 dark:bg-emerald-600 text-white py-3 rounded-xl font-semibold text-sm hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors">
+                    Apply Link
+                  </button>
+                  <button type="button" onClick={() => setShowLinkModal(false)} className="px-5 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 py-3 rounded-xl font-semibold text-sm hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
       {/* Tag Modal */}
       <AnimatePresence>
         {showTagModal && (
@@ -834,6 +936,7 @@ export default function ContentEditor() {
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={confirmAddTag}
                   disabled={!newTagInput.trim()}
                   className="flex-1 bg-blue-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-blue-700 transition-all shadow-xl shadow-blue-900/20 active:scale-95 disabled:opacity-50"
@@ -841,6 +944,7 @@ export default function ContentEditor() {
                   Add Tag
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowTagModal(false)}
                   className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-all font-display"
                 >
@@ -1062,34 +1166,43 @@ export default function ContentEditor() {
                 </button>
               )}
             </div>
-          ) : filteredPosts.map((post) => (
-              <div key={post._id || post.id} onClick={() => handleSelectPost(post)} className={`p-4 cursor-pointer transition-colors group/item ${selectedPost?._id === post._id || selectedPost?.id === post.id ? 'bg-emerald-50 dark:bg-emerald-900/10 border-l-4 border-l-emerald-500' : 'hover:bg-stone-50 dark:hover:bg-stone-800'}`}>
+          ) : filteredPosts.map((post) => {
+              const isSelected = (selectedPost?._id && selectedPost._id === post._id) || (selectedPost?.id && selectedPost.id === post.id);
+              return (
+              <div
+                key={post._id || post.id}
+                onClick={() => handleSelectPost(post)}
+                className={`p-4 cursor-pointer transition-colors group/item ${isSelected ? 'bg-emerald-50/80 dark:bg-emerald-950/30 ring-1 ring-inset ring-emerald-500/30' : 'hover:bg-stone-50 dark:hover:bg-stone-800/60'}`}
+              >
                 <div className="flex justify-between items-start gap-2">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-white line-clamp-1 mb-1 flex-1">{post.title}</h3>
-                  <button 
+                  <button
+                    type="button"
+                    aria-label={`Delete ${post.title || 'article'}`}
                     onClick={(e) => { e.stopPropagation(); handleDeletePost(post._id || post.id); }}
-                    className="p-1 text-stone-300 dark:text-stone-700 hover:text-rose-500 opacity-0 group-hover/item:opacity-100 transition-all rounded-md hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                    className="p-1.5 text-stone-400 dark:text-stone-500 hover:text-rose-500 opacity-100 sm:opacity-0 sm:group-hover/item:opacity-100 transition-all rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/20"
                     title="Delete Post"
                   >
-                    <Trash2 size={12} />
+                    <Trash2 size={13} />
                   </button>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${post.status === 'published' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400' : 'bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-500'}`}>
-                    {post.status.toUpperCase()}
+                <div className="flex items-center justify-between gap-2 mt-1">
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${post.status === 'published' ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300' : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400'}`}>
+                    {post.status === 'published' ? 'Published' : 'Draft'}
                   </span>
-                <span className="text-[10px] text-stone-400 dark:text-stone-600">
-                  {post.updatedAt || post.createdAt ? new Date(post.updatedAt || post.createdAt).toLocaleDateString() : 'Just now'}
-                </span>
+                  <span className="text-[11px] text-stone-400 dark:text-stone-500 tabular-nums">
+                    {post.updatedAt || post.createdAt ? new Date(post.updatedAt || post.createdAt).toLocaleDateString() : 'Just now'}
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+              );
+          })}
         </div>
       </div>
 
       {/* Editor Area */}
       <div className={`${!isEditing ? 'hidden lg:flex' : 'flex'} flex-1 flex flex-col gap-6`}>
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {isEditing ? (
             <motion.div 
               key="editor"
@@ -1226,119 +1339,125 @@ export default function ContentEditor() {
                     </div>
                    </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black text-stone-400 uppercase tracking-widest">Status</span>
-                    <select 
-                      value={status}
-                      onChange={(e) => setStatus(e.target.value)}
-                      disabled={!isAdminOrEditor}
-                      className="bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-2 text-xs md:text-sm font-bold text-stone-700 dark:text-stone-300 focus:outline-none disabled:opacity-50 transition-all cursor-pointer hover:bg-stone-100 dark:hover:bg-stone-900"
-                    >
-                      <option value="draft">Draft</option>
-                      <option value="published">Published</option>
-                    </select>
-                  </div>
-                  
-                  <div className="h-6 w-px bg-stone-200 dark:bg-stone-800 mx-1 hidden md:block"></div>
-
-                  <button 
-                    onClick={() => setIsPreviewOpen(true)}
-                    className="p-2.5 bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-400 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
-                    title="Preview Article"
-                  >
-                    <Eye size={18} />
-                  </button>
-                  
-                  <div className="relative groupAction">
-                    <div className="flex items-center">
-                      <button 
-                        onClick={() => handleSave()}
-                        disabled={loading}
-                        className="bg-stone-900 dark:bg-emerald-600 text-white px-6 md:px-8 py-2.5 rounded-xl text-xs md:text-sm font-bold tracking-widest uppercase flex items-center gap-3 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-all disabled:opacity-50 shadow-lg shadow-emerald-500/10"
-                        title="Save Changes (Ctrl+S)"
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="text-xs font-mono text-stone-400 dark:text-stone-500 tabular-nums hidden sm:inline">
+                      {wordCount.toLocaleString()} words · {readTimeMins} min
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Status</span>
+                      <select 
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value)}
+                        disabled={!isAdminOrEditor}
+                        aria-label="Article publish status"
+                        className="bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-3.5 py-2 text-xs md:text-sm font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:opacity-50 transition-colors cursor-pointer hover:bg-stone-100 dark:hover:bg-stone-800"
                       >
-                        {loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} 
-                        {loading ? 'Saving...' : 'Save Work'}
-                      </button>
-
-                    {/* Auto-save Status indicator */}
-                    <div className="absolute top-full mt-2 right-0 flex items-center gap-2 pointer-events-none">
-                      <AnimatePresence mode="wait">
-                        {autoSaveStatus === 'saving' && (
-                          <motion.div 
-                            key="auto-saving"
-                            initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}
-                            className="flex items-center gap-1.5 text-[10px] text-stone-400 font-bold uppercase tracking-widest"
-                          >
-                            <div className="w-1 h-1 bg-emerald-500 rounded-full animate-pulse" />
-                            Auto-Saving...
-                          </motion.div>
-                        )}
-                        {autoSaveStatus === 'saved' && (
-                          <motion.div 
-                            key="auto-saved"
-                            initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}
-                            className="flex items-center gap-1.5 text-[10px] text-emerald-600 font-bold uppercase tracking-widest"
-                          >
-                            <Save size={10} />
-                            Draft Saved {lastSavedTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </motion.div>
-                        )}
-                        {autoSaveStatus === 'error' && (
-                          <motion.div 
-                            key="auto-error"
-                            initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}
-                            className="flex items-center gap-1.5 text-[10px] text-rose-500 font-bold uppercase tracking-widest"
-                          >
-                            Save Failed
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                      </select>
                     </div>
-
-                    <AnimatePresence>
-                      {showPublishConfirm && (
-                        <motion.div 
-                          initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                          className="absolute top-full right-0 mt-3 w-64 bg-white border border-stone-200 rounded-2xl shadow-xl p-4 z-50"
+                  
+                    <button 
+                      type="button"
+                      onClick={() => setIsPreviewOpen(true)}
+                      aria-label="Preview article"
+                      className="p-2.5 bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors border border-stone-200/70 dark:border-stone-700"
+                      title="Preview Article"
+                    >
+                      <Eye size={18} />
+                    </button>
+                  
+                    <div className="relative groupAction">
+                      <div className="flex items-center">
+                        <button 
+                          type="button"
+                          onClick={() => handleSave()}
+                          disabled={loading}
+                          className="bg-stone-900 dark:bg-emerald-600 text-white px-5 md:px-6 py-2.5 rounded-xl text-xs md:text-sm font-semibold flex items-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+                          title="Save Changes (Ctrl+S)"
                         >
-                          <div className="text-center">
-                            <div className="w-10 h-10 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                               <Globe size={20} className="text-emerald-600" />
-                            </div>
-                            <h4 className="text-sm font-bold text-stone-900 mb-1">Ready to Publish?</h4>
-                            <p className="text-[11px] text-stone-500 mb-4">This will make your article visible to the public immediately.</p>
-                            <div className="flex gap-2">
-                              <button 
-                                onClick={() => handleSave(true)}
-                                className="flex-1 py-2 bg-emerald-600 text-white text-[11px] font-bold rounded-lg hover:bg-emerald-700 transition-colors"
+                          {loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} 
+                          {loading ? 'Saving...' : 'Save Work'}
+                        </button>
+
+                        {/* Auto-save Status indicator */}
+                        <div className="absolute top-full mt-2 right-0 flex items-center gap-2 pointer-events-none">
+                          <AnimatePresence mode="wait">
+                            {autoSaveStatus === 'saving' && (
+                              <motion.div 
+                                key="auto-saving"
+                                initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+                                className="text-[11px] text-stone-500 dark:text-stone-400 font-medium whitespace-nowrap"
                               >
-                                CONFIRM & PUBLISH
-                              </button>
-                              <button 
-                                onClick={() => setShowPublishConfirm(false)}
-                                className="px-3 py-2 bg-stone-100 text-stone-500 text-[11px] font-bold rounded-lg hover:bg-stone-200 transition-colors"
+                                Saving draft...
+                              </motion.div>
+                            )}
+                            {autoSaveStatus === 'saved' && (
+                              <motion.div 
+                                key="auto-saved"
+                                initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+                                className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap tabular-nums"
                               >
-                                CANCEL
-                              </button>
-                            </div>
-                          </div>
-                          <div className="absolute bottom-full right-8 -mb-px w-3 h-3 bg-white border-l border-t border-stone-200 rotate-45" />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                                <Save size={11} />
+                                Saved {lastSavedTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </motion.div>
+                            )}
+                            {autoSaveStatus === 'error' && (
+                              <motion.div 
+                                key="auto-error"
+                                initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+                                className="text-[11px] text-rose-500 font-medium whitespace-nowrap"
+                              >
+                                Auto-save failed
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+
+                        <AnimatePresence>
+                          {showPublishConfirm && (
+                            <motion.div 
+                              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                              className="absolute top-full right-0 mt-3 w-64 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xl p-4 z-50"
+                            >
+                              <div className="text-center">
+                                <div className="w-10 h-10 bg-emerald-50 dark:bg-emerald-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+                                   <Globe size={20} className="text-emerald-600 dark:text-emerald-400" />
+                                </div>
+                                <h4 className="text-sm font-bold text-stone-900 dark:text-white mb-1">Ready to Publish?</h4>
+                                <p className="text-xs text-stone-500 dark:text-stone-400 mb-4">This will make your article visible to the public immediately.</p>
+                                <div className="flex gap-2">
+                                  <button 
+                                    type="button"
+                                    onClick={() => handleSave(true)}
+                                    className="flex-1 py-2 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-500 transition-colors"
+                                  >
+                                    Publish
+                                  </button>
+                                  <button 
+                                    type="button"
+                                    onClick={() => setShowPublishConfirm(false)}
+                                    className="px-3 py-2 bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 text-xs font-semibold rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
+                              <div className="absolute bottom-full right-8 -mb-px w-3 h-3 bg-white dark:bg-stone-900 border-l border-t border-stone-200 dark:border-stone-800 rotate-45" />
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            <div className="flex-1 flex flex-col xl:flex-row gap-6 min-h-0 pb-12">
-                <div className="flex-1 flex flex-col gap-6">
-                  <div className="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm flex flex-col relative h-[min(600px,65dvh)] sm:h-[600px] lg:flex-1 min-h-0 overflow-hidden">
-                  <div className="p-2 border-b border-stone-100 flex items-center gap-1 text-stone-400 overflow-x-auto no-scrollbar bg-stone-50/30">
+                <div className="flex-1 flex flex-col xl:flex-row gap-6 min-h-0 pb-12">
+                  <div className="flex-1 flex flex-col gap-6 min-w-0">
+                    <div className="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm flex flex-col relative h-[min(620px,68dvh)] sm:h-[620px] lg:flex-1 min-h-0 overflow-hidden">
+                      <div className="p-2 border-b border-stone-100 dark:border-stone-800 flex items-center gap-1 text-stone-500 dark:text-stone-400 overflow-x-auto no-scrollbar bg-stone-50/60 dark:bg-stone-950/60">
                     <div className="flex items-center gap-1.5 px-3 shrink-0">
                       <button 
                         onClick={() => insertFormatting('bold')} 
@@ -1537,9 +1656,19 @@ export default function ContentEditor() {
                       </AnimatePresence>
                     </div>
                     
-                    <div className="w-px h-6 bg-stone-200/60 dark:bg-stone-800 mx-1 shrink-0"></div>
+                    <div className="w-px h-6 bg-stone-200/70 dark:bg-stone-800 mx-1 shrink-0"></div>
                     
+                    <button
+                      type="button"
+                      onClick={() => insertFormatting('link')}
+                      className={`p-2 rounded-lg flex items-center justify-center transition-colors shrink-0 ${activeFormats.link ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'text-stone-500 dark:text-stone-400 hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white'}`}
+                      title="Insert Link"
+                    >
+                      <Link2 size={16} />
+                    </button>
+
                     <button 
+                      type="button"
                       onClick={() => {
                         setMediaTarget('content');
                         setShowMediaInsertModal(true);
@@ -1593,132 +1722,144 @@ export default function ContentEditor() {
                       }
                       .quill-container .ql-editor.ql-blank::before {
                         left: 2rem;
-                        color: #d6d3d1;
+                        color: #a8a29e;
                         font-style: italic;
                       }
                       .dark .quill-container .ql-editor {
                         color: #e7e5e4;
                       }
+                      .dark .quill-container .ql-editor.ql-blank::before {
+                        color: #57534e;
+                      }
                       .quill-container .ql-editor h1 { font-family: serif; font-size: 2.5rem; font-weight: bold; margin-bottom: 1.5rem; }
                       .quill-container .ql-editor h2 { font-family: serif; font-size: 2rem; font-weight: bold; margin-top: 2rem; margin-bottom: 1rem; }
                       .quill-container .ql-editor h3 { font-family: serif; font-size: 1.5rem; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.75rem; }
                       .quill-container .ql-editor p { margin-bottom: 1.25rem; }
-                      .quill-container .ql-editor blockquote { border-left: 4px solid #10b981; padding-left: 1.5rem; font-style: italic; color: #57534e; margin: 2rem 0; }
+                      .quill-container .ql-editor blockquote { border-left: 3px solid #10b981; padding-left: 1.25rem; font-style: italic; color: #57534e; margin: 1.5rem 0; }
                       .dark .quill-container .ql-editor blockquote { color: #a8a29e; }
                     `}</style>
                   </div>
                 </div>
               </div>
 
-              <div className="w-full xl:w-72 flex flex-col gap-6">
+              <div className="w-full xl:w-76 flex flex-col gap-6 shrink-0">
                 {/* Meta details */}
-                 <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 space-y-6">
-                    <div className="flex items-center justify-between mb-2">
-                       <h4 className="text-xs font-black text-stone-900 uppercase tracking-[0.2em]">Artisan Workshop</h4>
+                 <div className="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm p-6 space-y-6 transition-colors">
+                    <div className="flex items-center justify-between">
+                       <h4 className="text-xs font-bold text-stone-900 dark:text-white uppercase tracking-wider">Article Tools</h4>
                        <Sparkles size={14} className="text-emerald-500" />
                     </div>
                     
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <button 
+                        type="button"
                         onClick={() => setShowAiGeneratorModal(true)}
                         disabled={aiLoading}
-                        className="flex flex-col items-center justify-center gap-2 p-4 bg-stone-50 border border-stone-100 rounded-2xl hover:border-emerald-500 hover:bg-white transition-all group disabled:opacity-50"
+                        className="flex flex-col items-center justify-center gap-2 p-3.5 bg-stone-50 dark:bg-stone-950 border border-stone-200/70 dark:border-stone-800 rounded-2xl hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-white dark:hover:bg-stone-900 transition-colors group disabled:opacity-50"
                       >
-                        <Wand2 size={18} className="text-emerald-600 group-hover:scale-110 transition-transform" />
-                        <span className="text-[9px] font-black uppercase tracking-widest text-stone-500">Sculpt</span>
+                        <Wand2 size={18} className="text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform" />
+                        <span className="text-[11px] font-semibold text-stone-700 dark:text-stone-300">Draft AI</span>
                       </button>
                       <button 
+                        type="button"
                         onClick={handleSEO}
                         disabled={aiLoading}
-                        className="flex flex-col items-center justify-center gap-2 p-4 bg-stone-50 border border-stone-100 rounded-2xl hover:border-blue-500 hover:bg-white transition-all group disabled:opacity-50"
+                        className="flex flex-col items-center justify-center gap-2 p-3.5 bg-stone-50 dark:bg-stone-950 border border-stone-200/70 dark:border-stone-800 rounded-2xl hover:border-blue-500 dark:hover:border-blue-500 hover:bg-white dark:hover:bg-stone-900 transition-colors group disabled:opacity-50"
                       >
-                        <Globe size={18} className="text-blue-600 group-hover:scale-110 transition-transform" />
-                        <span className="text-[9px] font-black uppercase tracking-widest text-stone-500">SEO</span>
+                        <Globe size={18} className="text-blue-600 dark:text-blue-400 group-hover:scale-105 transition-transform" />
+                        <span className="text-[11px] font-semibold text-stone-700 dark:text-stone-300">SEO Tags</span>
                       </button>
                       <button 
+                        type="button"
                         onClick={handleSummarize}
                         disabled={aiLoading}
-                        className="flex flex-col items-center justify-center gap-2 p-4 bg-stone-50 border border-stone-100 rounded-2xl hover:border-amber-500 hover:bg-white transition-all group disabled:opacity-50"
+                        className="flex flex-col items-center justify-center gap-2 p-3.5 bg-stone-50 dark:bg-stone-950 border border-stone-200/70 dark:border-stone-800 rounded-2xl hover:border-amber-500 dark:hover:border-amber-500 hover:bg-white dark:hover:bg-stone-900 transition-colors group disabled:opacity-50"
                       >
-                        <PanelRight size={18} className="text-amber-600 group-hover:scale-110 transition-transform" />
-                        <span className="text-[9px] font-black uppercase tracking-widest text-stone-500">Summary</span>
+                        <PanelRight size={18} className="text-amber-600 dark:text-amber-400 group-hover:scale-105 transition-transform" />
+                        <span className="text-[11px] font-semibold text-stone-700 dark:text-stone-300">Summary</span>
                       </button>
                       <button 
+                        type="button"
                         onClick={() => {
                           setMediaTarget('content');
                           setShowMediaInsertModal(true);
                         }}
-                        className="flex flex-col items-center justify-center gap-2 p-4 bg-stone-50 border border-stone-100 rounded-2xl hover:border-indigo-500 hover:bg-white transition-all group"
+                        className="flex flex-col items-center justify-center gap-2 p-3.5 bg-stone-50 dark:bg-stone-950 border border-stone-200/70 dark:border-stone-800 rounded-2xl hover:border-indigo-500 dark:hover:border-indigo-500 hover:bg-white dark:hover:bg-stone-900 transition-colors group"
                       >
-                        <ImageIcon size={18} className="text-indigo-600 group-hover:scale-110 transition-transform" />
-                        <span className="text-[9px] font-black uppercase tracking-widest text-stone-500">Art</span>
+                        <ImageIcon size={18} className="text-indigo-600 dark:text-indigo-400 group-hover:scale-105 transition-transform" />
+                        <span className="text-[11px] font-semibold text-stone-700 dark:text-stone-300">Media</span>
                       </button>
                     </div>
 
-                    <div className="pt-4 border-t border-stone-100 space-y-4">
+                    <div className="pt-4 border-t border-stone-100 dark:border-stone-800 space-y-4">
                        <div>
-                         <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest mb-2 block">Permalink Slug</label>
+                         <label className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1.5 block">Permalink Slug</label>
                         <input 
                           value={slug}
                           onChange={(e) => setSlug(e.target.value)}
-                          className="w-full bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 text-xs text-stone-600 focus:outline-none"
+                          placeholder="article-slug"
+                          className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-800 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 font-mono"
                         />
                       </div>
 
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                           <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">Meta Tag</label>
-                           <button onClick={handleSEO} className="p-1 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="Generate with AI">
+                        <div className="flex items-center justify-between mb-1.5">
+                           <label className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Meta Tag</label>
+                           <button type="button" onClick={handleSEO} className="p-1 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 rounded-lg transition-colors" title="Generate with AI">
                              <Sparkles size={14} />
                            </button>
                         </div>
                         <input 
                           value={seoTitle}
                           onChange={(e) => setSeoTitle(e.target.value)}
-                          placeholder="Title"
-                          className="w-full bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 text-xs text-stone-600 focus:outline-none mb-2"
+                          placeholder="Meta title"
+                          className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-800 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 mb-2"
                         />
                         <textarea 
                           value={seoDescription}
                           onChange={(e) => setSeoDescription(e.target.value)}
-                          placeholder="Description"
-                          className="w-full bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 text-xs text-stone-600 focus:outline-none min-h-[60px]"
+                          placeholder="Meta description"
+                          className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-800 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 min-h-[64px]"
                         />
                       </div>
                       
                       <div>
-                        <label className="text-[10px] font-bold text-stone-400 uppercase mb-2 block">Featured Image</label>
+                        <label className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-1.5 block">Featured Image</label>
                         <div className="space-y-3">
                           {featuredImage ? (
-                            <div className="relative group rounded-xl overflow-hidden border border-stone-100">
-                              <img src={featuredImage} referrerPolicy="no-referrer" className="w-full aspect-video object-cover" />
+                            <div className="relative group rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800">
+                              <img src={featuredImage} alt="Featured preview" referrerPolicy="no-referrer" className="w-full aspect-video object-cover" />
                               <button 
+                                type="button"
+                                aria-label="Remove featured image"
                                 onClick={() => setFeaturedImage('')}
-                                className="absolute top-2 right-2 p-1.5 bg-white/90 backdrop-blur shadow-sm rounded-lg text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                                className="absolute top-2 right-2 p-1.5 bg-white/90 dark:bg-stone-900/90 backdrop-blur shadow-sm rounded-lg text-rose-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                               >
                                 <X size={14} />
                               </button>
                             </div>
                           ) : (
                             <button 
+                              type="button"
                               onClick={() => {
                                 setMediaTarget('featured');
                                 setShowMediaInsertModal(true);
                               }}
-                              className="w-full aspect-video border-2 border-dashed border-stone-100 rounded-2xl flex flex-col items-center justify-center gap-2 text-stone-300 hover:text-emerald-500 hover:border-emerald-200 hover:bg-emerald-50/30 transition-all group"
+                              className="w-full aspect-video border-2 border-dashed border-stone-200 dark:border-stone-800 rounded-2xl flex flex-col items-center justify-center gap-2 text-stone-400 dark:text-stone-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-400 dark:hover:border-emerald-700 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-colors group"
                             >
-                              <div className="p-3 bg-stone-50 rounded-2xl group-hover:bg-emerald-50 transition-colors">
-                                <ImageIcon size={20} />
+                              <div className="p-2.5 bg-stone-100 dark:bg-stone-800 rounded-xl group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/30 transition-colors">
+                                <ImageIcon size={18} />
                               </div>
-                              <span className="text-[10px] font-bold uppercase tracking-widest">Set Featured</span>
+                              <span className="text-[11px] font-semibold uppercase tracking-wider">Set Featured</span>
                             </button>
                           )}
                           
                           <button 
+                            type="button"
                             onClick={() => setShowImagePrompt(!showImagePrompt)}
-                            className="w-full text-[10px] font-bold uppercase tracking-widest text-emerald-600 flex items-center justify-center gap-2 py-2 border border-emerald-100 rounded-xl hover:bg-emerald-50 transition-colors"
+                            className="w-full text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center justify-center gap-2 py-2.5 border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
                           >
-                            <Sparkles size={12} /> AI Magic Image
+                            <Sparkles size={13} /> AI Magic Image
                           </button>
                           
                           <AnimatePresence>
@@ -1727,32 +1868,34 @@ export default function ContentEditor() {
                                 initial={{ opacity: 0, height: 0 }}
                                 animate={{ opacity: 1, height: 'auto' }}
                                 exit={{ opacity: 0, height: 0 }}
-                                className="space-y-3 pt-2"
+                                className="space-y-3 pt-1 overflow-hidden"
                               >
                                 <textarea 
                                   value={imagePrompt}
                                   onChange={(e) => setImagePrompt(e.target.value)}
                                   placeholder="Describe the image you want AI to generate..."
-                                  className="w-full bg-stone-50 border border-stone-100 rounded-xl p-3 text-xs text-stone-600 focus:outline-none min-h-[80px]"
+                                  className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 rounded-xl p-3 text-xs text-stone-800 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 min-h-[80px]"
                                 />
                                 <div className="flex flex-wrap gap-1.5">
                                   {stylePresets.map(s => (
                                     <button 
+                                      type="button"
                                       key={s.id}
                                       onClick={() => setImageStyle(s.id)}
-                                      className={`px-2 py-1 rounded-md text-[9px] font-bold uppercase transition-all ${imageStyle === s.id ? 'bg-emerald-600 text-white ring-2 ring-emerald-100' : 'bg-stone-50 text-stone-400 hover:bg-stone-100'}`}
+                                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${imageStyle === s.id ? 'bg-emerald-600 text-white' : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'}`}
                                     >
                                       {s.label}
                                     </button>
                                   ))}
                                 </div>
                                 <button 
+                                  type="button"
                                   onClick={handleAiImageGen}
                                   disabled={aiLoading || !imagePrompt}
-                                  className="w-full bg-stone-900 text-white rounded-xl py-2 text-xs font-bold hover:bg-stone-800 disabled:bg-stone-200 transition-all flex items-center justify-center gap-2"
+                                  className="w-full bg-stone-900 dark:bg-emerald-600 text-white rounded-xl py-2.5 text-xs font-semibold hover:bg-stone-800 dark:hover:bg-emerald-500 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
                                 >
                                   {aiLoading ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />} 
-                                  GENERATE WITH GEMINI
+                                  Generate Image
                                 </button>
                               </motion.div>
                             )}
@@ -1761,22 +1904,21 @@ export default function ContentEditor() {
                       </div>
 
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                           <label className="text-[10px] font-bold text-stone-400 uppercase">Summary</label>
-                           <button onClick={handleSummarize} className="p-1 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="Generate Summary">
+                        <div className="flex items-center justify-between mb-1.5">
+                           <label className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Summary</label>
+                           <button type="button" onClick={handleSummarize} className="p-1 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 rounded-lg transition-colors" title="Generate Summary">
                              <Sparkles size={14} />
                            </button>
                         </div>
                         <textarea 
                           value={excerpt}
                           onChange={(e) => setExcerpt(e.target.value)}
-                          className="w-full bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 text-xs text-stone-600 focus:outline-none min-h-[100px]"
+                          placeholder="Brief excerpt shown on your blog feed..."
+                          className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 rounded-xl px-3 py-2 text-xs text-stone-800 dark:text-stone-200 placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 min-h-[96px]"
                         />
                       </div>
                    </div>
                 </div>
-
-
               </div>
             </div>
           </motion.div>
@@ -1785,19 +1927,20 @@ export default function ContentEditor() {
               key="empty"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="flex-1 min-h-[400px] flex flex-col items-center justify-center p-6 sm:p-12 text-center"
+              className="flex-1 min-h-[400px] flex flex-col items-center justify-center p-6 sm:p-12 text-center bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800"
             >
-               <div className="w-24 h-24 bg-stone-100 rounded-3xl flex items-center justify-center text-stone-300 mb-8">
-                  <FileText size={48} />
+               <div className="w-20 h-20 bg-stone-100 dark:bg-stone-800 rounded-3xl flex items-center justify-center text-stone-400 dark:text-stone-500 mb-6">
+                  <FileText size={36} />
                </div>
-               <h1 className="text-3xl font-serif font-bold text-stone-900 dark:text-white mb-4">Choose an article to edit</h1>
-               <p className="text-stone-600 dark:text-stone-400 max-w-sm mb-10 leading-relaxed">Select an article from your list, or create a draft to open the editor.</p>
+               <h2 className="text-2xl md:text-3xl font-serif font-bold text-stone-900 dark:text-white mb-3">Choose an article to edit</h2>
+               <p className="text-stone-600 dark:text-stone-400 max-w-sm mb-8 text-sm leading-relaxed">Select an article from your list, or create a draft to open the editor.</p>
                <button 
+                type="button"
                 onClick={handleCreatePost}
                 disabled={loading}
-                className="bg-stone-900 text-white px-8 py-3 rounded-2xl font-bold uppercase tracking-widest text-sm hover:bg-stone-800 transition-all flex items-center gap-3 active:scale-95 shadow-xl shadow-stone-900/10 disabled:opacity-50"
+                className="bg-stone-900 dark:bg-emerald-600 text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors flex items-center gap-2.5 active:scale-[0.99] shadow-sm disabled:opacity-50"
                >
-                 {loading ? <Loader2 size={20} className="animate-spin" /> : <Plus size={20} />} Create New Story
+                 {loading ? <Loader2 size={18} className="animate-spin" /> : <Plus size={18} />} Create New Story
                </button>
             </motion.div>
           )}
@@ -1877,7 +2020,7 @@ export default function ContentEditor() {
                   </div>
 
                   {uploadProgress !== null && (
-                    <div className="mb-8 bg-emerald-50 dark:bg-emerald-950/20 p-4 rounded-2xl border border-emerald-100 dark:border-emerald-900/30 animate-pulse transition-colors">
+                    <div className="mb-8 bg-emerald-50 dark:bg-emerald-950/20 p-4 rounded-2xl border border-emerald-100 dark:border-emerald-900/30 transition-colors">
                         <div className="flex justify-between items-center mb-2">
                            <span className="text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-widest">Uploading files ({Math.round(uploadProgress)}%)</span>
                         </div>

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import { 
   FileText, 
@@ -12,7 +12,9 @@ import {
   ArrowUpRight, 
   Sparkles,
   Clock,
-  BarChart2
+  BarChart2,
+  Plus,
+  Layout
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { Link } from 'react-router-dom';
@@ -53,59 +55,74 @@ export default function Dashboard() {
   const [historicalData, setHistoricalData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<any>(null);
+  const lastInsightSignature = useRef<string>('');
+  const profileId = profile?._id || profile?.id || profile?.uid || '';
+  const historyKey = JSON.stringify(profile?.recentHistory || []);
 
   useEffect(() => {
+    let active = true;
     const fetchRecommendations = async () => {
-      if (!profile) return;
+      if (!profileId) return;
       setRecLoading(true);
       setRecommendationError(false);
       try {
-        const recommendations = await recommendationService.getPersonalizedRecommendations(profile._id || profile.id, profile?.recentHistory || []);
-        setRecommendedPosts(Array.isArray(recommendations) ? recommendations : []);
-      } catch (error) {
-        console.error('Failed to load content recommendations:', error);
-        setRecommendedPosts([]);
-        setRecommendationError(true);
+        const recentHistory = JSON.parse(historyKey);
+        const recommendations = await recommendationService.getPersonalizedRecommendations(profileId, recentHistory);
+        if (active) {
+          setRecommendedPosts(Array.isArray(recommendations) ? recommendations : []);
+        }
+      } catch (err) {
+        console.error('Failed to load content recommendations:', err);
+        if (active) {
+          setRecommendedPosts([]);
+          setRecommendationError(true);
+        }
       } finally {
-        setRecLoading(false);
+        if (active) setRecLoading(false);
       }
     };
-    if (profile) {
+    if (profileId) {
       fetchRecommendations();
     }
-  }, [profile]);
+    return () => { active = false; };
+  }, [profileId, historyKey]);
 
   useEffect(() => {
+    let active = true;
     const fetchAnalytics = async () => {
       if (!user) return;
       try {
         setError(null);
-        const allPostsData = await api.posts.list({ limit: 50 });
-        const allOrders = await api.orders.list();
-        const sortedByViews = [...(allPostsData || [])].sort((a, b) => (b.views || 0) - (a.views || 0));
+        const [allPostsData, allOrders] = await Promise.all([
+          api.posts.list({ limit: 50 }),
+          api.orders.list().catch(() => [])
+        ]);
+        if (!active) return;
+
+        const postsList = Array.isArray(allPostsData) ? allPostsData : [];
+        const ordersList = Array.isArray(allOrders) ? allOrders : [];
+        const sortedByViews = [...postsList].sort((a, b) => (b.views || 0) - (a.views || 0));
         setTopPosts(sortedByViews.filter((post) => (post.views || 0) > 0).slice(0, 5));
 
-        // Aggregate stats
         let views = 0;
         let totalSeconds = 0;
-        (allPostsData || []).forEach((p: any) => {
+        postsList.forEach((p: any) => {
           views += (p.views || 0);
           totalSeconds += (p.secondsSpent || 0);
         });
 
-        const revenue = (allOrders || []).reduce((acc: number, o: any) => acc + (o.total || 0), 0);
-        
+        const revenue = ordersList.reduce((acc: number, o: any) => acc + (o.total || 0), 0);
+
         setStats({
           totalViews: views,
-          totalPosts: (allPostsData || []).length,
+          totalPosts: postsList.length,
           avgTime: views > 0 ? Math.round(totalSeconds / views) : 0,
           totalRevenue: revenue,
         });
 
-        // Real Historical Metrics
-        const categories = [...new Set((allPostsData || []).map((p: any) => p.category || 'General'))];
+        const categories = [...new Set(postsList.map((p: any) => p.category || 'General'))];
         const categoryData = categories.map(cat => {
-          const catPosts = (allPostsData || []).filter((p: any) => (p.category || 'General') === cat);
+          const catPosts = postsList.filter((p: any) => (p.category || 'General') === cat);
           const catViews = catPosts.reduce((acc, p) => acc + (p.views || 0), 0);
           return {
             label: cat,
@@ -113,23 +130,23 @@ export default function Dashboard() {
             percent: Math.round((catViews / (views || 1)) * 100) + '%'
           };
         });
-        setHistoricalData(categoryData.slice(0, 3));
-
-        setLoading(false);
-      } catch (error) {
-        console.error("Failed to fetch analytics:", error);
-        setError(error);
-        setLoading(false);
+        setHistoricalData(categoryData.slice(0, 4));
+      } catch (err) {
+        console.error('Failed to fetch analytics:', err);
+        if (active) setError(err);
+      } finally {
+        if (active) setLoading(false);
       }
     };
 
     fetchAnalytics();
-  }, [user]);
+    return () => { active = false; };
+  }, [user?.uid]);
 
-  const chartData = topPosts.map(p => ({
-    name: (p.title || '').substring(0, 12) + ((p.title || '').length > 12 ? '...' : ''),
+  const chartData = useMemo(() => topPosts.map(p => ({
+    name: (p.title || '').substring(0, 14) + ((p.title || '').length > 14 ? '...' : ''),
     views: p.views || 0,
-  }));
+  })), [topPosts]);
 
   const [insight, setInsight] = useState({
     title: 'Your next idea',
@@ -137,9 +154,12 @@ export default function Dashboard() {
   });
 
   useEffect(() => {
+    if (topPosts.length === 0) return;
+    const signature = topPosts.map(p => `${p._id || p.id}:${p.views}`).join('|');
+    if (lastInsightSignature.current === signature) return;
+    lastInsightSignature.current = signature;
+
     const generateGrowthInsight = async () => {
-      if (topPosts.length === 0) return;
-      
       const context = topPosts.map(p => `Post: ${p.title} | Views: ${p.views} | Category: ${p.category}`).join('\n');
       const prompt = `Based on these top performing blog posts, provide a one-sentence growth recommendation for the creator.
       Focus on what they should write next to keep the momentum.
@@ -150,10 +170,13 @@ export default function Dashboard() {
 
       try {
         const { geminiService } = await import('../services/geminiService');
-        const aiResponse = await geminiService.generateContent(prompt, "You are a senior content strategist for a high-end CMS.");
+        const aiResponse = await geminiService.generateContent(prompt, 'You are a senior content strategist for a high-end CMS.');
         const cleanJson = aiResponse.replace(/```json|```/g, '').trim();
-        setInsight(JSON.parse(cleanJson));
-      } catch (e) {
+        const parsed = JSON.parse(cleanJson);
+        if (parsed?.title && parsed?.text) {
+          setInsight(parsed);
+        }
+      } catch {
         setInsight({
           title: 'Keep building your audience',
           text: 'Publish regularly to learn which topics resonate with your readers.'
@@ -161,285 +184,282 @@ export default function Dashboard() {
       }
     };
 
-    if (topPosts.length > 0) {
-      generateGrowthInsight();
-    }
+    generateGrowthInsight();
   }, [topPosts]);
 
   if (loading) {
     return (
-      <div className="space-y-8 animate-pulse" role="status" aria-label="Loading dashboard data">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="space-y-8" role="status" aria-label="Loading dashboard data">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[1, 2, 3, 4].map(i => (
-            <div key={i} className="h-32 bg-stone-200 dark:bg-stone-800 rounded-[2rem]"></div>
+            <div key={i} className="h-36 bg-stone-100 dark:bg-stone-900 rounded-3xl border border-stone-200/70 dark:border-stone-800" />
           ))}
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 h-[400px] bg-stone-200 dark:bg-stone-800 rounded-[2.5rem]"></div>
-          <div className="space-y-8">
-            <div className="h-[200px] bg-stone-200 dark:bg-stone-800 rounded-[2.5rem]"></div>
-            <div className="h-[150px] bg-emerald-900/10 dark:bg-emerald-900/20 rounded-3xl"></div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 h-[380px] bg-stone-100 dark:bg-stone-900 rounded-3xl border border-stone-200/70 dark:border-stone-800" />
+          <div className="space-y-6">
+            <div className="h-[200px] bg-stone-100 dark:bg-stone-900 rounded-3xl border border-stone-200/70 dark:border-stone-800" />
+            <div className="h-[156px] bg-emerald-950/10 dark:bg-emerald-950/20 rounded-3xl border border-emerald-500/20" />
           </div>
         </div>
       </div>
     );
   }
 
+  const canBuildSites = profile?.role === 'admin' || profile?.role === 'editor';
+
   return (
     <div className="space-y-6 md:space-y-8 pb-12">
       {error && <QuotaErrorBox error={error.message || String(error)} />}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-display font-bold text-stone-900 dark:text-white tracking-tight">Site Insights</h2>
-          <p className="text-stone-500 dark:text-stone-400 font-medium">Analyze your website's performance and audience engagement.</p>
+          <h2 className="text-2xl md:text-3xl font-serif font-bold text-stone-900 dark:text-white tracking-tight">Site Insights</h2>
+          <p className="text-sm text-stone-500 dark:text-stone-400 font-medium mt-1">Analyze your website&apos;s performance and audience engagement.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3 shrink-0">
+          {canBuildSites && (
+            <Link
+              to="/builder"
+              className="whitespace-nowrap shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200 text-sm font-semibold hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <Layout size={16} aria-hidden="true" />
+              Page Builder
+            </Link>
+          )}
+          <Link
+            to="/content"
+            className="whitespace-nowrap shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-emerald-600 text-white text-sm font-semibold hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          >
+            <Plus size={16} aria-hidden="true" />
+            New Article
+          </Link>
         </div>
       </div>
 
       {/* Stats Grid */}
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {[
-          { label: 'Views', value: stats.totalViews.toLocaleString(), detail: 'Recent articles', icon: Eye, color: 'text-emerald-600 dark:text-emerald-400', glowColor: 'rgba(16,185,129,0.15)', bgColor: 'bg-emerald-50/50 dark:bg-emerald-950/20' },
-          { label: 'Revenue', value: `₹${stats.totalRevenue.toLocaleString()}`, detail: 'Recorded orders', icon: IndianRupee, color: 'text-amber-600 dark:text-amber-400', glowColor: 'rgba(245,158,11,0.15)', bgColor: 'bg-amber-50/50 dark:bg-amber-950/20' },
-          { label: 'Articles', value: stats.totalPosts, detail: 'Latest 50', icon: FileText, color: 'text-blue-600 dark:text-blue-400', glowColor: 'rgba(59,130,246,0.15)', bgColor: 'bg-blue-50/50 dark:bg-blue-950/20' },
-          { label: 'Avg. read time', value: formatDuration(stats.avgTime), detail: 'Per view', icon: Clock, color: 'text-indigo-600 dark:text-indigo-400', glowColor: 'rgba(99,102,241,0.15)', bgColor: 'bg-indigo-50/50 dark:bg-indigo-950/20' },
+          { label: 'Views', value: stats.totalViews.toLocaleString(), detail: 'Recent articles', icon: Eye, color: 'text-emerald-600 dark:text-emerald-400', bgColor: 'bg-emerald-50 dark:bg-emerald-950/30' },
+          { label: 'Revenue', value: `₹${stats.totalRevenue.toLocaleString()}`, detail: 'Recorded orders', icon: IndianRupee, color: 'text-amber-600 dark:text-amber-400', bgColor: 'bg-amber-50 dark:bg-amber-950/30' },
+          { label: 'Articles', value: stats.totalPosts.toLocaleString(), detail: 'Latest 50', icon: FileText, color: 'text-blue-600 dark:text-blue-400', bgColor: 'bg-blue-50 dark:bg-blue-950/30' },
+          { label: 'Avg. read time', value: formatDuration(stats.avgTime), detail: 'Per view', icon: Clock, color: 'text-indigo-600 dark:text-indigo-400', bgColor: 'bg-indigo-50 dark:bg-indigo-950/30' },
         ].map((stat, i) => (
           <motion.div
             key={stat.label}
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05, type: 'spring', stiffness: 100 }}
-            className="bg-white dark:bg-stone-900/90 p-8 rounded-[2.2rem] border border-stone-200/60 dark:border-stone-850 shadow-sm hover:shadow-[0_20px_40px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.25)] hover:-translate-y-1 hover:bg-stone-50/30 dark:hover:bg-stone-800/10 transition-all duration-300 group relative overflow-hidden"
+            transition={{ delay: i * 0.04, duration: 0.2 }}
+            className="bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-colors group"
           >
-            {/* Glowing Hover Effect */}
-            <div 
-              className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-              style={{
-                background: `radial-gradient(circle at 100% 0%, ${stat.glowColor} 0%, transparent 60%)`
-              }}
-            />
-            
-            <div className="flex items-center justify-between mb-6 relative z-10">
-              <p className="text-stone-400 dark:text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">{stat.label}</p>
-              <span className="text-[10px] font-medium text-stone-500 dark:text-stone-400">{stat.detail}</span>
+            <div className="flex items-center justify-between mb-5">
+              <p className="text-stone-500 dark:text-stone-400 text-xs font-semibold uppercase tracking-wider">{stat.label}</p>
+              <span className="text-xs font-medium text-stone-400 dark:text-stone-500">{stat.detail}</span>
             </div>
-            <div className="flex items-end justify-between relative z-10">
-              <div>
-                <h3 className="text-3xl md:text-5xl font-serif font-black text-stone-900 dark:text-white tracking-tighter tabular-nums mb-1">{stat.value}</h3>
-              </div>
-              <div className={`w-14 h-14 rounded-2xl ${stat.bgColor} flex items-center justify-center ${stat.color} transition-all duration-500 group-hover:scale-110 shadow-sm border border-stone-100 dark:border-stone-800/35`}>
-                <stat.icon size={22} strokeWidth={2} />
+            <div className="flex items-end justify-between gap-3">
+              <h3 className="text-3xl md:text-4xl font-serif font-bold text-stone-900 dark:text-white tracking-tight tabular-nums leading-none">{stat.value}</h3>
+              <div className={`w-11 h-11 rounded-2xl ${stat.bgColor} flex items-center justify-center ${stat.color} border border-stone-200/40 dark:border-stone-800 shrink-0`}>
+                <stat.icon size={20} strokeWidth={2} />
               </div>
             </div>
           </motion.div>
         ))}
       </div>
- 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Blog Analytics Chart */}
-        <div className="lg:col-span-2 bg-white dark:bg-stone-900 p-8 md:p-10 rounded-[2.5rem] border border-stone-200/60 dark:border-stone-800 shadow-sm hover:shadow-[0_20px_40px_rgba(0,0,0,0.03)] dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.15)] transition-all duration-300">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 md:mb-10">
+        <div className="lg:col-span-2 bg-white dark:bg-stone-900 p-6 md:p-8 rounded-3xl border border-stone-200/80 dark:border-stone-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 md:mb-8">
             <div>
-              <h3 className="text-lg md:text-2xl font-serif font-black text-stone-900 dark:text-white mb-1">Post Performance</h3>
-              <p className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Views for your five most-viewed recent articles</p>
+              <h3 className="text-lg md:text-xl font-serif font-bold text-stone-900 dark:text-white">Post Performance</h3>
+              <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">Views across your five most-viewed recent articles</p>
             </div>
           </div>
-          <div className="h-56 sm:h-64 md:h-80 w-full overflow-hidden" role={chartData.length > 0 ? 'img' : undefined} aria-label={chartData.length > 0 ? 'Article views chart' : undefined}>
+          <div className="h-60 sm:h-72 w-full overflow-hidden" role={chartData.length > 0 ? 'img' : undefined} aria-label={chartData.length > 0 ? 'Article views chart' : undefined}>
             {chartData.length > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.25}/>
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#292524' : '#f1f5f9'} />
-                <XAxis 
-                  dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: isDark ? '#a8a29e' : '#78716c', fontSize: 10, fontWeight: 700}}
-                  dy={15}
-                />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{fill: isDark ? '#a8a29e' : '#78716c', fontSize: 11, fontWeight: 700}}
-                  dx={-15}
-                />
-                <Tooltip 
-                  contentStyle={{ 
-                    borderRadius: '28px', 
-                    border: isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid #f1f5f9', 
-                    boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.15)',
-                    padding: '20px 24px',
-                    backdropFilter: 'blur(12px)',
-                    background: isDark ? 'rgba(28, 25, 23, 0.9)' : 'rgba(255, 255, 255, 0.95)'
-                  }}
-                  itemStyle={{ fontWeight: 800, fontSize: '12px' }}
-                  labelStyle={{ fontWeight: 900, color: isDark ? '#fff' : '#134e4a', marginBottom: '8px', fontSize: '14px', fontFamily: 'serif' }}
-                />
-                <Area 
-                  type="monotone" 
-                  dataKey="views" 
-                  stroke="#10b981" 
-                  strokeWidth={4}
-                  fillOpacity={1} 
-                  fill="url(#colorViews)" 
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center text-stone-300 dark:text-stone-700">
-               <BarChart2 size={48} className="mb-4 opacity-50" />
-               <p className="text-sm font-medium text-stone-600 dark:text-stone-400">Your chart will appear after your articles receive views.</p>
-            </div>
-          )}
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#292524' : '#e7e5e4'} />
+                  <XAxis
+                    dataKey="name"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: isDark ? '#a8a29e' : '#78716c', fontSize: 11, fontWeight: 600 }}
+                    dy={10}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: isDark ? '#a8a29e' : '#78716c', fontSize: 11, fontWeight: 600 }}
+                    dx={-8}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: '16px',
+                      border: isDark ? '1px solid #292524' : '1px solid #e7e5e4',
+                      boxShadow: '0 16px 32px -12px rgb(0 0 0 / 0.15)',
+                      padding: '12px 16px',
+                      background: isDark ? '#1c1917' : '#ffffff'
+                    }}
+                    itemStyle={{ fontWeight: 700, fontSize: '12px', color: '#10b981' }}
+                    labelStyle={{ fontWeight: 700, color: isDark ? '#fff' : '#1c1917', marginBottom: '4px', fontSize: '13px' }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="views"
+                    stroke="#10b981"
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#colorViews)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-stone-400 dark:text-stone-600 text-center px-4">
+                <BarChart2 size={40} className="mb-3 opacity-60" />
+                <p className="text-sm font-medium text-stone-600 dark:text-stone-400">Your chart will appear after your articles receive views.</p>
+                <Link to="/content" className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                  Draft an article <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
- 
+
         {/* Analytics Breakdown */}
-        <div className="flex flex-col gap-6 md:gap-8">
-          <div className="bg-white dark:bg-stone-900 p-8 md:p-10 rounded-[2.5rem] border border-stone-200/60 dark:border-stone-800 shadow-sm hover:shadow-[0_20px_40px_rgba(0,0,0,0.03)] dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.15)] transition-all duration-300 flex-1 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-xl font-serif font-black text-stone-900 dark:text-white">Average read time</h3>
-              <Clock size={18} className="text-stone-300 dark:text-stone-700" />
+        <div className="flex flex-col gap-6">
+          <div className="bg-white dark:bg-stone-900 p-6 md:p-7 rounded-3xl border border-stone-200/80 dark:border-stone-800 flex-1 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Average read time</h3>
+              <Clock size={18} className="text-stone-400 dark:text-stone-500" />
             </div>
-            <div className="space-y-6 flex-1">
+            <div className="space-y-4 flex-1">
               {topPosts.length === 0 ? (
-                <p className="py-8 text-sm text-stone-600 dark:text-stone-400">Read-time data will appear when people start viewing your articles.</p>
+                <p className="py-6 text-sm text-stone-500 dark:text-stone-400">Read-time data will appear when readers start viewing your articles.</p>
               ) : topPosts.map((post, i) => (
-                <div key={post._id || post.id} className="space-y-2.5">
-                  <div className="flex justify-between items-end">
-                    <span className="font-bold text-stone-700 dark:text-stone-300 truncate max-w-[170px] text-[13px] tracking-tight">{post.title}</span>
-                    <span className="text-[10px] font-semibold text-stone-500 dark:text-stone-400 bg-stone-50 dark:bg-stone-950 px-2 py-0.5 rounded-md border border-stone-100/50 dark:border-stone-900 transition-colors">{formatDuration(Math.round((post.secondsSpent || 0) / (post.views || 1)))}</span>
+                <div key={post._id || post.id} className="space-y-2">
+                  <div className="flex justify-between items-baseline gap-3">
+                    <span className="font-semibold text-stone-800 dark:text-stone-200 truncate text-sm">{post.title}</span>
+                    <span className="text-xs font-mono font-medium text-stone-500 dark:text-stone-400 tabular-nums shrink-0">
+                      {formatDuration(Math.round((post.secondsSpent || 0) / (post.views || 1)))}
+                    </span>
                   </div>
-                  <div className="h-2 w-full bg-stone-100/80 dark:bg-stone-950 rounded-full overflow-hidden transition-colors border border-black/5 dark:border-white/5">
-                    <motion.div 
+                  <div className="h-1.5 w-full bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+                    <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.min(100, ((post.secondsSpent || 0) / (post.views || 1)) / 180 * 100)}%` }}
-                      className={`h-full rounded-full transition-all duration-500 ${i === 0 ? 'bg-gradient-to-r from-emerald-400 to-emerald-600 shadow-[0_0_8px_rgba(16,185,129,0.3)]' : 'bg-gradient-to-r from-stone-300 to-stone-400 dark:from-stone-700 dark:to-stone-600'}`}
+                      className={`h-full rounded-full ${i === 0 ? 'bg-emerald-500' : 'bg-stone-400 dark:bg-stone-600'}`}
                     />
                   </div>
                 </div>
               ))}
             </div>
           </div>
-  
-          <div className="bg-stone-900 dark:bg-emerald-950/20 text-white p-8 rounded-[2.5rem] border border-stone-850 dark:border-emerald-900/25 relative overflow-hidden group transition-all duration-300 shadow-md">
-            {/* Glowing absolute background decoration */}
-            <div className="absolute -right-16 -top-16 w-36 h-36 rounded-full bg-emerald-500/10 blur-3xl group-hover:scale-150 transition-transform duration-700 pointer-events-none" />
+
+          <div className="bg-stone-900 dark:bg-emerald-950/30 text-white p-6 md:p-7 rounded-3xl border border-stone-800 dark:border-emerald-900/40 relative overflow-hidden">
             <div className="relative z-10">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 flex items-center justify-center mb-6 border border-emerald-500/20 shadow-sm">
-                <Sparkles size={22} className="text-emerald-400" />
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-4 border border-emerald-500/20">
+                <Sparkles size={18} className="text-emerald-400" />
               </div>
-              <h3 className="text-xl font-serif font-black mb-3 italic tracking-tight">{insight.title}</h3>
-              <p className="text-stone-300 dark:text-emerald-100/70 text-[13px] mb-6 leading-relaxed">
+              <h3 className="text-lg font-serif font-bold mb-2 tracking-tight">{insight.title}</h3>
+              <p className="text-stone-300 dark:text-emerald-100/80 text-sm mb-5 leading-relaxed">
                 {insight.text}
               </p>
-              <Link to="/content" className="w-full bg-white dark:bg-stone-900 text-stone-900 dark:text-emerald-300 font-semibold py-3 rounded-2xl hover:bg-stone-50 dark:hover:bg-stone-800 transition-colors flex items-center justify-center gap-2 text-sm border border-stone-200 dark:border-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+              <Link to="/content" className="w-full bg-white dark:bg-stone-900 text-stone-900 dark:text-emerald-300 font-semibold py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center justify-center gap-2 text-sm border border-stone-200 dark:border-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                 Create an article <ArrowUpRight aria-hidden="true" size={16} />
               </Link>
             </div>
           </div>
         </div>
       </div>
-  
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-        <div className="bg-white dark:bg-stone-900 p-8 rounded-[2.5rem] border border-stone-200/60 dark:border-stone-800 shadow-sm relative overflow-hidden flex flex-col transition-all duration-300 hover:shadow-[0_20px_40px_rgba(0,0,0,0.03)] dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.15)]">
-           <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-serif font-black text-stone-900 dark:text-white">Personalized for You</h3>
-              <div className="p-2.5 bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400 rounded-xl border border-violet-100/50 dark:border-violet-900/10">
-                 <Sparkles size={16} />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="bg-white dark:bg-stone-900 p-6 md:p-7 rounded-3xl border border-stone-200/80 dark:border-stone-800 flex flex-col">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Personalized for You</h3>
+            <div className="p-2 bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400 rounded-xl">
+              <Sparkles size={16} />
+            </div>
+          </div>
+          <div className="divide-y divide-stone-100 dark:divide-stone-800 flex-1">
+            {recLoading ? (
+              <div className="flex items-center justify-center h-40">
+                <div className="w-7 h-7 border-2 border-stone-200 dark:border-stone-800 border-t-emerald-600 rounded-full animate-spin" />
               </div>
-           </div>
-           <div className="space-y-4 flex-1">
-              {recLoading ? (
-                <div className="flex items-center justify-center h-48">
-                  <div className="w-8 h-8 border-2 border-stone-200 dark:border-stone-800 border-t-emerald-600 rounded-full animate-spin"></div>
-                </div>
-              ) : (
-                recommendedPosts.map((item, i) => (
-                  <div key={item._id || item.id} className="flex items-center gap-4 p-3.5 rounded-2xl border border-stone-100 dark:border-stone-800/70">
-                    <div className="w-10 h-10 rounded-xl bg-stone-50 dark:bg-stone-950 flex items-center justify-center text-stone-500 dark:text-stone-400 border border-stone-100 dark:border-stone-800 shrink-0">
-                      <FileText size={18} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-[13px] font-bold text-stone-900 dark:text-stone-100 truncate">{item.title}</h4>
-                      <p className="text-[9px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">{item.category || 'General'}</p>
-                    </div>
-                  </div>
-                ))
-              )}
-              {recommendedPosts.length === 0 && !recLoading && (
-                <div className="text-center py-12 opacity-50">
-                   <div className="w-12 h-12 rounded-full border-2 border-dashed border-stone-300 flex items-center justify-center mx-auto mb-4">
-                      <Sparkles size={20} className="text-stone-300" />
-                   </div>
-                   <p className="text-sm font-medium text-stone-600 dark:text-stone-400">{recommendationError ? 'Suggestions are temporarily unavailable.' : 'Publish a few articles to get tailored suggestions.'}</p>
-                </div>
-              )}
-           </div>
-           {!recLoading && recommendedPosts.length > 0 && (
-             <p className="mt-6 text-[10px] text-stone-400 font-medium italic text-center">Curated by AI based on your interaction styles.</p>
-           )}
-        </div>
- 
-        <div className="bg-white dark:bg-stone-900 p-8 rounded-[2.5rem] border border-stone-200/60 dark:border-stone-800 shadow-sm relative overflow-hidden transition-all duration-300 hover:shadow-[0_20px_40px_rgba(0,0,0,0.03)] dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.15)]">
-           <h3 className="text-lg font-serif font-black text-stone-900 dark:text-white mb-6">Top Performing Content</h3>
-           <div className="space-y-4">
-              {topPosts.length === 0 ? (
-                <p className="py-8 text-sm text-stone-600 dark:text-stone-400">Your most-viewed articles will appear here.</p>
-              ) : topPosts.slice(0, 4).map((item, i) => (
-                <div key={item._id || item.id} className="flex items-center gap-4 p-4 rounded-2xl border border-stone-100 dark:border-stone-800/70">
-                  <div className="w-10 h-10 rounded-xl bg-stone-50 dark:bg-stone-950 flex items-center justify-center text-stone-500 dark:text-stone-400 border border-stone-100 dark:border-stone-800 shrink-0">
-                    <FileText size={18} />
+            ) : recommendedPosts.length > 0 ? (
+              recommendedPosts.map((item) => (
+                <div key={item._id || item.id} className="flex items-center gap-3.5 py-3 first:pt-0 last:pb-0">
+                  <div className="w-9 h-9 rounded-xl bg-stone-50 dark:bg-stone-950 flex items-center justify-center text-stone-500 dark:text-stone-400 border border-stone-200/60 dark:border-stone-800 shrink-0">
+                    <FileText size={16} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100 truncate">{item.title}</h4>
-                    <p className="text-xs text-stone-500 dark:text-stone-400">{item.views || 0} views • {formatDuration(Math.round((item.secondsSpent || 0) / (item.views || 1)))} read</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-[9px] uppercase font-black tracking-widest px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-100/30">
-                      Top viewed
-                    </span>
+                    <h4 className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">{item.title}</h4>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">{item.category || 'General'}</p>
                   </div>
                 </div>
-              ))}
-           </div>
+              ))
+            ) : (
+              <div className="text-center py-10">
+                <p className="text-sm text-stone-500 dark:text-stone-400">{recommendationError ? 'Suggestions are temporarily unavailable.' : 'Publish a few articles to get tailored suggestions.'}</p>
+              </div>
+            )}
+          </div>
         </div>
- 
-        <div className="bg-white dark:bg-stone-900 p-8 rounded-[2.5rem] border border-stone-200/60 dark:border-stone-800 shadow-sm transition-all duration-300 hover:shadow-[0_20px_40px_rgba(0,0,0,0.03)] dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.15)]">
-           <h3 className="text-lg font-serif font-black text-stone-900 dark:text-white mb-6">Category Distribution</h3>
-           <div className="space-y-4">
-              {historicalData.length === 0 ? (
-                <div className="py-8 text-center text-sm text-stone-600 dark:text-stone-400">
-                  <p className="mb-4">Category views will appear after you publish articles.</p>
-                  <Link to="/content" className="inline-flex items-center justify-center rounded-xl border border-stone-200 dark:border-stone-700 px-4 py-2 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">Create an article</Link>
-                </div>
-              ) : historicalData.map((stat, i) => (
-                <div key={i} className="flex items-center justify-between gap-3 p-4 border border-stone-100 dark:border-stone-800 rounded-2xl">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-100/50 dark:border-stone-900 flex items-center justify-center text-xs font-bold text-stone-400 dark:text-stone-600">
-                      {stat.label.charAt(0)}
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-stone-900 dark:text-white">{stat.label}</p>
-                      <p className="text-xs text-stone-500 dark:text-stone-400">{stat.value} total views</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs font-black text-emerald-600 dark:text-emerald-400">
-                      {stat.percent}
-                    </p>
-                    <p className="text-[9px] text-stone-400 dark:text-stone-600 font-black uppercase tracking-widest">Share</p>
+
+        <div className="bg-white dark:bg-stone-900 p-6 md:p-7 rounded-3xl border border-stone-200/80 dark:border-stone-800">
+          <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white mb-5">Top Performing Content</h3>
+          <div className="divide-y divide-stone-100 dark:divide-stone-800">
+            {topPosts.length === 0 ? (
+              <p className="py-8 text-sm text-stone-500 dark:text-stone-400">Your most-viewed articles will appear here.</p>
+            ) : topPosts.slice(0, 4).map((item, i) => (
+              <div key={item._id || item.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-6 text-xs font-mono font-bold text-stone-400 dark:text-stone-500 tabular-nums shrink-0">0{i + 1}</span>
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-semibold text-stone-900 dark:text-stone-100 truncate">{item.title}</h4>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">{(item.views || 0).toLocaleString()} views · {formatDuration(Math.round((item.secondsSpent || 0) / (item.views || 1)))}</p>
                   </div>
                 </div>
-              ))}
-           </div>
+                <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">
+                  #{i + 1}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-stone-900 p-6 md:p-7 rounded-3xl border border-stone-200/80 dark:border-stone-800">
+          <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white mb-5">Category Distribution</h3>
+          <div className="divide-y divide-stone-100 dark:divide-stone-800">
+            {historicalData.length === 0 ? (
+              <div className="py-8 text-center text-sm text-stone-500 dark:text-stone-400">
+                <p className="mb-4">Category views will appear after you publish articles.</p>
+                <Link to="/content" className="inline-flex items-center justify-center rounded-xl border border-stone-200 dark:border-stone-700 px-4 py-2 text-sm font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">Create an article</Link>
+              </div>
+            ) : historicalData.map((stat, i) => (
+              <div key={i} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-xs font-bold text-stone-600 dark:text-stone-300 shrink-0">
+                    {stat.label.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-stone-900 dark:text-white truncate">{stat.label}</p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">{stat.value} total views</p>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                    {stat.percent}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

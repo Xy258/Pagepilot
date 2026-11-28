@@ -7,8 +7,9 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { useNotifications } from '../contexts/NotificationContext';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, User, Share2, MessageSquare, Send, BarChart2, Clock, Loader2 } from 'lucide-react';
+import { ArrowLeft, User, Share2, Check, MessageSquare, Send, BarChart2, Loader2 } from 'lucide-react';
 import Logo from '../components/Logo';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -26,6 +27,7 @@ const safeFormatDistanceToNow = (date: any) => {
 export default function BlogPost() {
   const { slug } = useParams();
   const { profile, user } = useAuth();
+  const { toast } = useNotifications();
   const navigate = useNavigate();
   const [post, setPost] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,6 +36,7 @@ export default function BlogPost() {
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyContent, setReplyContent] = useState('');
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const fetchPost = async () => {
     try {
@@ -108,7 +111,7 @@ export default function BlogPost() {
       fetchPost(); // Refresh post to get new comments
     } catch (err) {
       console.error('Failed to post comment:', err);
-      alert('Failed to post comment. Please try again.');
+      toast('Comment Failed', 'Could not post your comment. Please try again.', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -133,7 +136,7 @@ export default function BlogPost() {
       setReplyContent('');
     } catch (err) {
       console.error('Failed to post reply:', err);
-      alert('Failed to post reply. Please try again.');
+      toast('Reply Failed', 'Could not post your reply. Please try again.', 'error');
     } finally {
       setIsSubmittingReply(false);
     }
@@ -179,56 +182,64 @@ export default function BlogPost() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-16 text-center max-w-4xl mx-auto"
         >
-          <div className="flex items-center justify-center gap-4 mb-8">
-            <span className="bg-stone-900 dark:bg-emerald-700 text-white text-[10px] font-black uppercase font-bold tracking-[0.2em] px-4 py-1.5 rounded-full">
+          <div className="flex items-center justify-center gap-3 mb-8">
+            <span className="bg-stone-900 dark:bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-[0.2em] px-4 py-1.5 rounded-full">
               {post.category || 'Stories'}
             </span>
-            <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span className="text-[10px] text-stone-500 dark:text-stone-600 font-black uppercase tracking-widest">
-              Approx. 5 min read
+            <span aria-hidden="true" className="text-stone-300 dark:text-stone-700">•</span>
+            <span className="text-xs text-stone-500 dark:text-stone-400 font-semibold uppercase tracking-widest tabular-nums">
+              {Math.max(1, Math.round((post.content || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length / 200))} min read
             </span>
           </div>
           
-          <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-serif font-black text-stone-900 dark:text-white leading-[1.08] mb-8 md:mb-12 tracking-tight transition-colors">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif font-black text-stone-900 dark:text-white leading-[1.08] mb-8 md:mb-12 tracking-tight transition-colors">
             {post.title}
           </h1>
 
-          <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 py-10 border-y border-stone-100 dark:border-stone-900 transition-colors">
+          <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 py-10 border-y border-stone-200/70 dark:border-stone-800 transition-colors">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-400 dark:text-stone-600 overflow-hidden shadow-inner border border-stone-200/50 dark:border-stone-800 transition-colors">
+              <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-400 dark:text-stone-500 overflow-hidden shadow-inner border border-stone-200/50 dark:border-stone-800 transition-colors">
                 {post.authorPhotoURL ? (
-                  <img src={post.authorPhotoURL} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                  <img src={post.authorPhotoURL} referrerPolicy="no-referrer" alt={post.authorName || 'Author'} className="w-full h-full object-cover" />
                 ) : (
                   <User size={24} />
                 )}
               </div>
               <div className="text-left font-sans">
-                <p className="text-[10px] font-black text-stone-300 dark:text-stone-700 uppercase tracking-widest leading-none mb-1 transition-colors">Written by</p>
-                <p className="text-base font-black text-stone-900 dark:text-stone-100 leading-none transition-colors">{post.authorName || 'Page Pilot Team'}</p>
+                <p className="text-[11px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest leading-none mb-1.5 transition-colors">Written by</p>
+                <p className="text-base font-bold text-stone-900 dark:text-stone-100 leading-none transition-colors">{post.authorName || 'Page Pilot Team'}</p>
               </div>
             </div>
-            <div className="hidden md:block w-px h-8 bg-stone-100 dark:bg-stone-900"></div>
+            <div className="hidden md:block w-px h-8 bg-stone-200 dark:bg-stone-800"></div>
             <div className="text-center md:text-left font-sans">
-                <p className="text-[10px] font-black text-stone-300 dark:text-stone-700 uppercase tracking-widest leading-none mb-1 transition-colors">Published</p>
-                <p className="text-base font-serif font-black text-stone-900 dark:text-stone-100 leading-none transition-colors">
+                <p className="text-[11px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest leading-none mb-1.5 transition-colors">Published</p>
+                <p className="text-base font-serif font-bold text-stone-900 dark:text-stone-100 leading-none transition-colors">
                   {post.createdAt ? new Date(post.createdAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : 'Draft'}
                 </p>
             </div>
-            <div className="hidden md:block w-px h-8 bg-stone-100 dark:bg-stone-900"></div>
+            <div className="hidden md:block w-px h-8 bg-stone-200 dark:bg-stone-800"></div>
             <div className="flex gap-2">
-              <button 
+              <button
+                type="button"
                 onClick={() => {
-                  navigator.clipboard.writeText(window.location.href);
-                  alert('Link copied to clipboard!');
+                  navigator.clipboard?.writeText(window.location.href);
+                  setCopiedLink(true);
+                  toast('Link Copied', 'Article URL copied to your clipboard.', 'success');
+                  setTimeout(() => setCopiedLink(false), 2000);
                 }}
-                className="w-11 h-11 rounded-2xl bg-white dark:bg-stone-900 text-stone-400 hover:text-emerald-600 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all active:scale-95 flex items-center justify-center border border-stone-100 dark:border-stone-800 shadow-sm"
+                aria-label="Copy article link"
+                title="Share link"
+                className="w-11 h-11 rounded-2xl bg-white dark:bg-stone-900 text-stone-500 dark:text-stone-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all active:scale-95 flex items-center justify-center border border-stone-200 dark:border-stone-800 shadow-sm"
               >
-                <Share2 size={18} />
+                {copiedLink ? <Check size={18} className="text-emerald-600 dark:text-emerald-400" /> : <Share2 size={18} />}
               </button>
               {user && post.authorId === user.uid && (
-                <button 
-                  onClick={() => navigate('/dashboard/posts')}
-                  className="w-11 h-11 rounded-2xl bg-white dark:bg-stone-900 text-stone-400 hover:text-emerald-600 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all active:scale-95 flex items-center justify-center border border-stone-100 dark:border-stone-800 shadow-sm"
+                <button
+                  type="button"
+                  onClick={() => navigate('/content')}
+                  aria-label="Edit in Content & Articles"
+                  title="Edit in Content & Articles"
+                  className="w-11 h-11 rounded-2xl bg-white dark:bg-stone-900 text-stone-500 dark:text-stone-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all active:scale-95 flex items-center justify-center border border-stone-200 dark:border-stone-800 shadow-sm"
                 >
                   <BarChart2 size={18} />
                 </button>
@@ -239,9 +250,9 @@ export default function BlogPost() {
 
         {post.featuredImage && (
           <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="aspect-[21/10] bg-stone-100 rounded-[3rem] overflow-hidden mb-20 shadow-2xl shadow-stone-200 border border-stone-100/50"
+            className="aspect-[21/10] bg-stone-100 dark:bg-stone-900 rounded-3xl overflow-hidden mb-16 shadow-xl shadow-stone-200/70 dark:shadow-black/30 border border-stone-200/60 dark:border-stone-800"
           >
             <img src={post.featuredImage} alt={post.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
           </motion.div>

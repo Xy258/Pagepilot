@@ -9,20 +9,20 @@ import Logo from './Logo';
 export default function LoadingScreen() {
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-white dark:bg-stone-950 z-50" role="status" aria-label="Loading your workspace">
-      <div className="flex flex-col items-center gap-8">
-        <Logo size={120} animated={true} showText={true} />
-        
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-48 h-1 bg-stone-200 rounded-full overflow-hidden">
+      <div className="flex flex-col items-center gap-6">
+        <Logo size={96} animated={true} showText={true} />
+
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-44 h-1 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-gradient-to-r from-indigo-500 to-cyan-500"
-              initial={{ width: "0%" }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 2, repeat: Infinity }}
+              className="h-full bg-emerald-600 dark:bg-emerald-500 rounded-full"
+              initial={{ x: '-100%' }}
+              animate={{ x: '100%' }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
             />
           </div>
-          <p className="text-stone-500 dark:text-stone-400 font-sans text-[10px] uppercase tracking-[0.2em] animate-pulse">
-            Chiseling your vision into reality
+          <p className="text-stone-500 dark:text-stone-400 font-sans text-xs font-medium tracking-wide">
+            Preparing your workspace
           </p>
         </div>
       </div>

@@ -1473,10 +1473,10 @@ export default function Media() {
                               <div className="absolute inset-0 bg-white/60 dark:bg-stone-950/60 backdrop-blur-md flex flex-col items-center justify-center gap-4 transition-colors">
                                  <div className="relative">
                                     <div className="w-24 h-24 border-4 border-stone-100 dark:border-stone-800 border-t-emerald-500 rounded-full animate-spin"></div>
-                                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-emerald-500 animate-pulse" size={32} />
+                                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-emerald-500" size={32} />
                                  </div>
-                                 <p className="text-[10px] font-black text-stone-400 dark:text-emerald-500 uppercase tracking-[0.4em] animate-pulse">
-                                   {generationStatus || 'Neural Sculpting In Progress'}
+                                 <p className="text-xs font-bold text-stone-500 dark:text-emerald-400 uppercase tracking-[0.3em]">
+                                   {generationStatus || 'Generating Asset...'}
                                  </p>
                               </div>
                            )}
@@ -1643,8 +1643,8 @@ export default function Media() {
                       </div>
                     ) : selectedItem.type === 'audio' ? (
                       <div className="flex flex-col items-center gap-8 w-full max-w-md">
-                        <div className="w-48 h-48 rounded-[3rem] bg-emerald-500/10 flex items-center justify-center text-emerald-500 animate-pulse">
-                           <Music size={80} />
+                        <div className="w-44 h-44 rounded-3xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                           <Music size={72} />
                         </div>
                         <audio 
                           src={selectedItem.url} 

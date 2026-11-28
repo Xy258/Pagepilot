@@ -72,7 +72,7 @@ export default function NotificationDropdown() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute top-2 right-2 w-4 h-4 bg-emerald-500 text-[9px] text-white font-black rounded-full border-2 border-white shadow-sm flex items-center justify-center"
+              className="absolute top-1.5 right-1.5 min-w-[17px] h-[17px] px-1 bg-emerald-600 text-[10px] text-white font-bold rounded-full border-2 border-white dark:border-stone-900 shadow-sm flex items-center justify-center tabular-nums"
             >
               {unreadCount > 9 ? '9+' : unreadCount}
             </motion.span>
@@ -87,46 +87,41 @@ export default function NotificationDropdown() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-stone-950/5" 
+              className="fixed inset-0 z-40 bg-stone-950/10" 
               onClick={() => setIsOpen(false)}
             />
             <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95, filter: 'blur(10px)' }}
-              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: 10, scale: 0.95, filter: 'blur(10px)' }}
+              initial={{ opacity: 0, y: 8, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.97 }}
+              transition={{ duration: 0.16 }}
               id="notifications-panel"
               role="dialog"
               aria-label="Notifications"
-              className="absolute right-0 mt-3 w-[min(28rem,calc(100vw_-_2rem))] max-h-[calc(100dvh-6rem)] bg-stone-900/95 backdrop-blur-2xl rounded-3xl sm:rounded-[2rem] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] border border-white/10 z-50 overflow-hidden"
+              className="absolute right-0 mt-3 w-[min(26rem,calc(100vw_-_2rem))] max-h-[calc(100dvh-6rem)] bg-stone-900/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/10 z-50 overflow-hidden"
             >
-              <div className="p-5 sm:p-8 border-b border-white/5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                   <h3 className="text-xs font-black text-white uppercase tracking-[0.3em] font-serif">Notifications</h3>
-                   <AnimatePresence>
-                    {unreadCount > 0 && (
-                      <motion.span 
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        className="px-2 py-0.5 bg-emerald-500 text-white text-[9px] font-black rounded-full uppercase tracking-widest shadow-lg shadow-emerald-500/20"
-                      >
-                        {unreadCount} New
-                      </motion.span>
-                    )}
-                   </AnimatePresence>
+              <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                   <h3 className="text-xs font-bold text-white uppercase tracking-wider">Notifications</h3>
+                   {unreadCount > 0 && (
+                     <span className="text-xs font-semibold text-emerald-400 tabular-nums">
+                       ({unreadCount} unread)
+                     </span>
+                   )}
                 </div>
                 {notifications.length > 0 && (
-                  <div className="flex gap-3 sm:gap-5">
+                  <div className="flex gap-4">
                     <button 
                       type="button"
                       onClick={handleMarkAllAsRead}
-                      className="text-[9px] font-bold text-stone-400 hover:text-white transition-colors"
+                      className="text-xs font-medium text-stone-300 hover:text-white transition-colors"
                     >
                       Mark all read
                     </button>
                     <button 
                       type="button"
                       onClick={handleClearAll}
-                      className="text-[9px] font-bold text-stone-400 hover:text-white transition-colors"
+                      className="text-xs font-medium text-stone-400 hover:text-rose-300 transition-colors"
                     >
                       Clear
                     </button>
@@ -134,34 +129,34 @@ export default function NotificationDropdown() {
                 )}
               </div>
 
-              <div className="max-h-[min(440px,calc(100dvh_-_15rem))] overflow-y-auto no-scrollbar">
+              <div className="max-h-[min(420px,calc(100dvh_-_15rem))] overflow-y-auto no-scrollbar">
                 {notifications.length > 0 ? (
                   <div className="divide-y divide-white/5">
                     {notifications.map((n) => (
                       <div 
                         key={n._id || n.id}
-                        className={`p-4 sm:p-6 group transition-all relative ${!n.read ? 'bg-white/5' : 'hover:bg-white/5'}`}
+                        className={`p-4 sm:p-5 group transition-colors relative ${!n.read ? 'bg-white/[0.04]' : 'hover:bg-white/[0.03]'}`}
                       >
-                         <div className="flex gap-3 sm:gap-5">
-                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border transition-all duration-500 ${!n.read ? 'bg-emerald-500/10 border-emerald-500/20 shadow-[0_0_20px_rgba(16,185,129,0.1)]' : 'bg-stone-800/50 border-white/5 grayscale group-hover:grayscale-0 group-hover:bg-stone-800'}`}>
+                         <div className="flex gap-3.5">
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${!n.read ? 'bg-emerald-500/15 border-emerald-500/30' : 'bg-stone-800/60 border-white/5'}`}>
                               {getIcon(n.type)}
                             </div>
                             <div className="flex-1 min-w-0">
-                               <div className="flex items-start justify-between gap-2 mb-1.5 pr-16 sm:pr-0">
-                                  <h4 className={`text-sm leading-tight truncate ${!n.read ? 'font-black text-white' : 'font-bold text-stone-400 group-hover:text-stone-200'}`}>
+                               <div className="flex items-start justify-between gap-2 mb-1 pr-16 sm:pr-0">
+                                  <h4 className={`text-sm leading-tight truncate ${!n.read ? 'font-bold text-white' : 'font-semibold text-stone-300'}`}>
                                     {n.title}
                                   </h4>
-                                  <span className="text-[9px] font-bold text-stone-600 whitespace-nowrap mt-0.5 uppercase tracking-widest group-hover:text-stone-500 transition-colors">
+                                  <span className="text-[11px] font-medium text-stone-400 whitespace-nowrap mt-0.5 tabular-nums">
                                     {safeFormatDistanceToNow(n.createdAt)}
                                   </span>
                                </div>
-                               <p className={`text-[11px] leading-relaxed line-clamp-2 font-medium transition-colors ${!n.read ? 'text-stone-300' : 'text-stone-500 group-hover:text-stone-400'}`}>
+                               <p className={`text-xs leading-relaxed line-clamp-2 transition-colors ${!n.read ? 'text-stone-300' : 'text-stone-400'}`}>
                                  {n.message}
                                </p>
                             </div>
                          </div>
                          
-                         <div className="absolute top-4 right-4 sm:top-6 sm:right-6 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-all flex gap-1.5">
+                         <div className="absolute top-4 right-4 sm:top-5 sm:right-5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity flex gap-1.5">
                             {!n.read && (
                               <button 
                                 onClick={(e) => handleMarkAsRead(e, n._id || n.id || '')}

@@ -50,14 +50,17 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useNotifications } from '../contexts/NotificationContext';
 
 export default function Settings() {
-  const { profile, user, logout, refreshProfile } = useAuth(); // Assume we might need to refresh profile or logout
+  const { profile, user, logout, refreshProfile } = useAuth();
   const { theme: appTheme, toggleTheme, palette, setPalette } = useTheme();
+  const { toast } = useNotifications();
   const [activeTab, setActiveTab] = useState('profile');
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [showPurgeLocalModal, setShowPurgeLocalModal] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [digitalResilience, setDigitalResilience] = useState(() => {
     return localStorage.getItem('digitalResilience') !== 'false';
@@ -221,7 +224,7 @@ export default function Settings() {
       setAvatarUrl(response.url);
     } catch (err) {
       console.error('Avatar upload failed:', err);
-      alert('Avatar upload failed. Please try again.');
+      toast('Upload Failed', 'Avatar upload failed. Please try again.', 'error');
     } finally {
       setUploading(false);
     }
@@ -242,7 +245,7 @@ export default function Settings() {
       setTimeout(() => setFeedbackSent(false), 3000);
     } catch (err) {
       console.error('Failed to send feedback:', err);
-      alert('Failed to send feedback. Please try again.');
+      toast('Send Failed', 'Failed to send feedback. Please try again.', 'error');
     } finally {
       setFeedbackSending(false);
     }
@@ -269,10 +272,10 @@ export default function Settings() {
        await api.adminLogs.record('Emergency System Seed', 'Triggered global system seed to populate environment artifacts.');
        setSaved(true);
        setTimeout(() => setSaved(false), 2000);
-       alert('System successfully seeded. Refresh your workshop to see the new sculptures.');
+       toast('Workspace Seeded', 'Sample content has been populated across your workspace.', 'success');
     } catch (err) {
       console.error('Seed failed:', err);
-      alert('System already seeded or unauthorized.');
+      toast('Seed Unavailable', 'System is already seeded or you lack permission.', 'warning');
     } finally {
       setLoading(false);
     }
@@ -871,16 +874,12 @@ export default function Settings() {
                     <p className="text-sm font-bold text-rose-900 dark:text-rose-400 transition-colors">Dissolve Workshop</p>
                     <p className="text-xs text-rose-500 dark:text-rose-600 font-medium leading-relaxed transition-colors">Caution: This will purge all local artifacts and reset your neural bridges.</p>
                   </div>
-                  <button 
-                      onClick={() => {
-                        if (confirm('This will purge your local session and history. Are you sure?')) {
-                          localStorage.clear();
-                          window.location.href = '/';
-                        }
-                      }}
-                      className="w-full bg-rose-600 text-white py-4 rounded-2xl text-[10px] font-bold uppercase tracking-widest hover:bg-rose-700 transition-all transition-colors shadow-lg shadow-rose-900/10"
+                  <button
+                      type="button"
+                      onClick={() => setShowPurgeLocalModal(true)}
+                      className="w-full bg-rose-600 text-white py-4 rounded-2xl text-xs font-bold uppercase tracking-widest hover:bg-rose-700 transition-colors shadow-lg shadow-rose-900/10"
                     >
-                      Purge Local Essence
+                      Clear Local Data
                   </button>
                 </div>
               </div>
@@ -1107,11 +1106,8 @@ export default function Settings() {
 
             <div className="space-y-4">
               <div className="flex items-center justify-between px-2">
-                <p className="text-[10px] font-black text-stone-400 dark:text-stone-600 uppercase tracking-[0.2em]">Activity Registry</p>
-                <div className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-[9px] font-bold text-emerald-500 uppercase tracking-widest">Live Monitoring</span>
-                </div>
+                <p className="text-[11px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-[0.2em]">Activity Registry</p>
+                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest">Audit Trail</span>
               </div>
 
               <div className="bg-stone-50 dark:bg-stone-900/50 border border-stone-100 dark:border-stone-800 rounded-[2.5rem] overflow-hidden shadow-sm">
@@ -1185,6 +1181,58 @@ export default function Settings() {
 
       </div>
     </div>
-  </div>
+
+      <AnimatePresence>
+        {showPurgeLocalModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowPurgeLocalModal(false)}
+              className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl p-7 z-10"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                  <Trash2 size={22} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Clear Local Data?</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Resets local preferences and cached session</p>
+                </div>
+              </div>
+              <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-6">
+                This will clear your local browser preferences and cached workspace data and return you to the home page.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.clear();
+                    window.location.href = '/';
+                  }}
+                  className="flex-1 bg-rose-600 text-white py-3 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-rose-700 transition-colors"
+                >
+                  Clear Data
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPurgeLocalModal(false)}
+                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

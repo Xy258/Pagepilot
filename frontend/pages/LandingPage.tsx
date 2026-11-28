@@ -167,20 +167,7 @@ function RenderSection({ section, style }: { section: Section, style: SiteStyle 
         )}
 
         {section.type === 'contact' && (
-          <div className="max-w-2xl mx-auto space-y-10">
-             <div className="text-center space-y-4">
-                <h3 className="text-3xl font-bold" style={{ color: style.primaryColor }}>{section.content.title}</h3>
-                <p className="text-stone-500 font-medium">{section.content.subtitle}</p>
-             </div>
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input placeholder="Name" className="bg-stone-50 dark:bg-stone-900 border border-stone-100 dark:border-stone-800 rounded-2xl px-6 py-4 font-medium focus:outline-none focus:ring-4 focus:ring-stone-900/5" />
-                <input placeholder="Email" className="bg-stone-50 dark:bg-stone-900 border border-stone-100 dark:border-stone-800 rounded-2xl px-6 py-4 font-medium focus:outline-none focus:ring-4 focus:ring-stone-900/5" />
-                <textarea placeholder="Message" className="col-span-1 md:col-span-2 bg-stone-50 dark:bg-stone-900 border border-stone-100 dark:border-stone-800 rounded-2xl px-6 py-4 font-medium focus:outline-none focus:ring-4 focus:ring-stone-900/5 h-40" />
-                <button className={`col-span-1 md:col-span-2 py-5 text-white font-bold uppercase tracking-widest rounded-2xl shadow-xl hover:opacity-90 transition-all`} style={{ backgroundColor: style.primaryColor }}>
-                   Send Message
-                </button>
-             </div>
-          </div>
+          <ContactSection content={section.content} primaryColor={style.primaryColor} />
         )}
 
         {section.type === 'footer' && (
@@ -189,6 +176,53 @@ function RenderSection({ section, style }: { section: Section, style: SiteStyle 
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function ContactSection({ content, primaryColor }: { content: any; primaryColor: string }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim() || !message.trim()) return;
+    setSent(true);
+    setName('');
+    setEmail('');
+    setMessage('');
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-10">
+      <div className="text-center space-y-4">
+        <h3 className="text-3xl font-bold" style={{ color: primaryColor }}>{content.title}</h3>
+        <p className="text-stone-500 dark:text-stone-400 font-medium">{content.subtitle}</p>
+      </div>
+      {sent ? (
+        <div className="p-8 rounded-3xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-center space-y-3">
+          <p className="text-base font-bold text-emerald-800 dark:text-emerald-300">Message received</p>
+          <p className="text-sm text-emerald-700/80 dark:text-emerald-400/80">Thanks for reaching out. We&apos;ll follow up shortly.</p>
+          <button
+            type="button"
+            onClick={() => setSent(false)}
+            className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300 underline"
+          >
+            Send another message
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl px-6 py-4 font-medium text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl px-6 py-4 font-medium text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+          <textarea required value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Message" className="col-span-1 md:col-span-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl px-6 py-4 font-medium text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 h-40" />
+          <button type="submit" className="col-span-1 md:col-span-2 py-4 text-white font-bold uppercase tracking-widest rounded-2xl shadow-lg hover:opacity-90 transition-opacity" style={{ backgroundColor: primaryColor }}>
+            Send Message
+          </button>
+        </form>
+      )}
     </div>
   );
 }
@@ -298,11 +332,11 @@ export default function LandingPage() {
             transition={{ duration: 0.8, ease: "circOut" }}
             className="relative z-10"
           >
-            <div className="inline-flex items-center gap-2 px-3 md:px-4 py-1.5 md:py-2 bg-white dark:bg-stone-900 rounded-full border border-stone-200 dark:border-stone-800 shadow-sm mb-6 md:mb-8">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-[8px] md:text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-[0.2em] font-display">A calmer way to publish</span>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white dark:bg-stone-900 rounded-full border border-stone-200 dark:border-stone-800 shadow-sm mb-6 md:mb-8">
+              <Sparkles size={13} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span className="text-[11px] font-bold text-stone-600 dark:text-stone-300 uppercase tracking-[0.18em] font-display">A calmer way to publish</span>
             </div>
-            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[clamp(4rem,8vw,9rem)] font-serif font-bold text-stone-900 dark:text-white tracking-[-0.04em] mb-6 md:mb-10 leading-[0.98] max-w-5xl mx-auto">
+            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[clamp(4rem,8vw,8.5rem)] font-serif font-bold text-stone-900 dark:text-white tracking-[-0.04em] mb-6 md:mb-10 leading-[0.98] max-w-5xl mx-auto">
               Publish your next <br className="hidden sm:block" />
               <span className="italic text-emerald-700 dark:text-emerald-400">great idea.</span>
             </h1>
@@ -310,15 +344,17 @@ export default function LandingPage() {
               Draft articles, build your site, and manage your media in one focused workspace—without switching tools.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-6 px-6">
-              <button 
+              <button
+                type="button"
                 onClick={handleGetStarted}
-                className="w-full sm:w-auto bg-stone-900 dark:bg-white text-white dark:text-stone-950 px-8 md:px-12 py-4 md:py-5 rounded-2xl text-base md:text-lg font-bold hover:bg-stone-800 dark:hover:bg-stone-100 transition-all flex items-center justify-center gap-3 group shadow-2xl shadow-stone-950/20 active:scale-[0.98]"
+                className="w-full sm:w-auto bg-stone-900 dark:bg-white text-white dark:text-stone-950 px-8 md:px-10 py-4 rounded-2xl text-base font-bold hover:bg-stone-800 dark:hover:bg-stone-100 transition-all flex items-center justify-center gap-3 group shadow-xl shadow-stone-950/15 active:scale-[0.98]"
               >
-                Start Building <ArrowRight className="group-hover:translate-x-2 transition-transform" size={20} />
+                Start Building <ArrowRight className="group-hover:translate-x-1.5 transition-transform" size={18} />
               </button>
-              <button 
+              <button
+                type="button"
                 onClick={() => navigate('/signup')}
-                className="w-full sm:w-auto px-8 md:px-12 py-4 md:py-5 rounded-2xl text-base md:text-lg font-bold text-stone-900 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 transition-all border border-transparent hover:border-stone-200 dark:hover:border-stone-800 active:scale-[0.98]"
+                className="w-full sm:w-auto px-8 md:px-10 py-4 rounded-2xl text-base font-bold text-stone-900 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900 transition-all border border-stone-200/80 dark:border-stone-800 active:scale-[0.98]"
               >
                 Sign up
               </button>
