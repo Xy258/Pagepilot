@@ -187,19 +187,25 @@ export default function Dashboard() {
     generateGrowthInsight();
   }, [topPosts]);
 
+  const readingDepthPosts = useMemo(() => {
+    return [...topPosts]
+      .sort((a, b) => ((b.secondsSpent || 0) / (b.views || 1)) - ((a.secondsSpent || 0) / (a.views || 1)))
+      .slice(0, 4);
+  }, [topPosts]);
+
   if (loading) {
     return (
-      <div className="space-y-8" role="status" aria-label="Loading dashboard data">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="space-y-6" role="status" aria-label="Loading dashboard data">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {[1, 2, 3, 4].map(i => (
-            <div key={i} className="h-36 bg-stone-100 dark:bg-stone-900 rounded-3xl border border-stone-200/70 dark:border-stone-800" />
+            <div key={i} className="h-32 bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/70 dark:border-stone-800" />
           ))}
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 h-[380px] bg-stone-100 dark:bg-stone-900 rounded-3xl border border-stone-200/70 dark:border-stone-800" />
-          <div className="space-y-6">
-            <div className="h-[200px] bg-stone-100 dark:bg-stone-900 rounded-3xl border border-stone-200/70 dark:border-stone-800" />
-            <div className="h-[156px] bg-emerald-950/10 dark:bg-emerald-950/20 rounded-3xl border border-emerald-500/20" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="lg:col-span-2 h-[360px] bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/70 dark:border-stone-800" />
+          <div className="space-y-5">
+            <div className="h-[190px] bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/70 dark:border-stone-800" />
+            <div className="h-[150px] bg-emerald-950/10 dark:bg-emerald-950/20 rounded-2xl border border-emerald-500/20" />
           </div>
         </div>
       </div>
@@ -209,14 +215,14 @@ export default function Dashboard() {
   const canBuildSites = profile?.role === 'admin' || profile?.role === 'editor';
 
   return (
-    <div className="space-y-6 md:space-y-8 pb-12">
+    <div className="space-y-6 pb-10">
       {error && <QuotaErrorBox error={error.message || String(error)} />}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl md:text-3xl font-serif font-bold text-stone-900 dark:text-white tracking-tight">Site Insights</h2>
+        <div className="min-w-0">
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-white tracking-tight">Site Insights</h2>
           <p className="text-sm text-stone-500 dark:text-stone-400 font-medium mt-1">Analyze your website&apos;s performance and audience engagement.</p>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {canBuildSites && (
             <Link
               to="/builder"
@@ -228,7 +234,7 @@ export default function Dashboard() {
           )}
           <Link
             to="/content"
-            className="whitespace-nowrap shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-emerald-600 text-white text-sm font-semibold hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="whitespace-nowrap shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-emerald-600 text-white text-sm font-semibold hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             <Plus size={16} aria-hidden="true" />
             New Article
@@ -237,7 +243,7 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {[
           { label: 'Views', value: stats.totalViews.toLocaleString(), detail: 'Recent articles', icon: Eye, color: 'text-emerald-600 dark:text-emerald-400', bgColor: 'bg-emerald-50 dark:bg-emerald-950/30' },
           { label: 'Revenue', value: `₹${stats.totalRevenue.toLocaleString()}`, detail: 'Recorded orders', icon: IndianRupee, color: 'text-amber-600 dark:text-amber-400', bgColor: 'bg-amber-50 dark:bg-amber-950/30' },
@@ -246,38 +252,38 @@ export default function Dashboard() {
         ].map((stat, i) => (
           <motion.div
             key={stat.label}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04, duration: 0.2 }}
-            className="bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200/80 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-colors group"
+            transition={{ delay: i * 0.03, duration: 0.18 }}
+            className="bg-white dark:bg-stone-900 p-5 sm:p-6 rounded-2xl border border-stone-200/80 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-colors"
           >
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <p className="text-stone-500 dark:text-stone-400 text-xs font-semibold uppercase tracking-wider">{stat.label}</p>
-              <span className="text-xs font-medium text-stone-400 dark:text-stone-500">{stat.detail}</span>
+              <span className="text-xs font-medium text-stone-400 dark:text-stone-500 whitespace-nowrap">{stat.detail}</span>
             </div>
             <div className="flex items-end justify-between gap-3">
-              <h3 className="text-3xl md:text-4xl font-serif font-bold text-stone-900 dark:text-white tracking-tight tabular-nums leading-none">{stat.value}</h3>
-              <div className={`w-11 h-11 rounded-2xl ${stat.bgColor} flex items-center justify-center ${stat.color} border border-stone-200/40 dark:border-stone-800 shrink-0`}>
-                <stat.icon size={20} strokeWidth={2} />
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-white tracking-tight tabular-nums leading-none">{stat.value}</h3>
+              <div className={`w-10 h-10 rounded-xl ${stat.bgColor} flex items-center justify-center ${stat.color} border border-stone-200/40 dark:border-stone-800 shrink-0`}>
+                <stat.icon size={18} strokeWidth={2} />
               </div>
             </div>
           </motion.div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
         {/* Blog Analytics Chart */}
-        <div className="lg:col-span-2 bg-white dark:bg-stone-900 p-6 md:p-8 rounded-3xl border border-stone-200/80 dark:border-stone-800">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 md:mb-8">
+        <div className="lg:col-span-2 bg-white dark:bg-stone-900 p-5 sm:p-7 rounded-2xl border border-stone-200/80 dark:border-stone-800 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 sm:mb-7">
             <div>
-              <h3 className="text-lg md:text-xl font-serif font-bold text-stone-900 dark:text-white">Post Performance</h3>
+              <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-white">Post Performance</h3>
               <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mt-0.5">Views across your five most-viewed recent articles</p>
             </div>
           </div>
-          <div className="h-60 sm:h-72 w-full overflow-hidden" role={chartData.length > 0 ? 'img' : undefined} aria-label={chartData.length > 0 ? 'Article views chart' : undefined}>
+          <div className="h-56 sm:h-72 w-full overflow-hidden" role={chartData.length > 0 ? 'img' : undefined} aria-label={chartData.length > 0 ? 'Article views chart' : undefined}>
             {chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <AreaChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#10b981" stopOpacity={0.22} />
@@ -290,20 +296,21 @@ export default function Dashboard() {
                     axisLine={false}
                     tickLine={false}
                     tick={{ fill: isDark ? '#a8a29e' : '#78716c', fontSize: 11, fontWeight: 600 }}
-                    dy={10}
+                    dy={8}
+                    interval="preserveStartEnd"
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
                     tick={{ fill: isDark ? '#a8a29e' : '#78716c', fontSize: 11, fontWeight: 600 }}
-                    dx={-8}
+                    dx={-4}
                   />
                   <Tooltip
                     contentStyle={{
-                      borderRadius: '16px',
+                      borderRadius: '14px',
                       border: isDark ? '1px solid #292524' : '1px solid #e7e5e4',
                       boxShadow: '0 16px 32px -12px rgb(0 0 0 / 0.15)',
-                      padding: '12px 16px',
+                      padding: '10px 14px',
                       background: isDark ? '#1c1917' : '#ffffff'
                     }}
                     itemStyle={{ fontWeight: 700, fontSize: '12px', color: '#10b981' }}
@@ -313,17 +320,17 @@ export default function Dashboard() {
                     type="monotone"
                     dataKey="views"
                     stroke="#10b981"
-                    strokeWidth={3}
+                    strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#colorViews)"
                   />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-stone-400 dark:text-stone-600 text-center px-4">
-                <BarChart2 size={40} className="mb-3 opacity-60" />
+              <div className="w-full h-full flex flex-col items-center justify-center text-stone-400 dark:text-stone-500 text-center px-4">
+                <BarChart2 size={36} className="mb-3 opacity-60" />
                 <p className="text-sm font-medium text-stone-600 dark:text-stone-400">Your chart will appear after your articles receive views.</p>
-                <Link to="/content" className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                <Link to="/content" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
                   Draft an article <ArrowUpRight size={14} />
                 </Link>
               </div>
@@ -332,17 +339,20 @@ export default function Dashboard() {
         </div>
 
         {/* Analytics Breakdown */}
-        <div className="flex flex-col gap-6">
-          <div className="bg-white dark:bg-stone-900 p-6 md:p-7 rounded-3xl border border-stone-200/80 dark:border-stone-800 flex-1 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Average read time</h3>
-              <Clock size={18} className="text-stone-400 dark:text-stone-500" />
+        <div className="flex flex-col gap-5 sm:gap-6">
+          <div className="bg-white dark:bg-stone-900 p-5 sm:p-6 rounded-2xl border border-stone-200/80 dark:border-stone-800 flex-1 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Longest Read Time</h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400">Highest engagement per reader</p>
+              </div>
+              <Clock size={18} className="text-stone-400 dark:text-stone-500 shrink-0" />
             </div>
             <div className="space-y-4 flex-1">
-              {topPosts.length === 0 ? (
+              {readingDepthPosts.length === 0 ? (
                 <p className="py-6 text-sm text-stone-500 dark:text-stone-400">Read-time data will appear when readers start viewing your articles.</p>
-              ) : topPosts.map((post, i) => (
-                <div key={post._id || post.id} className="space-y-2">
+              ) : readingDepthPosts.map((post, i) => (
+                <div key={post._id || post.id} className="space-y-1.5">
                   <div className="flex justify-between items-baseline gap-3">
                     <span className="font-semibold text-stone-800 dark:text-stone-200 truncate text-sm">{post.title}</span>
                     <span className="text-xs font-mono font-medium text-stone-500 dark:text-stone-400 tabular-nums shrink-0">
@@ -352,7 +362,7 @@ export default function Dashboard() {
                   <div className="h-1.5 w-full bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: `${Math.min(100, ((post.secondsSpent || 0) / (post.views || 1)) / 180 * 100)}%` }}
+                      animate={{ width: `${Math.min(100, Math.max(8, ((post.secondsSpent || 0) / (post.views || 1)) / 180 * 100))}%` }}
                       className={`h-full rounded-full ${i === 0 ? 'bg-emerald-500' : 'bg-stone-400 dark:bg-stone-600'}`}
                     />
                   </div>
@@ -361,26 +371,24 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="bg-stone-900 dark:bg-emerald-950/30 text-white p-6 md:p-7 rounded-3xl border border-stone-800 dark:border-emerald-900/40 relative overflow-hidden">
-            <div className="relative z-10">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-4 border border-emerald-500/20">
-                <Sparkles size={18} className="text-emerald-400" />
-              </div>
-              <h3 className="text-lg font-serif font-bold mb-2 tracking-tight">{insight.title}</h3>
-              <p className="text-stone-300 dark:text-emerald-100/80 text-sm mb-5 leading-relaxed">
-                {insight.text}
-              </p>
-              <Link to="/content" className="w-full bg-white dark:bg-stone-900 text-stone-900 dark:text-emerald-300 font-semibold py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center justify-center gap-2 text-sm border border-stone-200 dark:border-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-                Create an article <ArrowUpRight aria-hidden="true" size={16} />
-              </Link>
+          <div className="bg-stone-900 dark:bg-emerald-950/30 text-white p-5 sm:p-6 rounded-2xl border border-stone-800 dark:border-emerald-900/40">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center mb-3.5 border border-emerald-500/20">
+              <Sparkles size={17} className="text-emerald-400" />
             </div>
+            <h3 className="text-lg font-serif font-bold mb-1.5 tracking-tight">{insight.title}</h3>
+            <p className="text-stone-300 dark:text-emerald-100/80 text-sm mb-4 leading-relaxed">
+              {insight.text}
+            </p>
+            <Link to="/content" className="w-full bg-white dark:bg-stone-900 text-stone-900 dark:text-emerald-300 font-semibold py-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center justify-center gap-2 text-sm border border-stone-200 dark:border-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 whitespace-nowrap">
+              Create an article <ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="bg-white dark:bg-stone-900 p-6 md:p-7 rounded-3xl border border-stone-200/80 dark:border-stone-800 flex flex-col">
-          <div className="flex items-center justify-between mb-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className="bg-white dark:bg-stone-900 p-5 sm:p-6 rounded-2xl border border-stone-200/80 dark:border-stone-800 flex flex-col">
+          <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Personalized for You</h3>
             <div className="p-2 bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400 rounded-xl">
               <Sparkles size={16} />
@@ -411,8 +419,8 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-stone-900 p-6 md:p-7 rounded-3xl border border-stone-200/80 dark:border-stone-800">
-          <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white mb-5">Top Performing Content</h3>
+        <div className="bg-white dark:bg-stone-900 p-5 sm:p-6 rounded-2xl border border-stone-200/80 dark:border-stone-800">
+          <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white mb-4">Top Performing Content</h3>
           <div className="divide-y divide-stone-100 dark:divide-stone-800">
             {topPosts.length === 0 ? (
               <p className="py-8 text-sm text-stone-500 dark:text-stone-400">Your most-viewed articles will appear here.</p>
@@ -433,8 +441,8 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-stone-900 p-6 md:p-7 rounded-3xl border border-stone-200/80 dark:border-stone-800">
-          <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white mb-5">Category Distribution</h3>
+        <div className="bg-white dark:bg-stone-900 p-5 sm:p-6 rounded-2xl border border-stone-200/80 dark:border-stone-800 md:col-span-2 lg:col-span-1">
+          <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white mb-4">Category Distribution</h3>
           <div className="divide-y divide-stone-100 dark:divide-stone-800">
             {historicalData.length === 0 ? (
               <div className="py-8 text-center text-sm text-stone-500 dark:text-stone-400">

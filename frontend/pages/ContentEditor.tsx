@@ -724,7 +724,7 @@ export default function ContentEditor() {
       {/* Delete Post Modal */}
       <AnimatePresence>
         {showDeleteModal && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -733,44 +733,40 @@ export default function ContentEditor() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-[2.5rem] shadow-2xl overflow-hidden p-8 border border-stone-100 dark:border-stone-800"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-7 border border-stone-200 dark:border-stone-800"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                  <Trash2 size={28} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <Trash2 size={22} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Vanish Article</h3>
-                  <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Permanent Deletion</p>
+                  <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Delete Article</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Permanent deletion</p>
                 </div>
               </div>
 
-              <div className="space-y-4 mb-8">
-                <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                  Are you certain you wish to delete this article? 
-                  This will permanently erase the content and it cannot be recovered.
+              <div className="space-y-4 mb-6">
+                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                  Are you sure you want to delete this article? This action permanently removes the draft and cannot be undone.
                 </p>
-                <div className="p-4 bg-rose-50/50 dark:bg-rose-900/10 rounded-2xl border border-rose-100/50 dark:border-rose-900/30">
-                  <p className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-widest leading-tight">
-                    Absolute: This action is final.
-                  </p>
-                </div>
               </div>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={confirmDeletePost}
                   disabled={isDeleting}
-                  className="flex-1 bg-rose-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-rose-700 transition-all shadow-xl shadow-rose-900/20 active:scale-95 disabled:opacity-50"
+                  className="flex-1 bg-rose-600 text-white py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-rose-700 transition-colors disabled:opacity-50"
                 >
-                  {isDeleting ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Confirm Deletion'}
+                  {isDeleting ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Delete Article'}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowDeleteModal(false)}
-                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-all font-display"
+                  className="px-5 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
                 >
                   Cancel
                 </button>
@@ -780,10 +776,10 @@ export default function ContentEditor() {
         )}
       </AnimatePresence>
 
-      {/* Purge Modal */}
+      {/* Clear Editor Modal */}
       <AnimatePresence>
         {showPurgeModal && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -792,42 +788,39 @@ export default function ContentEditor() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-[2.5rem] shadow-2xl overflow-hidden p-8 border border-stone-100 dark:border-stone-800"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-7 border border-stone-200 dark:border-stone-800"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                  <Eraser size={28} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <Eraser size={22} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Purge Content</h3>
-                  <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Clear Editor</p>
+                  <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Clear Editor</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Reset current fields</p>
                 </div>
               </div>
 
-              <div className="space-y-4 mb-8">
-                <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                  Are you sure you want to clear the entire editor? This will wipe the title, all fields, and content text.
+              <div className="space-y-4 mb-6">
+                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                  Are you sure you want to clear the editor? Any unsaved title, metadata, and body content will be lost.
                 </p>
-                <div className="p-4 bg-rose-50/50 dark:bg-rose-900/10 rounded-2xl border border-rose-100/50 dark:border-rose-900/30">
-                  <p className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-widest leading-tight">
-                    Any unsaved changes will be lost immediately.
-                  </p>
-                </div>
               </div>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={confirmPurge}
-                  className="flex-1 bg-rose-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-rose-700 transition-all shadow-xl shadow-rose-900/20 active:scale-95"
+                  className="flex-1 bg-rose-600 text-white py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-rose-700 transition-colors"
                 >
-                  Confirm Purge
+                  Clear All
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowPurgeModal(false)}
-                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-all font-display"
+                  className="px-5 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
                 >
                   Cancel
                 </button>
@@ -903,35 +896,30 @@ export default function ContentEditor() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-[2.5rem] shadow-2xl overflow-hidden p-8 border border-stone-100 dark:border-stone-800"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-7 border border-stone-200 dark:border-stone-800"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-500 dark:text-blue-400 flex items-center justify-center">
-                  <Plus size={28} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <Plus size={22} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Add Special Tag</h3>
-                  <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Metadata Label</p>
+                  <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Add Tag</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Categorize and organize this article</p>
                 </div>
               </div>
 
-              <form onSubmit={confirmAddTag} className="space-y-4 mb-8">
-                <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                  Enter a new tag to help categorize and filter this article.
-                </p>
-                <div>
-                   <input
-                     autoFocus
-                     type="text"
-                     value={newTagInput}
-                     onChange={(e) => setNewTagInput(e.target.value)}
-                     placeholder="e.g. Featured, Announcement, Editorial..."
-                     className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl px-5 py-4 text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all text-stone-900 dark:text-white font-medium"
-                   />
-                </div>
+              <form onSubmit={confirmAddTag} className="space-y-4 mb-6">
+                <input
+                  autoFocus
+                  type="text"
+                  value={newTagInput}
+                  onChange={(e) => setNewTagInput(e.target.value)}
+                  placeholder="e.g. Featured, Tutorial, Release Notes..."
+                  className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors text-stone-900 dark:text-white font-medium"
+                />
               </form>
 
               <div className="flex gap-3">
@@ -939,14 +927,14 @@ export default function ContentEditor() {
                   type="button"
                   onClick={confirmAddTag}
                   disabled={!newTagInput.trim()}
-                  className="flex-1 bg-blue-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-blue-700 transition-all shadow-xl shadow-blue-900/20 active:scale-95 disabled:opacity-50"
+                  className="flex-1 bg-blue-600 text-white py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
                   Add Tag
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowTagModal(false)}
-                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-all font-display"
+                  className="px-5 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
                 >
                   Cancel
                 </button>
@@ -966,37 +954,39 @@ export default function ContentEditor() {
             className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm"
           >
             <motion.div 
-              initial={{ scale: 0.95, y: 20 }}
+              initial={{ scale: 0.96, y: 12 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 20 }}
-              className="bg-white dark:bg-stone-900 w-full max-w-xl rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col border border-stone-100 dark:border-stone-800"
+              exit={{ scale: 0.96, y: 12 }}
+              className="bg-white dark:bg-stone-900 w-full max-w-xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-stone-200 dark:border-stone-800"
             >
-              <div className="p-6 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between">
+              <div className="p-5 sm:p-6 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-2xl">
-                    <Wand2 size={20} />
+                  <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                    <Wand2 size={18} />
                   </div>
                   <div>
-                    <h3 className="font-serif font-bold text-stone-900 dark:text-white text-lg">AI Content Sculptor</h3>
-                    <p className="text-[11px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">Advanced Generation</p>
+                    <h3 className="font-serif font-bold text-stone-900 dark:text-white text-lg">AI Draft Generator</h3>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">Generate a structured draft from your article title</p>
                   </div>
                 </div>
                 <button 
+                  type="button"
+                  aria-label="Close AI draft generator"
                   onClick={() => setShowAiGeneratorModal(false)}
-                  className="p-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-400 dark:text-stone-500 transition-colors"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-500 dark:text-stone-400 transition-colors"
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </div>
 
-              <div className="p-8 space-y-6">
+              <div className="p-5 sm:p-7 space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest mb-2 block">Voice & Tone</label>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Voice &amp; Tone</label>
                     <select 
                       value={aiTone}
                       onChange={(e) => setAiTone(e.target.value)}
-                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl px-4 py-3 text-sm text-stone-600 dark:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-3.5 py-2.5 text-sm text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     >
                       {AI_TONES.map(tone => (
                         <option key={tone.id} value={tone.id}>{tone.label}</option>
@@ -1004,51 +994,52 @@ export default function ContentEditor() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest mb-2 block">Target Audience</label>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Target Audience</label>
                     <select 
                       value={aiAudience}
                       onChange={(e) => setAiAudience(e.target.value)}
-                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl px-4 py-3 text-sm text-stone-600 dark:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                      className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-3.5 py-2.5 text-sm text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     >
                       <option value="general">General Public</option>
                       <option value="experts">Industry Experts</option>
                       <option value="beginners">Beginners</option>
                       <option value="executives">Decision Makers</option>
-                      <option value="creatives">Creatives / Artists</option>
+                      <option value="creatives">Creatives / Designers</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest mb-2 block">Additional Context (Optional)</label>
+                  <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Additional Notes (Optional)</label>
                   <textarea 
                     value={aiExtraContext}
                     onChange={(e) => setAiExtraContext(e.target.value)}
-                    placeholder="Specific points you want to cover, unique perspectives, or background info..."
-                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 text-sm text-stone-600 dark:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 min-h-[120px] resize-none"
+                    placeholder="Key points to cover, examples, or background details..."
+                    className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-3.5 text-sm text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 min-h-[110px] resize-none"
                   />
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-1">
                   <button 
+                    type="button"
                     onClick={handleGenerateAI}
                     disabled={aiLoading}
-                    className="w-full bg-stone-900 dark:bg-emerald-600 text-white py-4 rounded-2xl font-bold text-sm tracking-widest flex items-center justify-center gap-3 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-all disabled:opacity-50 shadow-lg shadow-emerald-500/10"
+                    className="w-full bg-stone-900 dark:bg-emerald-600 text-white py-3.5 min-h-[44px] rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors disabled:opacity-50"
                   >
                     {aiLoading ? (
                       <>
-                        <Loader2 size={18} className="animate-spin text-emerald-100" />
-                        SCULPTING CONTENT...
+                        <Loader2 size={17} className="animate-spin" />
+                        Generating draft...
                       </>
                     ) : (
                       <>
-                        <Sparkles size={18} className="text-emerald-100" />
-                        GENERATE MASTERPIECE
+                        <Sparkles size={17} />
+                        Generate Draft
                       </>
                     )}
                   </button>
-                  <p className="text-center mt-4 text-[11px] text-stone-400 dark:text-stone-600 leading-relaxed italic">
-                    AI will use your title "{title}" as the primary anchor.
+                  <p className="text-center mt-3 text-xs text-stone-500 dark:text-stone-400">
+                    Uses your title &ldquo;{title || 'Untitled'}&rdquo; as the starting topic.
                   </p>
                 </div>
               </div>
@@ -1064,26 +1055,28 @@ export default function ContentEditor() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-stone-900/40 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-stone-900/50 backdrop-blur-md"
           >
             <motion.div 
-              initial={{ scale: 0.95, y: 20 }}
+              initial={{ scale: 0.96, y: 12 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 20 }}
-              className="bg-white dark:bg-stone-900 w-full max-w-4xl h-full max-h-[90vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col border border-stone-100 dark:border-stone-800"
+              exit={{ scale: 0.96, y: 12 }}
+              className="bg-white dark:bg-stone-900 w-full max-w-4xl h-full max-h-[90vh] rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-stone-200 dark:border-stone-800"
             >
-              <div className="p-4 md:p-6 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/50">
+              <div className="p-4 sm:p-5 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between bg-stone-50/70 dark:bg-stone-900">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                  <div className="p-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl">
                     <Eye size={16} />
                   </div>
-                  <h3 className="font-serif font-bold text-stone-900 dark:text-white">Live Preview</h3>
+                  <h3 className="font-serif font-bold text-stone-900 dark:text-white">Article Preview</h3>
                 </div>
                 <button 
+                  type="button"
+                  aria-label="Close preview"
                   onClick={() => setIsPreviewOpen(false)}
-                  className="p-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-400 dark:text-stone-500 transition-colors"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-500 dark:text-stone-400 transition-colors"
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </div>
 
@@ -1094,27 +1087,27 @@ export default function ContentEditor() {
                   </div>
                 )}
                 
-                <div className="max-w-3xl mx-auto px-6 py-12 md:py-20 font-sans">
-                  <div className="mb-12">
+                <div className="max-w-3xl mx-auto px-5 sm:px-8 py-10 md:py-16 font-sans">
+                  <div className="mb-10">
                     {category && (
-                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-[0.2em] mb-4 block">
+                      <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-3">
                         {category}
-                      </span>
+                      </p>
                     )}
-                    <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-stone-900 dark:text-white leading-tight mb-6">
+                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-900 dark:text-white leading-tight mb-5 text-balance">
                       {title || 'Untitled Post'}
                     </h1>
-                    <div className="flex items-center gap-4 text-stone-400 dark:text-stone-500 text-sm">
-                       <div className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 overflow-hidden">
-                         {(profile?.avatarUrl || profile?.photoURL) ? <img src={profile.avatarUrl || profile.photoURL} referrerPolicy="no-referrer" className="w-full h-full object-cover" /> : null}
+                    <div className="flex items-center gap-2.5 text-stone-500 dark:text-stone-400 text-sm flex-wrap">
+                       <div className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 overflow-hidden shrink-0">
+                         {(profile?.avatarUrl || profile?.photoURL) ? <img src={profile.avatarUrl || profile.photoURL} alt={profile?.displayName || 'Author'} referrerPolicy="no-referrer" className="w-full h-full object-cover" /> : null}
                        </div>
-                       <span className="font-medium">By {profile?.displayName || user?.email?.split('@')[0] || 'Writer'}</span>
-                       <span className="w-1 h-1 bg-stone-200 dark:bg-stone-800 rounded-full"></span>
-                       <span>{new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                       <span className="font-medium text-stone-700 dark:text-stone-300">By {profile?.displayName || user?.email?.split('@')[0] || 'Writer'}</span>
+                       <span aria-hidden="true">·</span>
+                       <span className="tabular-nums">{new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}</span>
                     </div>
                   </div>
 
-                  <div className="prose prose-stone prose-lg dark:prose-invert max-w-none prose-headings:font-serif prose-headings:font-bold prose-p:text-stone-600 dark:prose-p:text-stone-400 prose-p:leading-relaxed prose-img:rounded-3xl">
+                  <div className="prose prose-stone prose-lg dark:prose-invert max-w-none prose-headings:font-serif prose-headings:font-bold prose-p:text-stone-600 dark:prose-p:text-stone-300 prose-p:leading-relaxed prose-img:rounded-2xl">
                     <div className="rich-text-content" dangerouslySetInnerHTML={{ __html: content }} />
                   </div>
                 </div>
@@ -1213,54 +1206,59 @@ export default function ContentEditor() {
             >
               {/* Back button for mobile */}
               <button 
+                type="button"
                 onClick={() => setIsEditing(false)}
-                className="lg:hidden flex items-center gap-2 text-stone-500 dark:text-stone-400 text-sm font-medium mb-2"
+                className="lg:hidden inline-flex items-center gap-2 text-stone-600 dark:text-stone-300 text-sm font-semibold min-h-[40px] self-start"
               >
-                <ArrowLeft size={16} /> Back to List
+                <ArrowLeft size={16} /> Back to Articles
               </button>
 
-              <div className="bg-white dark:bg-stone-900 p-4 md:p-6 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
-                <div className="flex items-center gap-4 flex-1">
-                   <div className="p-2.5 bg-stone-100 dark:bg-stone-800 rounded-2xl text-stone-400 dark:text-stone-600 shrink-0">
+              <div className="bg-white dark:bg-stone-900 p-4 md:p-5 rounded-2xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors">
+                <div className="flex items-center gap-3.5 flex-1 min-w-0">
+                   <div className="p-2.5 bg-stone-100 dark:bg-stone-800 rounded-xl text-stone-500 dark:text-stone-400 shrink-0">
                       <FileText size={20} />
                    </div>
-                    <div className="flex-1 relative flex items-center gap-2">
-                     <div className="flex-1">
+                    <div className="flex-1 min-w-0 flex items-center gap-2">
+                     <div className="flex-1 min-w-0">
                         <input 
                           value={title}
                           onChange={(e) => setTitle(e.target.value)}
-                          className="text-lg md:text-xl font-serif font-bold text-stone-900 dark:text-white focus:outline-none bg-transparent placeholder:text-stone-300 dark:placeholder:text-stone-700 w-full" 
+                          className="text-lg md:text-xl font-serif font-bold text-stone-900 dark:text-white focus:outline-none bg-transparent placeholder:text-stone-400 dark:placeholder:text-stone-600 w-full" 
                           placeholder="Article Title"
                         />
                         <input 
                           value={category}
                           onChange={(e) => setCategory(e.target.value)}
-                          className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest focus:outline-none bg-transparent placeholder:text-stone-300 dark:placeholder:text-stone-700 w-full" 
-                          placeholder="Category (e.g. Sculpture)"
+                          className="text-xs font-semibold text-stone-500 dark:text-stone-400 focus:outline-none bg-transparent placeholder:text-stone-400 dark:placeholder:text-stone-600 w-full" 
+                          placeholder="Category (e.g. Design, Guide)"
                         />
                         {tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-1">
+                          <div className="flex flex-wrap gap-1.5 mt-1.5">
                             {tags.map((tag, idx) => (
-                              <span key={idx} className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[9px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest group/tag hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors">
-                                {tag}
+                              <span key={idx} className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 px-2 py-0.5 rounded-md">
+                                #{tag}
                                 <button 
+                                  type="button"
+                                  aria-label={`Remove ${tag} tag`}
                                   onClick={() => setTags(prev => prev.filter((_, i) => i !== idx))}
-                                  className="text-stone-300 dark:text-stone-600 hover:text-stone-600 dark:hover:text-stone-300 transition-colors"
+                                  className="text-stone-400 dark:text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
                                 >
-                                  <X size={10} />
+                                  <X size={11} />
                                 </button>
                               </span>
                             ))}
                           </div>
                         )}
                      </div>
-                    <div className="flex items-center gap-0.5">
+                    <div className="flex items-center gap-1 shrink-0">
                       {isAdminOrEditor && (
                         <button 
+                          type="button"
                           onClick={() => setShowAiGeneratorModal(true)}
                           disabled={aiLoading}
-                          className="p-2 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors disabled:opacity-50"
-                          title="AI Content Generator"
+                          aria-label="Generate article draft with AI"
+                          className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors disabled:opacity-50"
+                          title="AI Draft Generator"
                         >
                           <Wand2 size={18} />
                         </button>
@@ -1268,8 +1266,10 @@ export default function ContentEditor() {
                       
                       <div className="relative">
                         <button 
+                          type="button"
+                          aria-label="More article actions"
                           onClick={() => setShowDotsMenu(!showDotsMenu)}
-                          className="p-2 text-stone-400 dark:text-stone-600 hover:text-stone-600 dark:hover:text-stone-400 transition-colors"
+                          className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white transition-colors"
                         >
                           <MoreVertical size={18} />
                         </button>
@@ -1279,37 +1279,39 @@ export default function ContentEditor() {
                             <>
                               <div className="fixed inset-0 z-[90]" onClick={() => setShowDotsMenu(false)} />
                               <motion.div 
-                                initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                                initial={{ opacity: 0, scale: 0.96, y: 8 }}
                                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                                exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                                className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl py-3 z-[100]"
+                                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                                className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xl py-2 z-[100]"
                               >
-                                <div className="px-5 pb-2 mb-2 border-b border-stone-100 dark:border-stone-800">
-                                  <span className="text-[10px] font-black text-stone-400 uppercase tracking-widest">Master Controls</span>
+                                <div className="px-4 py-1.5 mb-1 border-b border-stone-100 dark:border-stone-800">
+                                  <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Article Actions</span>
                                 </div>
                                 <button 
+                                  type="button"
                                   onClick={() => {
                                     setShowDotsMenu(false);
-                                    // Focus category input
-                                    const catInput = document.querySelector('input[placeholder="Category (e.g. Sculpture)"]') as HTMLInputElement;
+                                    const catInput = document.querySelector('input[placeholder*="Category"]') as HTMLInputElement;
                                     catInput?.focus();
                                   }}
-                                  className="w-full px-5 py-2.5 text-left text-[11px] font-bold text-stone-600 dark:text-stone-400 hover:bg-stone-50 dark:hover:bg-stone-800 flex items-center gap-3 uppercase tracking-widest transition-colors"
+                                  className="w-full px-4 py-2.5 text-left text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 flex items-center gap-2.5 transition-colors"
                                 >
-                                  <Type size={14} className="text-emerald-500" /> Configure Category
+                                  <Type size={14} className="text-emerald-500" /> Edit Category
                                 </button>
                                 <button 
+                                  type="button"
                                   onClick={() => {
                                     setShowDotsMenu(false);
                                     setShowTagModal(true);
                                   }}
-                                  className="w-full px-5 py-2.5 text-left text-[11px] font-bold text-stone-600 dark:text-stone-400 hover:bg-stone-50 dark:hover:bg-stone-800 flex items-center gap-3 uppercase tracking-widest transition-colors"
+                                  className="w-full px-4 py-2.5 text-left text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 flex items-center gap-2.5 transition-colors"
                                 >
-                                  <Plus size={14} className="text-blue-500" /> Add Special Tag
+                                  <Plus size={14} className="text-blue-500" /> Add Tag
                                 </button>
-                                <div className="my-2 border-t border-stone-100 dark:border-stone-800"></div>
+                                <div className="my-1.5 border-t border-stone-100 dark:border-stone-800"></div>
                                 {selectedPost && (
                                   <button 
+                                    type="button"
                                     onClick={async () => {
                                       setShowDotsMenu(false);
                                       const postId = selectedPost._id || selectedPost.id;
@@ -1317,19 +1319,20 @@ export default function ContentEditor() {
                                         await handleDeletePost(postId);
                                       }
                                     }}
-                                    className="w-full px-5 py-2.5 text-left text-[11px] font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 flex items-center gap-3 uppercase tracking-widest transition-colors"
+                                    className="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2.5 transition-colors"
                                   >
-                                    <Trash2 size={14} /> Delete Current
+                                    <Trash2 size={14} /> Delete Article
                                   </button>
                                 )}
                                 <button 
+                                  type="button"
                                   onClick={() => {
                                     setShowDotsMenu(false);
                                     setShowPurgeModal(true);
                                   }}
-                                  className="w-full px-5 py-2.5 text-left text-[11px] font-bold text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/10 flex items-center gap-3 uppercase tracking-widest transition-colors"
+                                  className="w-full px-4 py-2.5 text-left text-xs font-semibold text-stone-600 dark:text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 flex items-center gap-2.5 transition-colors"
                                 >
-                                  <Eraser size={14} /> Purge All Content
+                                  <Eraser size={14} /> Clear Editor
                                 </button>
                               </motion.div>
                             </>
@@ -1339,80 +1342,58 @@ export default function ContentEditor() {
                     </div>
                    </div>
                 </div>
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-xs font-mono text-stone-400 dark:text-stone-500 tabular-nums hidden sm:inline">
-                      {wordCount.toLocaleString()} words · {readTimeMins} min
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Status</span>
+                  <div className="flex items-center justify-between lg:justify-end gap-2.5 flex-wrap">
+                    <div className="flex items-center gap-2.5 text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+                      <span className="font-mono hidden sm:inline">
+                        {wordCount.toLocaleString()} words · {readTimeMins} min
+                      </span>
+                      {autoSaveStatus === 'saving' && (
+                        <span className="text-stone-500 dark:text-stone-400 font-medium whitespace-nowrap">Saving draft...</span>
+                      )}
+                      {autoSaveStatus === 'saved' && (
+                        <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium whitespace-nowrap">
+                          <Save size={11} />
+                          Saved {lastSavedTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      )}
+                      {autoSaveStatus === 'error' && (
+                        <span className="text-rose-600 dark:text-rose-400 font-medium whitespace-nowrap">Auto-save failed</span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap">
                       <select 
                         value={status}
                         onChange={(e) => setStatus(e.target.value)}
                         disabled={!isAdminOrEditor}
                         aria-label="Article publish status"
-                        className="bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-3.5 py-2 text-xs md:text-sm font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:opacity-50 transition-colors cursor-pointer hover:bg-stone-100 dark:hover:bg-stone-800"
+                        className="bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-3 py-2 min-h-[40px] text-xs md:text-sm font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:opacity-50 transition-colors cursor-pointer hover:bg-stone-100 dark:hover:bg-stone-800"
                       >
                         <option value="draft">Draft</option>
                         <option value="published">Published</option>
                       </select>
-                    </div>
                   
-                    <button 
-                      type="button"
-                      onClick={() => setIsPreviewOpen(true)}
-                      aria-label="Preview article"
-                      className="p-2.5 bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors border border-stone-200/70 dark:border-stone-700"
-                      title="Preview Article"
-                    >
-                      <Eye size={18} />
-                    </button>
+                      <button 
+                        type="button"
+                        onClick={() => setIsPreviewOpen(true)}
+                        aria-label="Preview article"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors border border-stone-200/70 dark:border-stone-700"
+                        title="Preview Article"
+                      >
+                        <Eye size={18} />
+                      </button>
                   
-                    <div className="relative groupAction">
-                      <div className="flex items-center">
+                      <div className="relative">
                         <button 
                           type="button"
                           onClick={() => handleSave()}
                           disabled={loading}
-                          className="bg-stone-900 dark:bg-emerald-600 text-white px-5 md:px-6 py-2.5 rounded-xl text-xs md:text-sm font-semibold flex items-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+                          className="bg-stone-900 dark:bg-emerald-600 text-white px-4 md:px-5 py-2 min-h-[40px] rounded-xl text-xs md:text-sm font-semibold flex items-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
                           title="Save Changes (Ctrl+S)"
                         >
                           {loading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} 
-                          {loading ? 'Saving...' : 'Save Work'}
+                          {loading ? 'Saving...' : 'Save'}
                         </button>
-
-                        {/* Auto-save Status indicator */}
-                        <div className="absolute top-full mt-2 right-0 flex items-center gap-2 pointer-events-none">
-                          <AnimatePresence mode="wait">
-                            {autoSaveStatus === 'saving' && (
-                              <motion.div 
-                                key="auto-saving"
-                                initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-                                className="text-[11px] text-stone-500 dark:text-stone-400 font-medium whitespace-nowrap"
-                              >
-                                Saving draft...
-                              </motion.div>
-                            )}
-                            {autoSaveStatus === 'saved' && (
-                              <motion.div 
-                                key="auto-saved"
-                                initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-                                className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap tabular-nums"
-                              >
-                                <Save size={11} />
-                                Saved {lastSavedTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                              </motion.div>
-                            )}
-                            {autoSaveStatus === 'error' && (
-                              <motion.div 
-                                key="auto-error"
-                                initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-                                className="text-[11px] text-rose-500 font-medium whitespace-nowrap"
-                              >
-                                Auto-save failed
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
 
                         <AnimatePresence>
                           {showPublishConfirm && (
@@ -1456,128 +1437,156 @@ export default function ContentEditor() {
 
                 <div className="flex-1 flex flex-col xl:flex-row gap-6 min-h-0 pb-12">
                   <div className="flex-1 flex flex-col gap-6 min-w-0">
-                    <div className="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm flex flex-col relative h-[min(620px,68dvh)] sm:h-[620px] lg:flex-1 min-h-0 overflow-hidden">
-                      <div className="p-2 border-b border-stone-100 dark:border-stone-800 flex items-center gap-1 text-stone-500 dark:text-stone-400 overflow-x-auto no-scrollbar bg-stone-50/60 dark:bg-stone-950/60">
-                    <div className="flex items-center gap-1.5 px-3 shrink-0">
+                    <div className="bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm flex flex-col relative h-[min(620px,68dvh)] sm:h-[620px] lg:flex-1 min-h-0 overflow-hidden">
+                      <div className="p-2 border-b border-stone-100 dark:border-stone-800 flex items-center gap-1 text-stone-500 dark:text-stone-400 overflow-x-auto no-scrollbar bg-stone-50/70 dark:bg-stone-950/60">
+                    <div className="flex items-center gap-1 px-1.5 shrink-0">
                       <button 
+                        type="button"
+                        aria-label="Bold"
                         onClick={() => insertFormatting('bold')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.bold ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.bold ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Bold"
                       >
                         <Bold size={16} />
                       </button>
                       <button 
+                        type="button"
+                        aria-label="Italic"
                         onClick={() => insertFormatting('italic')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.italic ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.italic ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Italic"
                       >
                         <Italic size={16} />
                       </button>
                       <button 
+                        type="button"
+                        aria-label="Underline"
                         onClick={() => insertFormatting('underline')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.underline ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.underline ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Underline"
                       >
                         <Underline size={16} />
                       </button>
                       <button 
+                        type="button"
+                        aria-label="Strikethrough"
                         onClick={() => insertFormatting('strike')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.strike ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.strike ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Strikethrough"
                       >
                         <Strikethrough size={16} />
                       </button>
                     </div>
                     
-                    <div className="w-px h-6 bg-stone-200/60 mx-1 shrink-0"></div>
+                    <div className="w-px h-6 bg-stone-200 dark:bg-stone-800 mx-1 shrink-0"></div>
                     
-                    <div className="flex items-center gap-1.5 px-3 shrink-0">
+                    <div className="flex items-center gap-1 px-1.5 shrink-0">
                       <button 
+                        type="button"
+                        aria-label="Undo"
                         onClick={() => insertFormatting('undo')} 
-                        className="p-2 hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm rounded-lg transition-all flex items-center justify-center shrink-0 text-stone-400 dark:text-stone-500" 
+                        className="min-w-[34px] min-h-[34px] hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white rounded-lg transition-colors flex items-center justify-center shrink-0 text-stone-500 dark:text-stone-400" 
                         title="Undo"
                       >
                         <Undo size={16} />
                       </button>
                       <button 
+                        type="button"
+                        aria-label="Redo"
                         onClick={() => insertFormatting('redo')} 
-                        className="p-2 hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm rounded-lg transition-all flex items-center justify-center shrink-0 text-stone-400 dark:text-stone-500" 
+                        className="min-w-[34px] min-h-[34px] hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white rounded-lg transition-colors flex items-center justify-center shrink-0 text-stone-500 dark:text-stone-400" 
                         title="Redo"
                       >
                         <Redo size={16} />
                       </button>
                     </div>
 
-                    <div className="w-px h-6 bg-stone-200/60 mx-1 shrink-0"></div>
+                    <div className="w-px h-6 bg-stone-200 dark:bg-stone-800 mx-1 shrink-0"></div>
                     
-                    <div className="flex items-center gap-1.5 px-3 shrink-0">
+                    <div className="flex items-center gap-1 px-1.5 shrink-0">
                       <button 
+                        type="button"
+                        aria-label="Heading 1"
                         onClick={() => insertFormatting('header-1')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.header === 1 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.header === 1 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Heading 1"
                       >
                         <Heading1 size={16} />
                       </button>
                       <button 
+                        type="button"
+                        aria-label="Heading 2"
                         onClick={() => insertFormatting('header-2')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.header === 2 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.header === 2 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Heading 2"
                       >
                         <Heading2 size={16} />
                       </button>
                       <button 
+                        type="button"
+                        aria-label="Heading 3"
                         onClick={() => insertFormatting('header-3')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.header === 3 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.header === 3 ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Heading 3"
                       >
                         <Heading3 size={16} />
                       </button>
                     </div>
                     
-                    <div className="w-px h-6 bg-stone-200/60 mx-1 shrink-0"></div>
+                    <div className="w-px h-6 bg-stone-200 dark:bg-stone-800 mx-1 shrink-0"></div>
                     
-                    <div className="flex items-center gap-1.5 px-3 shrink-0">
+                    <div className="flex items-center gap-1 px-1.5 shrink-0">
                       <button 
+                        type="button"
+                        aria-label="Bullet list"
                         onClick={() => insertFormatting('list', 'bullet')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.list === 'bullet' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.list === 'bullet' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Unordered List"
                       >
                         <List size={16} />
                       </button>
                       <button 
+                        type="button"
+                        aria-label="Numbered list"
                         onClick={() => insertFormatting('list', 'ordered')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.list === 'ordered' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.list === 'ordered' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Ordered List"
                       >
                         <ListOrdered size={16} />
                       </button>
                       <button 
+                        type="button"
+                        aria-label="Blockquote"
                         onClick={() => insertFormatting('blockquote')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.blockquote ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.blockquote ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Quote"
                       >
                         <Quote size={16} />
                       </button>
                     </div>
                     
-                    <div className="w-px h-6 bg-stone-200/60 mx-1 shrink-0"></div>
+                    <div className="w-px h-6 bg-stone-200 dark:bg-stone-800 mx-1 shrink-0"></div>
                     
-                    <div className="flex items-center gap-1.5 px-3 shrink-0">
+                    <div className="flex items-center gap-1 px-1.5 shrink-0">
                       <button 
+                        type="button"
+                        aria-label="Inline code"
                         onClick={() => insertFormatting('code')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats.code ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats.code ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Inline Code"
                       >
                         <Code size={16} />
                       </button>
                       <button 
+                        type="button"
+                        aria-label="Code block"
                         onClick={() => insertFormatting('code-block')} 
-                        className={`p-2 rounded-lg transition-all flex items-center justify-center shrink-0 ${activeFormats['code-block'] ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm text-stone-400 dark:text-stone-500'}`} 
+                        className={`min-w-[34px] min-h-[34px] rounded-lg transition-colors flex items-center justify-center shrink-0 ${activeFormats['code-block'] ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white text-stone-500 dark:text-stone-400'}`} 
                         title="Code Block"
                       >
                         <Type size={16} />
                       </button>
-                      <button onClick={() => {
+                      <button type="button" aria-label="Horizontal rule" onClick={() => {
                         if (quillRef.current) {
                           const quill = quillRef.current.getEditor();
                           const range = quill.getSelection();
@@ -1585,40 +1594,42 @@ export default function ContentEditor() {
                             quill.insertText(range.index, '\n---\n');
                           }
                         }
-                      }} className="p-2 hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm rounded-lg transition-all flex items-center justify-center shrink-0 text-stone-400 dark:text-stone-500" title="Horizontal Rule"><Minus size={16} /></button>
+                      }} className="min-w-[34px] min-h-[34px] hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white rounded-lg transition-colors flex items-center justify-center shrink-0 text-stone-500 dark:text-stone-400" title="Horizontal Rule"><Minus size={16} /></button>
                     </div>
 
-                    <div className="w-px h-6 bg-stone-200/60 mx-1 shrink-0"></div>
+                    <div className="w-px h-6 bg-stone-200 dark:bg-stone-800 mx-1 shrink-0"></div>
 
                     {/* Alignment tools */}
-                    <div className="flex items-center gap-1.5 px-3 shrink-0">
-                      <button onClick={() => {
+                    <div className="flex items-center gap-1 px-1.5 shrink-0">
+                      <button type="button" aria-label="Align left" onClick={() => {
                         if (quillRef.current) {
                           const quill = quillRef.current.getEditor();
                           const range = quill.getSelection(true);
                           quill.format('align', false);
                           quill.setSelection(range.index, 0);
                         }
-                      }} className="p-2 hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm rounded-lg transition-all flex items-center justify-center shrink-0 text-stone-400 dark:text-stone-500" title="Align Left"><AlignLeft size={16} /></button>
-                      <button onClick={() => {
+                      }} className="min-w-[34px] min-h-[34px] hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white rounded-lg transition-colors flex items-center justify-center shrink-0 text-stone-500 dark:text-stone-400" title="Align Left"><AlignLeft size={16} /></button>
+                      <button type="button" aria-label="Align center" onClick={() => {
                         if (quillRef.current) quillRef.current.getEditor().format('align', 'center');
-                      }} className="p-2 hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm rounded-lg transition-all flex items-center justify-center shrink-0 text-stone-400 dark:text-stone-500" title="Align Center"><AlignCenter size={16} /></button>
-                      <button onClick={() => {
+                      }} className="min-w-[34px] min-h-[34px] hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white rounded-lg transition-colors flex items-center justify-center shrink-0 text-stone-500 dark:text-stone-400" title="Align Center"><AlignCenter size={16} /></button>
+                      <button type="button" aria-label="Align right" onClick={() => {
                         if (quillRef.current) quillRef.current.getEditor().format('align', 'right');
-                      }} className="p-2 hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white hover:shadow-sm rounded-lg transition-all flex items-center justify-center shrink-0 text-stone-400 dark:text-stone-500" title="Align Right"><AlignRight size={16} /></button>
+                      }} className="min-w-[34px] min-h-[34px] hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white rounded-lg transition-colors flex items-center justify-center shrink-0 text-stone-500 dark:text-stone-400" title="Align Right"><AlignRight size={16} /></button>
                     </div>
                     
-                    <div className="w-px h-6 bg-stone-200/60 mx-1 shrink-0"></div>
+                    <div className="w-px h-6 bg-stone-200 dark:bg-stone-800 mx-1 shrink-0"></div>
 
                      <div className="relative">
                       <button 
+                        type="button"
+                        aria-label="Rewrite section with AI"
                         onClick={() => setShowToneDropdown(!showToneDropdown)}
                         onMouseDown={(e) => e.preventDefault()}
                         disabled={aiLoading || !content}
-                        className={`p-2 rounded-lg flex items-center justify-center transition-all group shrink-0 ${showToneDropdown ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 shadow-sm' : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20'}`}
+                        className={`min-w-[34px] min-h-[34px] rounded-lg flex items-center justify-center transition-colors shrink-0 ${showToneDropdown ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300' : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20'}`}
                         title="Rewrite Selected Section with AI (Choose Tone)"
                       >
-                        {aiLoading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} className="group-hover:scale-110 transition-transform" />}
+                        {aiLoading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
                       </button>
                       
                       <AnimatePresence>
@@ -1626,28 +1637,29 @@ export default function ContentEditor() {
                           <>
                             <div className="fixed inset-0 z-40" onClick={() => setShowToneDropdown(false)} />
                             <motion.div 
-                              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                              initial={{ opacity: 0, scale: 0.96, y: 8 }}
                               animate={{ opacity: 1, scale: 1, y: 0 }}
-                              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                              className="absolute left-0 top-full mt-2 w-52 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] py-2.5 z-50 overflow-hidden"
+                              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                              className="absolute left-0 top-full mt-2 w-48 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xl py-2 z-50 overflow-hidden"
                             >
-                              <div className="px-4 py-1.5 border-b border-stone-100 dark:border-stone-800 mb-1.5 flex items-center justify-between">
-                                <span className="text-[9px] font-black text-stone-400 dark:text-stone-500 uppercase tracking-widest block">Choose AI Tone</span>
-                                <Sparkles size={10} className="text-emerald-500" />
+                              <div className="px-3.5 py-1.5 border-b border-stone-100 dark:border-stone-800 mb-1 flex items-center justify-between">
+                                <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">Rewrite Tone</span>
+                                <Sparkles size={12} className="text-emerald-500" />
                               </div>
                               {AI_TONES.map(tone => (
                                 <button
                                   key={tone.id}
+                                  type="button"
                                   onClick={() => {
                                     setAiTone(tone.id);
                                     setShowToneDropdown(false);
                                     handleRewriteSection(tone.id);
                                   }}
                                   onMouseDown={(e) => e.preventDefault()}
-                                  className={`w-full px-4 py-2 text-left text-[11px] font-bold flex items-center justify-between uppercase tracking-wider transition-colors ${aiTone === tone.id ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400' : 'text-stone-600 dark:text-stone-400 hover:bg-stone-50 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white'}`}
+                                  className={`w-full px-3.5 py-2 text-left text-xs font-semibold flex items-center justify-between transition-colors ${aiTone === tone.id ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300' : 'text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white'}`}
                                 >
                                   {tone.label}
-                                  {aiTone === tone.id && <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]" />}
+                                  {aiTone === tone.id && <span className="text-[11px] font-medium">Active</span>}
                                 </button>
                               ))}
                             </motion.div>
@@ -1656,12 +1668,13 @@ export default function ContentEditor() {
                       </AnimatePresence>
                     </div>
                     
-                    <div className="w-px h-6 bg-stone-200/70 dark:bg-stone-800 mx-1 shrink-0"></div>
+                    <div className="w-px h-6 bg-stone-200 dark:bg-stone-800 mx-1 shrink-0"></div>
                     
                     <button
                       type="button"
+                      aria-label="Insert Link"
                       onClick={() => insertFormatting('link')}
-                      className={`p-2 rounded-lg flex items-center justify-center transition-colors shrink-0 ${activeFormats.link ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'text-stone-500 dark:text-stone-400 hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white'}`}
+                      className={`min-w-[34px] min-h-[34px] rounded-lg flex items-center justify-center transition-colors shrink-0 ${activeFormats.link ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400' : 'text-stone-500 dark:text-stone-400 hover:bg-white dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white'}`}
                       title="Insert Link"
                     >
                       <Link2 size={16} />
@@ -1669,11 +1682,12 @@ export default function ContentEditor() {
 
                     <button 
                       type="button"
+                      aria-label="Insert Image or Media"
                       onClick={() => {
                         setMediaTarget('content');
                         setShowMediaInsertModal(true);
                       }} 
-                      className="p-2 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 rounded-lg flex items-center justify-center transition-all shrink-0" 
+                      className="min-w-[34px] min-h-[34px] hover:bg-emerald-50 dark:hover:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 rounded-lg flex items-center justify-center transition-colors shrink-0" 
                       title="Insert Image / Media Library"
                     >
                       <ImageIcon size={16} />
@@ -1695,7 +1709,7 @@ export default function ContentEditor() {
                           setActiveFormats(quillRef.current.getEditor().getFormat(range || undefined));
                         }
                       }}
-                      placeholder="Start sculpting your masterpiece here..."
+                      placeholder="Write your article here..."
                       theme="snow"
                       modules={{
                         toolbar: false // Using our custom toolbar
@@ -1712,31 +1726,41 @@ export default function ContentEditor() {
                         flex-direction: column;
                       }
                       .quill-container .ql-editor {
-                        padding: 2rem 2.5rem;
+                        padding: 2rem 2.25rem;
                         flex: 1;
-                        min-height: 400px;
+                        min-height: 360px;
                         color: #1c1917;
-                        line-height: 1.8;
-                        font-size: 1.125rem;
+                        line-height: 1.75;
+                        font-size: 1.0625rem;
                         overflow-y: auto;
                       }
+                      @media (max-width: 640px) {
+                        .quill-container .ql-editor {
+                          padding: 1.25rem;
+                          font-size: 1rem;
+                          min-height: 280px;
+                        }
+                        .quill-container .ql-editor.ql-blank::before {
+                          left: 1.25rem !important;
+                        }
+                      }
                       .quill-container .ql-editor.ql-blank::before {
-                        left: 2rem;
-                        color: #a8a29e;
+                        left: 2.25rem;
+                        color: #78716c;
                         font-style: italic;
                       }
                       .dark .quill-container .ql-editor {
                         color: #e7e5e4;
                       }
                       .dark .quill-container .ql-editor.ql-blank::before {
-                        color: #57534e;
+                        color: #78716c;
                       }
-                      .quill-container .ql-editor h1 { font-family: serif; font-size: 2.5rem; font-weight: bold; margin-bottom: 1.5rem; }
-                      .quill-container .ql-editor h2 { font-family: serif; font-size: 2rem; font-weight: bold; margin-top: 2rem; margin-bottom: 1rem; }
-                      .quill-container .ql-editor h3 { font-family: serif; font-size: 1.5rem; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.75rem; }
-                      .quill-container .ql-editor p { margin-bottom: 1.25rem; }
-                      .quill-container .ql-editor blockquote { border-left: 3px solid #10b981; padding-left: 1.25rem; font-style: italic; color: #57534e; margin: 1.5rem 0; }
-                      .dark .quill-container .ql-editor blockquote { color: #a8a29e; }
+                      .quill-container .ql-editor h1 { font-family: serif; font-size: 2.25rem; font-weight: bold; margin-bottom: 1.25rem; }
+                      .quill-container .ql-editor h2 { font-family: serif; font-size: 1.75rem; font-weight: bold; margin-top: 1.75rem; margin-bottom: 0.85rem; }
+                      .quill-container .ql-editor h3 { font-family: serif; font-size: 1.375rem; font-weight: bold; margin-top: 1.35rem; margin-bottom: 0.65rem; }
+                      .quill-container .ql-editor p { margin-bottom: 1.15rem; }
+                      .quill-container .ql-editor blockquote { background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.16); border-radius: 0.75rem; padding: 0.85rem 1.25rem; font-style: italic; color: #44403c; margin: 1.25rem 0; }
+                      .dark .quill-container .ql-editor blockquote { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.22); color: #d6d3d1; }
                     `}</style>
                   </div>
                 </div>
@@ -1957,45 +1981,46 @@ export default function ContentEditor() {
             className="fixed inset-0 z-[60] flex items-center justify-center p-4 md:p-8 bg-stone-900/40 backdrop-blur-md"
           >
             <motion.div 
-              initial={{ scale: 0.95, y: 20 }}
+              initial={{ scale: 0.96, y: 12 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 20 }}
-              className="bg-white dark:bg-stone-900 w-full max-w-3xl h-[80vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden border border-stone-100 dark:border-stone-800 transition-colors"
+              exit={{ scale: 0.96, y: 12 }}
+              className="bg-white dark:bg-stone-900 w-full max-w-3xl h-[82vh] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-stone-200 dark:border-stone-800 transition-colors"
             >
-               <div className="p-6 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between transition-colors">
+               <div className="p-4 sm:p-6 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between transition-colors">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-xl">
+                    <div className="p-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl">
                       <ImageIcon size={18} />
                     </div>
                     <h3 className="font-serif font-bold text-stone-900 dark:text-white">Media Library</h3>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <label className="bg-stone-900 dark:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors">
+                  <div className="flex items-center gap-2.5">
+                    <label className="bg-stone-900 dark:bg-emerald-600 text-white px-4 py-2 min-h-[40px] flex items-center rounded-xl text-xs font-semibold cursor-pointer hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors whitespace-nowrap">
                       Upload New
                       <input type="file" multiple className="hidden" onChange={handleFileUpload} accept="image/*" />
                     </label>
-                    <button onClick={() => setShowMediaInsertModal(false)} className="p-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-400 dark:text-stone-600">
-                      <X size={20} />
+                    <button type="button" aria-label="Close media library" onClick={() => setShowMediaInsertModal(false)} className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-500 dark:text-stone-400">
+                      <X size={18} />
                     </button>
                   </div>
                </div>
                
-               <div className="flex-1 overflow-y-auto p-6">
+               <div className="flex-1 overflow-y-auto p-4 sm:p-6">
                   {/* External URL Input */}
-                  <div className="mb-6 bg-stone-50 dark:bg-stone-950 p-4 rounded-2xl border border-stone-100 dark:border-stone-800 transition-colors">
+                  <div className="mb-6 bg-stone-50 dark:bg-stone-950 p-4 rounded-2xl border border-stone-200/70 dark:border-stone-800 transition-colors">
                     <div className="flex items-center justify-between mb-2">
-                      <label className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase">External Image URL</label>
-                      <Globe size={10} className="text-stone-300 dark:text-stone-700" />
+                      <label className="text-xs font-semibold text-stone-600 dark:text-stone-300">External Image URL</label>
+                      <Globe size={13} className="text-stone-400 dark:text-stone-500" />
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
                        <input 
                         type="url"
                         value={externalImageUrl}
                         onChange={(e) => setExternalImageUrl(e.target.value)}
-                        placeholder="https://images.unsplash.com/..."
-                        className="flex-1 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-2 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 placeholder:text-stone-300 dark:placeholder:text-stone-700 transition-colors"
+                        placeholder="https://example.com/image.jpg"
+                        className="flex-1 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 placeholder:text-stone-400 dark:placeholder:text-stone-600 transition-colors"
                        />
                        <button 
+                        type="button"
                         onClick={() => {
                           if (!externalImageUrl) return;
                           if (mediaTarget === 'content' && quillRef.current) {
@@ -2012,17 +2037,17 @@ export default function ContentEditor() {
                           setExternalImageUrl('');
                           setShowMediaInsertModal(false);
                         }}
-                        className="bg-stone-900 dark:bg-stone-850 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-stone-800 dark:hover:bg-stone-700 transition-colors shrink-0"
+                        className="bg-stone-900 dark:bg-emerald-600 text-white px-5 py-2.5 min-h-[42px] rounded-xl text-xs font-semibold hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors shrink-0 whitespace-nowrap"
                        >
-                         USE URL
+                         Use URL
                        </button>
                     </div>
                   </div>
 
                   {uploadProgress !== null && (
-                    <div className="mb-8 bg-emerald-50 dark:bg-emerald-950/20 p-4 rounded-2xl border border-emerald-100 dark:border-emerald-900/30 transition-colors">
+                    <div className="mb-6 bg-emerald-50 dark:bg-emerald-950/20 p-4 rounded-2xl border border-emerald-200/70 dark:border-emerald-900/30 transition-colors">
                         <div className="flex justify-between items-center mb-2">
-                           <span className="text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-widest">Uploading files ({Math.round(uploadProgress)}%)</span>
+                           <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-400 tabular-nums">Uploading files ({Math.round(uploadProgress)}%)</span>
                         </div>
                         <div className="h-1.5 w-full bg-emerald-200/50 dark:bg-emerald-900/30 rounded-full overflow-hidden">
                            <motion.div 
@@ -2034,14 +2059,14 @@ export default function ContentEditor() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
                      {gallery.map(img => (
                        <motion.div 
                         key={img._id || img.id}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         whileHover={{ scale: 1.02 }}
-                        className="group relative aspect-square rounded-2xl overflow-hidden bg-stone-50 dark:bg-stone-950 border border-stone-100 dark:border-stone-800 cursor-pointer transition-colors"
+                        className="group relative aspect-square rounded-2xl overflow-hidden bg-stone-50 dark:bg-stone-950 border border-stone-200/70 dark:border-stone-800 cursor-pointer transition-colors"
                         onClick={() => {
                           if (mediaTarget === 'content' && quillRef.current) {
                             const quill = quillRef.current.getEditor();
@@ -2060,31 +2085,31 @@ export default function ContentEditor() {
                         }}
                        >
                           {img.type === 'image' || !img.type ? (
-                            <img src={img.url} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                            <img src={img.url} alt={img.name || 'Media thumbnail'} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                           ) : img.type === 'video' ? (
                             <div className="w-full h-full bg-stone-900 flex items-center justify-center text-white">
-                               <Video size={32} className="opacity-50" />
+                               <Video size={30} className="opacity-70" />
                             </div>
                           ) : img.type === 'audio' ? (
-                            <div className="w-full h-full bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-500">
-                               <Music size={32} />
+                            <div className="w-full h-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                               <Music size={30} />
                             </div>
                           ) : (
-                            <div className="w-full h-full bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center text-stone-400">
-                               <FileText size={32} />
-                               <span className="text-[9px] font-bold mt-2 truncate w-full px-2 text-center uppercase tracking-widest">{img.name}</span>
+                            <div className="w-full h-full bg-stone-50 dark:bg-stone-900 flex flex-col items-center justify-center text-stone-500 dark:text-stone-400">
+                               <FileText size={30} />
+                               <span className="text-[11px] font-semibold mt-2 truncate w-full px-2 text-center">{img.name}</span>
                             </div>
                           )}
                           <div className="absolute inset-0 bg-stone-900/0 group-hover:bg-stone-900/40 transition-colors flex items-center justify-center">
-                             <Plus size={24} className="text-white opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all" />
+                             <Plus size={24} className="text-white opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all" />
                           </div>
                        </motion.div>
                      ))}
                   </div>
                   {gallery.length === 0 && (
-                    <div className="text-center py-20 opacity-30 dark:opacity-20 italic font-serif">
-                       <ImageIcon size={48} className="mx-auto mb-4 opacity-10" />
-                       <p className="text-stone-900 dark:text-stone-100">Your gallery is empty. Start by uploading some art.</p>
+                    <div className="text-center py-16 text-stone-500 dark:text-stone-400">
+                       <ImageIcon size={40} className="mx-auto mb-3 opacity-40" />
+                       <p className="text-sm font-medium">Your media library is empty. Upload an image above to get started.</p>
                     </div>
                   )}
                </div>

@@ -92,16 +92,16 @@ export default function Signup() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="w-full max-w-md bg-white dark:bg-stone-900 rounded-3xl shadow-xl shadow-stone-200/50 dark:shadow-none p-6 sm:p-8 border border-stone-100 dark:border-stone-800 relative overflow-hidden"
+            className="w-full max-w-md bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl shadow-xl shadow-stone-200/50 dark:shadow-none p-6 sm:p-8 border border-stone-200 dark:border-stone-800 relative overflow-hidden"
           >
-            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 to-cyan-500"></div>
+            <div className="absolute top-0 left-0 w-full h-1 bg-emerald-600 dark:bg-emerald-500"></div>
             
-            <div className="flex flex-col items-center mb-6 sm:mb-10">
-              <Link to="/" className="mb-4 sm:mb-6 hover:scale-105 transition-transform">
-                <Logo size={72} />
+            <div className="flex flex-col items-center mb-6 sm:mb-8">
+              <Link to="/" className="mb-4 sm:mb-5 hover:scale-105 transition-transform">
+                <Logo size={64} />
               </Link>
-              <h1 className="text-3xl font-serif font-black text-stone-900 dark:text-white mb-2 tracking-tighter text-center">Page Pilot CMS</h1>
-              <p className="text-stone-500 dark:text-stone-400 text-center text-[10px] uppercase tracking-[0.25em] font-bold leading-none">Set up your workspace</p>
+              <h1 className="text-3xl font-serif font-black text-stone-900 dark:text-white mb-1.5 tracking-tight text-center">Page Pilot CMS</h1>
+              <p className="text-stone-500 dark:text-stone-400 text-center text-sm font-medium">Create your workspace account</p>
             </div>
 
             <form onSubmit={handleSignup} className="space-y-4">
@@ -112,9 +112,8 @@ export default function Signup() {
                   id="signup-error"
                   role="alert"
                   aria-live="polite"
-                  className="p-4 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded-xl text-sm border border-red-100 dark:border-red-900/30 flex items-start gap-2"
+                  className="p-3.5 bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 rounded-xl text-sm border border-red-200 dark:border-red-900/40"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-400"></span>
                   {error}
                 </motion.div>
               )}
@@ -122,7 +121,7 @@ export default function Signup() {
               <div className="space-y-1.5">
                 <label htmlFor="signup-name" className="text-sm font-medium text-stone-700 dark:text-stone-300 ml-1">Full name</label>
                 <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-600 group-focus-within:text-emerald-500 transition-colors">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-400 group-focus-within:text-emerald-500 transition-colors">
                     <User size={18} />
                   </div>
                   <input
@@ -135,7 +134,7 @@ export default function Signup() {
                     value={fullName}
                     onChange={(e) => { setFullName(e.target.value); if (error) setError(''); }}
                     placeholder="Your name"
-                    className="w-full pl-11 pr-4 py-3 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 text-stone-900 dark:text-white focus:border-emerald-500 dark:focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 dark:focus:ring-emerald-500/10 outline-none transition-all placeholder:text-stone-500 dark:placeholder:text-stone-400"
+                    className="w-full min-h-[44px] pl-11 pr-4 py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 text-stone-900 dark:text-white focus:border-emerald-500 dark:focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 dark:focus:ring-emerald-500/10 outline-none transition-all placeholder:text-stone-400 dark:placeholder:text-stone-500"
                     disabled={isSigningUp}
                   />
                 </div>
@@ -144,7 +143,7 @@ export default function Signup() {
               <div className="space-y-1.5">
                 <label htmlFor="signup-email" className="text-sm font-medium text-stone-700 dark:text-stone-300 ml-1">Email address</label>
                 <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-600 group-focus-within:text-emerald-500 transition-colors">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-400 group-focus-within:text-emerald-500 transition-colors">
                     <Mail size={18} />
                   </div>
                   <input
@@ -158,7 +157,7 @@ export default function Signup() {
                     value={email}
                     onChange={(e) => { setEmail(e.target.value); if (error) setError(''); }}
                     placeholder="you@example.com"
-                    className="w-full pl-11 pr-4 py-3 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 text-stone-900 dark:text-white focus:border-emerald-500 dark:focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 dark:focus:ring-emerald-500/10 outline-none transition-all placeholder:text-stone-500 dark:placeholder:text-stone-400"
+                    className="w-full min-h-[44px] pl-11 pr-4 py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 text-stone-900 dark:text-white focus:border-emerald-500 dark:focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 dark:focus:ring-emerald-500/10 outline-none transition-all placeholder:text-stone-400 dark:placeholder:text-stone-500"
                     disabled={isSigningUp}
                   />
                 </div>
@@ -167,7 +166,7 @@ export default function Signup() {
               <div className="space-y-1.5">
                 <label htmlFor="signup-password" className="text-sm font-medium text-stone-700 dark:text-stone-300 ml-1">Password</label>
                 <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-600 group-focus-within:text-emerald-500 transition-colors">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-400 group-focus-within:text-emerald-500 transition-colors">
                     <Lock size={18} />
                   </div>
                   <input
@@ -182,7 +181,7 @@ export default function Signup() {
                     onChange={(e) => { setPassword(e.target.value); if (error) setError(''); }}
                     placeholder="Create a password"
                     aria-describedby="signup-password-help"
-                    className="w-full pl-11 pr-4 py-3 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 text-stone-900 dark:text-white focus:border-emerald-500 dark:focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 dark:focus:ring-emerald-500/10 outline-none transition-all placeholder:text-stone-500 dark:placeholder:text-stone-400"
+                    className="w-full min-h-[44px] pl-11 pr-4 py-3 rounded-xl sm:rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 text-stone-900 dark:text-white focus:border-emerald-500 dark:focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 dark:focus:ring-emerald-500/10 outline-none transition-all placeholder:text-stone-400 dark:placeholder:text-stone-500"
                     disabled={isSigningUp}
                   />
                 </div>
@@ -192,28 +191,28 @@ export default function Signup() {
               <button
                 type="submit"
                 disabled={isSigningUp}
-                className="w-full flex items-center justify-center gap-3 bg-stone-900 dark:bg-emerald-600 hover:bg-stone-800 dark:hover:bg-emerald-500 disabled:bg-stone-300 dark:disabled:bg-stone-800 text-white font-medium py-3.5 rounded-2xl transition-all shadow-lg hover:shadow-xl shadow-stone-900/10 active:scale-[0.98] mt-4"
+                className="w-full min-h-[48px] flex items-center justify-center gap-2.5 bg-stone-900 dark:bg-emerald-600 hover:bg-stone-800 dark:hover:bg-emerald-500 disabled:bg-stone-300 dark:disabled:bg-stone-800 text-white font-semibold py-3 rounded-xl sm:rounded-2xl transition-all shadow-sm active:scale-[0.98] mt-4"
               >
                 {isSigningUp ? (
                   <>
                     <Loader2 size={20} className="animate-spin" />
-                    Sculpting account...
+                    Creating account...
                   </>
                 ) : (
                   <>
-                    <UserPlus size={20} />
+                    <UserPlus size={19} />
                     Create Account
                   </>
                 )}
               </button>
             </form>
 
-            <div className="relative my-6 sm:my-8">
+            <div className="relative my-6 sm:my-7">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-stone-100 dark:border-stone-800"></div>
+                <div className="w-full border-t border-stone-200 dark:border-stone-800"></div>
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white dark:bg-stone-900 px-4 text-stone-400 dark:text-stone-600 font-medium tracking-widest">Or join with</span>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white dark:bg-stone-900 px-3 text-stone-500 dark:text-stone-400 font-medium">Or continue with</span>
               </div>
             </div>
 
@@ -222,7 +221,7 @@ export default function Signup() {
               onClick={handleGoogleSignup}
               disabled={isSigningUp}
               aria-busy={isSigningUp}
-              className="w-full flex items-center justify-center gap-3 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 font-medium py-3 rounded-2xl transition-all shadow-sm active:scale-[0.98]"
+              className="w-full min-h-[44px] flex items-center justify-center gap-3 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 font-medium py-3 rounded-xl sm:rounded-2xl transition-all shadow-sm active:scale-[0.98]"
             >
               <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -233,7 +232,7 @@ export default function Signup() {
               Continue with Google
             </button>
 
-            <div className="mt-6 sm:mt-8 text-center text-sm text-stone-500 dark:text-stone-400">
+            <div className="mt-6 sm:mt-7 text-center text-sm text-stone-500 dark:text-stone-400">
               Already have an account?{' '}
               <Link to="/login" className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
                 Sign In
@@ -245,13 +244,13 @@ export default function Signup() {
             key="success-delay"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-md bg-white dark:bg-stone-900 rounded-3xl shadow-xl p-12 border border-stone-100 dark:border-stone-800 text-center"
+            className="w-full max-w-md bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl shadow-xl p-8 sm:p-12 border border-stone-200 dark:border-stone-800 text-center"
           >
-            <div className="w-20 h-20 rounded-full bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-500 dark:text-emerald-400 mx-auto mb-6">
-              <CheckCircle2 size={48} className="animate-bounce" />
+            <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mx-auto mb-5">
+              <CheckCircle2 size={40} />
             </div>
-            <h2 className="text-3xl font-serif font-bold text-stone-900 dark:text-white mb-2">Welcome Aboard!</h2>
-            <p className="text-stone-500 dark:text-stone-400 mb-8">Your workspace is being prepared to perfection.</p>
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-white mb-2">Welcome Aboard!</h2>
+            <p className="text-stone-500 dark:text-stone-400 mb-7 text-sm">Your workspace is ready.</p>
             
             <div className="relative w-full h-2 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden mb-4">
               <motion.div 
@@ -262,9 +261,9 @@ export default function Signup() {
               />
             </div>
             
-            <div className="flex items-center justify-center gap-2 text-stone-400 dark:text-stone-600 font-mono text-sm">
+            <div className="flex items-center justify-center gap-2 text-stone-500 dark:text-stone-400 font-mono text-sm tabular-nums">
               <Clock size={16} />
-              Entering dashboard in {countdown}s...
+              Redirecting to dashboard in {countdown}s...
             </div>
           </motion.div>
         )}

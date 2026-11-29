@@ -70,16 +70,16 @@ export default function Plugins() {
   const installedPlugins = profile?.plugins || [];
 
   return (
-    <div className="space-y-8 pb-12 font-display">
+    <div className="space-y-6 sm:space-y-8 pb-12 font-display">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-serif font-bold text-stone-900 dark:text-white mb-1">Plugin Marketplace</h2>
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-white mb-1">Plugin Marketplace</h2>
           <p className="text-stone-500 dark:text-stone-400 text-sm">Extend your workspace capabilities with modular extensions.</p>
         </div>
         <button
           type="button"
           onClick={() => setShowDevModal(true)}
-          className="bg-stone-900 dark:bg-emerald-600 text-white px-6 py-3 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors text-xs uppercase tracking-widest shadow-sm"
+          className="bg-stone-900 dark:bg-emerald-600 text-white min-h-[44px] px-5 py-2.5 rounded-xl sm:rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors text-xs uppercase tracking-wider shadow-sm whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           <Code2 size={16} /> Developer Mode
         </button>
@@ -88,10 +88,10 @@ export default function Plugins() {
       {loading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-4" role="status" aria-label="Loading plugins">
           <Loader2 className="w-10 h-10 text-emerald-600 animate-spin" />
-          <p className="text-xs font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest">Loading extensions...</p>
+          <p className="text-xs font-semibold text-stone-500 dark:text-stone-400">Loading extensions...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
           {availablePlugins.map((plugin, i) => {
             const isInstalled = installedPlugins.includes(plugin.id);
             const isProcessing = processing === plugin.id;
@@ -102,17 +102,17 @@ export default function Plugins() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.04, duration: 0.2 }}
-                className="bg-white dark:bg-stone-900 p-7 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm hover:shadow-lg dark:hover:shadow-black/30 transition-all group overflow-hidden relative flex flex-col"
+                className="bg-white dark:bg-stone-900 p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm hover:shadow-lg dark:hover:shadow-black/30 transition-all group overflow-hidden relative flex flex-col"
               >
-                <div className="flex items-start justify-between mb-6">
-                  <div className="w-14 h-14 rounded-2xl bg-stone-50 dark:bg-stone-800 border border-stone-100 dark:border-stone-700 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-950/40 transition-colors">
-                    <Plug size={28} />
+                <div className="flex items-start justify-between gap-3 mb-5">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-stone-50 dark:bg-stone-800 border border-stone-200/70 dark:border-stone-700 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-950/40 transition-colors shrink-0">
+                    <Plug size={24} />
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`text-[11px] uppercase font-bold tracking-wider px-3 py-1 rounded-full ${
+                    <span className={`text-xs font-bold ${
                       isInstalled
-                        ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-stone-500 dark:text-stone-400'
                     }`}>
                       {isInstalled ? 'Installed' : 'Available'}
                     </span>
@@ -122,23 +122,23 @@ export default function Plugins() {
                         onClick={() => navigate(`/plugin/${plugin.id}`)}
                         aria-label={`Open ${plugin.name}`}
                         title={`Open ${plugin.name}`}
-                        className="p-2 bg-stone-50 dark:bg-stone-800 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white rounded-xl transition-colors border border-stone-200/70 dark:border-stone-700"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white rounded-xl transition-colors border border-stone-200/70 dark:border-stone-700"
                       >
-                        <Settings size={15} />
+                        <Settings size={16} />
                       </button>
                     )}
                   </div>
                 </div>
 
                 <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white mb-1">{plugin.name}</h3>
-                <p className="text-xs text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest mb-3">by {plugin.dev}</p>
-                <p className="text-stone-600 dark:text-stone-400 leading-relaxed mb-6 text-sm flex-1">{plugin.desc}</p>
+                <p className="text-xs text-stone-500 dark:text-stone-400 font-semibold mb-3">by {plugin.dev}</p>
+                <p className="text-stone-600 dark:text-stone-300 leading-relaxed mb-6 text-sm flex-1">{plugin.desc}</p>
 
                 <button
                   type="button"
                   onClick={() => togglePlugin(plugin.id)}
                   disabled={isProcessing}
-                  className={`w-full py-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest transition-colors flex items-center justify-center gap-2.5 disabled:opacity-50 ${
+                  className={`w-full min-h-[44px] py-3 rounded-xl sm:rounded-2xl font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 disabled:opacity-50 ${
                     isInstalled
                       ? 'bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400'
                       : 'bg-stone-900 dark:bg-emerald-600 text-white hover:bg-emerald-600 dark:hover:bg-emerald-500'
@@ -153,19 +153,19 @@ export default function Plugins() {
         </div>
       )}
 
-      <div className="bg-emerald-900 dark:bg-emerald-950 rounded-3xl p-8 md:p-10 text-white overflow-hidden relative mt-10 border border-emerald-800/60 shadow-xl">
+      <div className="bg-emerald-900 dark:bg-emerald-950 rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-10 text-white overflow-hidden relative mt-8 border border-emerald-800/60 shadow-sm">
         <div className="relative z-10 max-w-lg">
-          <div className="w-12 h-12 bg-emerald-500/20 rounded-2xl flex items-center justify-center mb-6 border border-emerald-400/20">
+          <div className="w-12 h-12 bg-emerald-500/20 rounded-2xl flex items-center justify-center mb-5 border border-emerald-400/20">
             <Shield size={24} className="text-emerald-300" />
           </div>
-          <h3 className="text-2xl md:text-3xl font-serif font-bold mb-4 leading-tight">Build Custom Modules</h3>
-          <p className="text-emerald-100/80 mb-8 leading-relaxed text-base">
+          <h3 className="text-2xl md:text-3xl font-serif font-bold mb-3 leading-tight">Build Custom Modules</h3>
+          <p className="text-emerald-100/90 mb-6 leading-relaxed text-sm sm:text-base">
             Page Pilot uses a modular extension architecture. Create internal tools or workflow integrations using our extension SDK.
           </p>
           <button
             type="button"
             onClick={() => setShowDevModal(true)}
-            className="inline-flex items-center gap-2.5 bg-white text-emerald-950 px-7 py-3.5 rounded-2xl font-bold transition-colors hover:bg-emerald-50 text-xs uppercase tracking-widest"
+            className="inline-flex items-center justify-center gap-2 bg-white text-emerald-950 min-h-[44px] px-6 py-3 rounded-xl sm:rounded-2xl font-bold transition-colors hover:bg-emerald-50 text-xs uppercase tracking-wider whitespace-nowrap"
           >
             Developer Documentation <ExternalLink size={16} />
           </button>
@@ -190,11 +190,11 @@ export default function Plugins() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="relative w-full max-w-lg bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl p-7 z-10"
+              className="relative w-full max-w-lg bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl p-6 sm:p-7 z-10"
             >
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Code2 size={20} />
                   </div>
                   <div>
@@ -206,7 +206,7 @@ export default function Plugins() {
                   type="button"
                   onClick={() => setShowDevModal(false)}
                   aria-label="Close developer dialog"
-                  className="p-2 rounded-xl text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
                 >
                   <X size={18} />
                 </button>
@@ -226,9 +226,9 @@ export default function Plugins() {
                 <button
                   type="button"
                   onClick={() => setShowDevModal(false)}
-                  className="px-6 py-2.5 rounded-xl bg-stone-900 dark:bg-emerald-600 text-white text-xs font-bold uppercase tracking-widest hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors"
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-stone-900 dark:bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors"
                 >
-                  Got It
+                  Close
                 </button>
               </div>
             </motion.div>

@@ -919,44 +919,47 @@ export default function Media() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/80 backdrop-blur-sm border-4 border-dashed border-emerald-500 m-4 rounded-[3rem]"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/80 backdrop-blur-sm border-4 border-dashed border-emerald-500 m-3 sm:m-4 rounded-2xl sm:rounded-3xl"
           >
-            <div className="text-center pointer-events-none">
-              <Upload size={64} className="text-emerald-500 mx-auto mb-4 animate-bounce" />
-              <h2 className="text-4xl font-serif font-black text-white">Drop Artifacts to Enshrine</h2>
-              <p className="text-stone-300 mt-2 text-sm uppercase tracking-widest">Images • Video • Audio</p>
+            <div className="text-center pointer-events-none px-4">
+              <Upload size={56} className="text-emerald-500 mx-auto mb-4 animate-bounce" />
+              <h2 className="text-2xl sm:text-4xl font-serif font-black text-white">Drop Files to Upload</h2>
+              <p className="text-stone-300 mt-2 text-xs sm:text-sm uppercase tracking-widest">Images · Video · Audio</p>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="flex flex-col xl:flex-row xl:items-center flex-wrap justify-between gap-6 bg-white dark:bg-stone-900 p-8 rounded-[2.5rem] border border-stone-100 dark:border-stone-800 shadow-sm transition-colors">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-8">
-           <div>
-            <h1 className="text-3xl font-serif font-black text-stone-900 dark:text-white mb-1 tracking-tight">Media Pool</h1>
-            <p className="text-stone-500 dark:text-stone-400 text-sm font-medium">Curate and refine your workshop's visual history.</p>
+      <div className="flex flex-col xl:flex-row xl:items-center flex-wrap justify-between gap-5 bg-white dark:bg-stone-900 p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm transition-colors">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-7">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-serif font-black text-stone-900 dark:text-white mb-1 tracking-tight">Media Library</h1>
+            <p className="text-stone-500 dark:text-stone-400 text-sm font-medium">Organize and manage your workspace media assets.</p>
           </div>
           
-          <div className="flex bg-stone-50 dark:bg-stone-950 p-1.5 rounded-2xl border border-stone-100 dark:border-stone-800 transition-colors">
+          <div className="flex bg-stone-100 dark:bg-stone-950 p-1 rounded-2xl border border-stone-200/70 dark:border-stone-800 transition-colors overflow-x-auto no-scrollbar max-w-full self-start">
             <button 
+              type="button"
               onClick={() => setActiveTab('library')}
-              className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all ${
-                activeTab === 'library' ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm border border-stone-100 dark:border-stone-800' : 'text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300'
+              className={`min-h-[40px] px-4 sm:px-5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                activeTab === 'library' ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm border border-stone-200/60 dark:border-stone-800' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
               }`}
             >
               Library
             </button>
             <button 
+              type="button"
               onClick={() => setActiveTab('discovery')}
-              className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all ${
-                activeTab === 'discovery' ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm border border-stone-100 dark:border-stone-800' : 'text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300'
+              className={`min-h-[40px] px-4 sm:px-5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                activeTab === 'discovery' ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm border border-stone-200/60 dark:border-stone-800' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
               }`}
             >
-              Discovery
+              Stock Media
             </button>
             <button 
+              type="button"
               onClick={() => setActiveTab('ai-studio')}
-              className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all ${
-                activeTab === 'ai-studio' ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm border border-stone-100 dark:border-stone-800' : 'text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300'
+              className={`min-h-[40px] px-4 sm:px-5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                activeTab === 'ai-studio' ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm border border-stone-200/60 dark:border-stone-800' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
               }`}
             >
               AI Studio
@@ -964,20 +967,20 @@ export default function Media() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-full xl:w-auto">
           {activeTab === 'library' ? (
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto justify-end">
               <AnimatePresence>
                 {uploadQueue.length > 0 && (
                   <motion.div 
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
-                    className="flex items-center gap-3 bg-stone-50 dark:bg-stone-950 px-4 py-2 rounded-2xl border border-stone-100 dark:border-stone-800"
+                    className="flex items-center gap-3 bg-stone-50 dark:bg-stone-950 px-3.5 py-2 rounded-xl border border-stone-200 dark:border-stone-800"
                   >
                     <div className="flex -space-x-2">
-                      {uploadQueue.slice(0, 3).map((u, i) => (
-                        <div key={u.id} className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-[10px] text-white border-2 border-white dark:border-stone-900 shadow-sm relative overflow-hidden">
+                      {uploadQueue.slice(0, 3).map((u) => (
+                        <div key={u.id} className="w-7 h-7 rounded-full bg-emerald-600 flex items-center justify-center text-[10px] text-white border-2 border-white dark:border-stone-900 shadow-sm relative overflow-hidden">
                            <div 
                             className="absolute bottom-0 left-0 w-full bg-emerald-700 transition-all duration-300" 
                             style={{ height: `${u.progress}%` }}
@@ -986,14 +989,14 @@ export default function Media() {
                         </div>
                       ))}
                       {uploadQueue.length > 3 && (
-                        <div className="w-8 h-8 rounded-full bg-stone-200 dark:bg-stone-800 flex items-center justify-center text-[10px] text-stone-500 font-bold border-2 border-white dark:border-stone-900">
+                        <div className="w-7 h-7 rounded-full bg-stone-200 dark:bg-stone-800 flex items-center justify-center text-[10px] text-stone-600 dark:text-stone-300 font-bold border-2 border-white dark:border-stone-900 tabular-nums">
                           +{uploadQueue.length - 3}
                         </div>
                       )}
                     </div>
                     <div className="hidden sm:block">
-                       <p className="text-[10px] font-black text-stone-900 dark:text-white uppercase tracking-widest">
-                         {uploadQueue.every(u => u.status === 'completed') ? 'Uploads Ready' : 'Processing Artifacts...'}
+                       <p className="text-xs font-semibold text-stone-900 dark:text-white">
+                         {uploadQueue.every(u => u.status === 'completed') ? 'Uploads Ready' : 'Uploading Files...'}
                        </p>
                        <div className="w-24 h-1 bg-stone-200 dark:bg-stone-800 rounded-full mt-1 overflow-hidden">
                           <motion.div 
@@ -1006,9 +1009,9 @@ export default function Media() {
                 )}
               </AnimatePresence>
 
-              <label className="cursor-pointer bg-stone-950 dark:bg-emerald-600 text-white px-6 py-3.5 rounded-2xl font-bold flex items-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-all text-xs uppercase tracking-widest shadow-xl shadow-stone-950/20 active:scale-95">
+              <label className="cursor-pointer bg-stone-950 dark:bg-emerald-600 text-white min-h-[44px] px-5 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-stone-800 dark:hover:bg-emerald-500 transition-all text-xs uppercase tracking-wider shadow-sm active:scale-95 whitespace-nowrap shrink-0 w-full sm:w-auto">
                 <Upload size={16} />
-                Enshrine Artifacts
+                Upload Media
                 <input 
                   type="file" 
                   className="hidden" 
@@ -1019,48 +1022,52 @@ export default function Media() {
               </label>
             </div>
           ) : activeTab === 'discovery' ? (
-            <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
-              <div className="flex bg-stone-50 dark:bg-stone-950 p-1 rounded-2xl border border-stone-100 dark:border-stone-800">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full xl:w-auto">
+              <div className="flex bg-stone-100 dark:bg-stone-950 p-1 rounded-xl border border-stone-200/70 dark:border-stone-800 self-start sm:self-auto">
                 {(['photos', 'videos'] as const).map(type => (
                   <button
                     key={type}
+                    type="button"
                     onClick={() => {
                       setDiscoveryType(type);
                       setDiscoveryResults([]);
                     }}
-                    className={`px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${
+                    className={`min-h-[38px] px-4 py-1.5 rounded-lg text-xs font-bold capitalize whitespace-nowrap shrink-0 transition-all ${
                       discoveryType === type 
                         ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm' 
-                        : 'text-stone-400 hover:text-stone-600'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                     }`}
                   >
                     {type}
                   </button>
                 ))}
               </div>
-              <div className="flex items-center bg-stone-50 dark:bg-stone-950 rounded-2xl border border-stone-100 dark:border-stone-800 pl-4 pr-1.5 py-1.5 w-full sm:w-72 transition-colors">
-                <Search size={16} className="text-stone-400 dark:text-stone-600 mr-2" />
+              <div className="flex items-center bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-200 dark:border-stone-800 pl-3.5 pr-1.5 py-1.5 w-full sm:w-64 transition-colors">
+                <Search size={16} className="text-stone-400 dark:text-stone-400 mr-2 shrink-0" />
                 <input 
                   type="text" 
                   placeholder={`Search stock ${discoveryType}...`}
-                  className="bg-transparent border-none focus:ring-0 text-sm font-medium flex-1 h-8 text-stone-900 dark:text-white placeholder:text-stone-300 dark:placeholder:text-stone-700"
+                  aria-label={`Search stock ${discoveryType}`}
+                  className="bg-transparent border-none focus:ring-0 focus:outline-none text-sm font-medium flex-1 min-w-0 h-8 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500"
                   onKeyDown={(e) => e.key === 'Enter' && searchStock(e.currentTarget.value)}
                 />
                 <button 
+                  type="button"
                   onClick={(e) => {
                     const input = e.currentTarget.previousElementSibling as HTMLInputElement;
                     searchStock(input.value);
                   }}
-                  className="px-4 py-2 bg-stone-900 dark:bg-stone-800 text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:bg-stone-800 dark:hover:bg-stone-700 transition-colors"
+                  className="min-h-[36px] px-3.5 py-1.5 bg-stone-900 dark:bg-stone-800 text-white text-xs font-bold rounded-lg hover:bg-stone-800 dark:hover:bg-stone-700 transition-colors shrink-0"
                 >
-                  Go
+                  Search
                 </button>
               </div>
-              <div className="flex items-center bg-stone-50 dark:bg-stone-950 rounded-2xl border border-stone-100 dark:border-stone-800 pl-4 pr-1.5 py-1.5 w-full sm:w-72 transition-colors">
-                <Globe size={16} className="text-stone-400 dark:text-stone-600 mr-2" />
+              <div className="flex items-center bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-200 dark:border-stone-800 pl-3.5 pr-3 py-1.5 w-full sm:w-60 transition-colors">
+                <Globe size={16} className="text-stone-400 dark:text-stone-400 mr-2 shrink-0" />
                 <input 
-                  type="text" 
-                  placeholder="Paste URL..."
+                  type="url" 
+                  placeholder="Paste media URL..."
+                  aria-label="Paste media URL"
                   value={externalUrl}
                   onChange={(e) => {
                     const v = e.target.value;
@@ -1071,100 +1078,102 @@ export default function Media() {
                       setDiscoveryType('photos');
                     }
                   }}
-                  className="bg-transparent border-none focus:ring-0 text-sm font-medium flex-1 h-8 text-stone-900 dark:text-white placeholder:text-stone-300 dark:placeholder:text-stone-700"
+                  className="bg-transparent border-none focus:ring-0 focus:outline-none text-sm font-medium flex-1 min-w-0 h-8 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500"
                 />
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-6 py-3.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded-2xl border border-emerald-100 dark:border-emerald-800 text-[10px] font-bold uppercase tracking-widest transition-colors">
-              <Sparkles size={16} />
-              Generative Environment Active
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+              <Sparkles size={15} />
+              <span>AI Studio Ready</span>
             </div>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        <div className="lg:col-span-1 space-y-6">
-          <div className="p-8 bg-white dark:bg-stone-900 rounded-[2.5rem] border border-stone-100 dark:border-stone-800 shadow-sm space-y-6 transition-colors">
-            <div className="space-y-1">
-              <p className="px-3 text-[10px] font-black text-stone-300 dark:text-stone-700 uppercase tracking-[0.2em] mb-4">Filtration</p>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
+        <div className="lg:col-span-1 space-y-4 sm:space-y-6">
+          <div className="p-4 sm:p-6 bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm transition-colors">
+            <p className="px-1 text-xs font-semibold text-stone-500 dark:text-stone-400 mb-3">Filter</p>
+            <div className="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
               {[
-                { id: 'all', label: 'All Artifacts', icon: Globe },
-                { id: 'image', label: 'Visuals', icon: ImageIcon },
-                { id: 'video', label: 'Cinematics', icon: Video },
-                
+                { id: 'all', label: 'All Media', icon: Globe },
+                { id: 'image', label: 'Images', icon: ImageIcon },
+                { id: 'video', label: 'Videos', icon: Video },
               ].map((btn) => (
                 <button
                   key={btn.id}
+                  type="button"
                   onClick={() => setFilter(btn.id)}
-                  className={`w-full flex items-center gap-3 px-5 py-4 rounded-2xl transition-all text-[10px] font-black uppercase tracking-[0.1em] ${
+                  className={`lg:w-full flex items-center gap-2.5 px-4 py-2.5 min-h-[40px] rounded-xl transition-all text-xs font-semibold whitespace-nowrap shrink-0 ${
                     filter === btn.id 
-                    ? 'bg-stone-900 dark:bg-stone-800 text-white shadow-xl shadow-stone-900/30' 
-                    : 'text-stone-400 dark:text-stone-500 hover:bg-stone-50 dark:hover:bg-stone-800 hover:text-stone-600 dark:hover:text-stone-300'
+                    ? 'bg-stone-900 dark:bg-stone-800 text-white shadow-sm' 
+                    : 'bg-stone-50 dark:bg-stone-950 lg:bg-transparent lg:dark:bg-transparent text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white'
                   }`}
                 >
-                  <btn.icon size={16} />
+                  <btn.icon size={15} />
                   {btn.label}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="p-8 bg-white dark:bg-stone-900 rounded-[2.5rem] border border-stone-100 dark:border-stone-800 shadow-sm space-y-6 transition-colors">
+          <div className="p-4 sm:p-6 bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm space-y-3.5 transition-colors">
             <div className="flex items-center justify-between">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-stone-400 dark:text-stone-500">Atmosphere Pool</h3>
-              <RefreshCw 
-                size={14} 
-                className={`text-stone-300 dark:text-stone-700 cursor-pointer hover:rotate-180 transition-transform duration-500 ${loading ? 'animate-spin' : ''}`} 
+              <h3 className="text-xs font-semibold text-stone-500 dark:text-stone-400">Storage Usage</h3>
+              <button
+                type="button"
                 onClick={fetchMedia}
-              />
+                aria-label="Refresh media library"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+              >
+                <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+              </button>
             </div>
             <div className="w-full h-1.5 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden border border-stone-200/50 dark:border-stone-700/50 transition-colors">
               <motion.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.min(100, (items.reduce((acc, curr) => acc + (curr.sizeBytes || 0), 0) / (100 * 1024 * 1024)) * 100)}%` }}
-                className="h-full bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.4)]"
+                className="h-full bg-emerald-500 rounded-full"
               />
             </div>
-            <div className="flex justify-between items-end transition-colors">
-              <p className="text-[10px] font-black text-stone-900 dark:text-stone-200 uppercase tracking-widest">
+            <div className="flex justify-between items-center gap-2 transition-colors">
+              <p className="text-xs font-bold text-stone-900 dark:text-stone-200 tabular-nums">
                 {items.length === 0 && !loading ? (
-                  "Empty"
+                  '0.0 MB / 100 MB'
                 ) : (
                   `${(items.reduce((acc, curr) => acc + (curr.sizeBytes || 0), 0) / (1024 * 1024)).toFixed(1)} MB / 100 MB`
                 )}
               </p>
-              <span className="text-[10px] font-bold text-stone-300 dark:text-stone-700 uppercase">Usage Status</span>
+              <span className="text-xs font-medium text-stone-500 dark:text-stone-400 tabular-nums">{items.length} files</span>
             </div>
           </div>
         </div>
 
         <div className="lg:col-span-3">
           {activeTab === 'library' ? (
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
               <AnimatePresence mode="popLayout">
                 {filteredItems.map((item) => (
                   <motion.div 
                     key={item.id}
                     layout
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    whileHover={{ y: -6, scale: 1.02 }}
                     onClick={() => setSelectedItem(item)}
-                    className="group bg-white dark:bg-stone-900 p-5 rounded-[2.5rem] border border-stone-100 dark:border-stone-800 shadow-sm hover:shadow-2xl transition-all cursor-pointer relative overflow-hidden"
+                    className="group bg-white dark:bg-stone-900 p-3.5 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm hover:shadow-lg dark:hover:shadow-black/30 transition-all cursor-pointer relative overflow-hidden"
                   >
-                    <div className="aspect-[4/3] bg-stone-50 dark:bg-stone-950 rounded-3xl flex items-center justify-center mb-4 transition-colors group-hover:bg-white dark:group-hover:bg-stone-800 overflow-hidden relative border border-stone-100/50 dark:border-stone-800/50">
+                    <div className="aspect-[4/3] bg-stone-50 dark:bg-stone-950 rounded-xl flex items-center justify-center mb-3 transition-colors overflow-hidden relative border border-stone-100 dark:border-stone-800">
                       {item.url && (item.type === 'image' || item.type === 'video') ? (
                         item.type === 'image' ? (
                           <img 
                             src={item.url}
-                            alt="" 
+                            alt={item.name} 
                             referrerPolicy="no-referrer"
                             crossOrigin="anonymous"
                             loading="lazy"
-                            className="absolute inset-0 w-full h-full object-cover transition-all duration-500 scale-100 group-hover:scale-105" 
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
                           />
                         ) : (
                           <div className="absolute inset-0 w-full h-full">
@@ -1180,9 +1189,9 @@ export default function Media() {
                                 e.currentTarget.currentTime = 0;
                               }}
                             />
-                            <div className="absolute inset-0 flex items-center justify-center bg-stone-900/10 group-hover:bg-transparent transition-colors">
+                            <div className="absolute inset-0 flex items-center justify-center bg-stone-900/15 group-hover:bg-transparent transition-colors">
                               {!item.thumbnail && (
-                                <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30 opacity-100 group-hover:opacity-0 transition-opacity">
+                                <div className="w-10 h-10 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white border border-white/30 opacity-100 group-hover:opacity-0 transition-opacity">
                                   <Video size={16} fill="currentColor" />
                                 </div>
                               )}
@@ -1190,57 +1199,47 @@ export default function Media() {
                           </div>
                         )
                       ) : (
-                         <div className={`transition-transform duration-500 group-hover:scale-125 ${item.color || 'text-stone-500'}`}>
+                        <div className={`transition-transform duration-300 group-hover:scale-110 ${item.color || 'text-stone-500'}`}>
                           {getIcon(item.icon)}
                         </div>
                       )}
-                      
-                      <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                         <div className="bg-white/80 dark:bg-stone-900/80 backdrop-blur px-3 py-1.5 rounded-full text-[10px] font-bold text-stone-900 dark:text-white border border-stone-100 dark:border-stone-800 shadow-sm uppercase tracking-widest">
-                            {item.type}
-                         </div>
+                    </div>
+                    <div className="px-0.5">
+                      <h4 className="text-sm font-bold text-stone-900 dark:text-white truncate mb-1">{item.name}</h4>
+                      <div className="flex items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400">
+                        <p className="truncate tabular-nums capitalize">
+                          {item.type} · {item.size}{item.tags && item.tags.length > 0 ? ` · ${item.tags[0]}` : ''}
+                        </p>
+                        <ChevronRight size={14} className="text-stone-400 dark:text-stone-500 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                       </div>
                     </div>
-                    <div className="px-1">
-                      <h4 className="text-xs font-black text-stone-900 dark:text-white truncate mb-1">{item.name}</h4>
-                      <div className="flex items-center justify-between">
-                        <p className="text-[10px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">{item.size}</p>
-                        <ChevronRight size={12} className="text-stone-300 dark:text-stone-700 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </div>
-                    
-                    {item.tags && item.tags.length > 0 && (
-                      <div className="absolute top-4 left-4 flex gap-1 items-center bg-stone-950/80 dark:bg-emerald-600/80 backdrop-blur rounded-full px-2.5 py-1 text-[8px] font-bold text-white uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Tag size={8} /> {item.tags[0]}
-                      </div>
-                    )}
                   </motion.div>
                 ))}
               </AnimatePresence>
               
               {filteredItems.length === 0 && (
-                <div className="col-span-full py-32 text-center space-y-6 bg-white dark:bg-stone-900 rounded-[3rem] border border-dashed border-stone-200 dark:border-stone-800 transition-colors">
-                  <div className="w-24 h-24 bg-stone-50 dark:bg-stone-950 rounded-full flex items-center justify-center mx-auto text-stone-200 dark:text-stone-800 shadow-inner transition-colors">
-                    <ImageIcon size={48} strokeWidth={1} />
+                <div className="col-span-full py-20 sm:py-28 text-center space-y-4 bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl border border-dashed border-stone-200 dark:border-stone-800 px-6 transition-colors">
+                  <div className="w-16 h-16 bg-stone-50 dark:bg-stone-950 rounded-2xl flex items-center justify-center mx-auto text-stone-400 dark:text-stone-500 border border-stone-100 dark:border-stone-800 transition-colors">
+                    <ImageIcon size={32} strokeWidth={1.5} />
                   </div>
                   <div>
-                    <p className="text-xl font-serif font-bold text-stone-900 dark:text-white transition-colors">A Silent Library</p>
-                    <p className="text-stone-400 dark:text-stone-500 text-xs font-medium uppercase tracking-widest mt-2">No artifacts matched your search vibration.</p>
+                    <p className="text-xl font-serif font-bold text-stone-900 dark:text-white transition-colors">No media files yet</p>
+                    <p className="text-stone-500 dark:text-stone-400 text-sm mt-1">Upload files or import stock assets to populate your library.</p>
                   </div>
                 </div>
               )}
             </div>
           ) : activeTab === 'discovery' ? (
-            <div className="space-y-12">
+            <div className="space-y-8">
               {externalPreview && (
-                <div className="bg-white dark:bg-stone-900 rounded-[3rem] border-4 border-emerald-50 dark:border-emerald-900/10 p-8 shadow-xl animate-in fade-in slide-in-from-bottom-4 transition-colors">
-                  <div className="flex flex-col lg:flex-row gap-8 items-center">
-                    <div className="w-full lg:w-1/2 aspect-video bg-stone-100 dark:bg-stone-950 rounded-[2rem] overflow-hidden shadow-inner border border-stone-100 dark:border-stone-800 transition-colors flex items-center justify-center">
+                <div className="bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl border border-emerald-200 dark:border-emerald-900/50 p-5 sm:p-8 shadow-sm transition-colors">
+                  <div className="flex flex-col lg:flex-row gap-6 items-center">
+                    <div className="w-full lg:w-1/2 aspect-video bg-stone-100 dark:bg-stone-950 rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 transition-colors flex items-center justify-center">
                       {/\.(mp4|webm|ogg)$/i.test(externalPreview) ? (
                         <video src={externalPreview} controls className="w-full h-full object-contain" />
                       ) : /\.(mp3|wav|ogg)$/i.test(externalPreview) ? (
-                        <div className="flex flex-col items-center gap-4 text-emerald-500">
-                          <Music size={64} />
+                        <div className="flex flex-col items-center gap-4 text-emerald-500 p-4 w-full">
+                          <Music size={56} />
                           <audio src={externalPreview} controls className="w-full" />
                         </div>
                       ) : (
@@ -1252,27 +1251,29 @@ export default function Media() {
                               e.currentTarget.src = fallback;
                             }}
                           className="w-full h-full object-contain" 
-                          alt="External Preview" 
+                          alt="External Media Preview" 
                         />
                       )}
                     </div>
-                    <div className="flex-1 space-y-6 text-center lg:text-left">
+                    <div className="flex-1 space-y-5 text-center lg:text-left">
                       <div>
-                        <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-[0.4em]">External Acquisition</span>
-                        <h3 className="text-2xl font-serif font-black text-stone-900 dark:text-white mt-2">Remote Sample Found</h3>
-                        <p className="text-stone-500 dark:text-stone-400 text-sm mt-3 leading-relaxed">This artifact exists outside your library. Enshrine it to save a local copy in your collection.</p>
+                        <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">External URL</span>
+                        <h3 className="text-2xl font-serif font-black text-stone-900 dark:text-white mt-1">Preview Ready</h3>
+                        <p className="text-stone-500 dark:text-stone-400 text-sm mt-2 leading-relaxed">Import this external asset to save a copy in your media library.</p>
                       </div>
-                      <div className="flex flex-wrap justify-center lg:justify-start gap-4">
+                      <div className="flex flex-wrap justify-center lg:justify-start gap-3">
                         <button 
+                          type="button"
                           onClick={importExternalUrl}
                           disabled={loading}
-                          className="bg-stone-950 dark:bg-emerald-600 text-white px-10 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-800 dark:hover:bg-emerald-500 transition-all shadow-xl shadow-stone-950/20 active:scale-95 disabled:opacity-50"
+                          className="bg-stone-950 dark:bg-emerald-600 text-white min-h-[44px] px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-stone-800 dark:hover:bg-emerald-500 transition-all shadow-sm active:scale-95 disabled:opacity-50"
                         >
-                          {loading ? 'Processing...' : 'Enshrine Artifact'}
+                          {loading ? 'Importing...' : 'Import Media'}
                         </button>
                         <button 
+                          type="button"
                           onClick={() => setExternalPreview(null)}
-                          className="bg-stone-50 dark:bg-stone-800 text-stone-400 dark:text-stone-400 px-10 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-100 dark:hover:bg-stone-700 hover:text-stone-600 dark:hover:text-stone-200 transition-all border border-stone-100 dark:border-stone-700"
+                          className="bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 min-h-[44px] px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-stone-200 dark:hover:bg-stone-700 transition-all border border-stone-200 dark:border-stone-700"
                         >
                           Clear
                         </button>
@@ -1282,73 +1283,75 @@ export default function Media() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {discoveryResults.map((item: any) => (
                 <motion.div 
                   key={item.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="group bg-white dark:bg-stone-900 rounded-[2.5rem] border border-stone-100 dark:border-stone-800 p-4 shadow-sm hover:shadow-xl transition-all"
+                  className="group bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 p-3.5 shadow-sm hover:shadow-lg transition-all"
                 >
-                  <div className="aspect-[4/5] rounded-[2rem] overflow-hidden mb-4 bg-stone-100 dark:bg-stone-950 relative border border-stone-100 dark:border-stone-800 transition-colors">
+                  <div className="aspect-[4/5] rounded-xl overflow-hidden mb-3 bg-stone-100 dark:bg-stone-950 relative border border-stone-200/60 dark:border-stone-800 transition-colors">
                     {discoveryType === 'photos' ? (
-                      <img src={item.urls.small} alt={item.alt_description} referrerPolicy="no-referrer" crossOrigin="anonymous" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                      <img src={item.urls.small} alt={item.alt_description || 'Stock photo'} referrerPolicy="no-referrer" crossOrigin="anonymous" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     ) : discoveryType === 'videos' ? (
-                      <video src={item.video_files?.[0]?.link} className="w-full h-full object-cover" muted onMouseOver={e => e.currentTarget.play()} onMouseOut={e => e.currentTarget.pause()} />
+                      <video src={item.video_files?.[0]?.link} className="w-full h-full object-cover" muted playsInline onMouseOver={e => e.currentTarget.play()} onMouseOut={e => e.currentTarget.pause()} />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-4">
-                        <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-500">
-                          <Music size={32} />
+                      <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center space-y-3">
+                        <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-500">
+                          <Music size={28} />
                         </div>
-                        <div>
-                          <p className="text-[10px] font-black text-stone-900 dark:text-white uppercase truncate w-full">{item.title}</p>
-                          <p className="text-[8px] font-bold text-stone-400 uppercase">{item.artist}</p>
-                          {item.duration && <p className="text-[8px] text-stone-400 mt-1">{item.duration}</p>}
+                        <div className="w-full">
+                          <p className="text-xs font-bold text-stone-900 dark:text-white truncate w-full">{item.title}</p>
+                          <p className="text-xs text-stone-500 dark:text-stone-400">{item.artist}</p>
+                          {item.duration && <p className="text-xs text-stone-400 mt-1 tabular-nums">{item.duration}</p>}
                         </div>
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-stone-900/40 dark:bg-stone-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                    <div className="absolute inset-0 bg-stone-950/35 sm:bg-stone-900/40 dark:sm:bg-stone-950/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center">
                        <button 
+                        type="button"
                         onClick={() => importDiscoveryItem(item)}
-                        className="bg-white dark:bg-stone-800 text-stone-900 dark:text-white p-4 rounded-full shadow-xl hover:scale-110 transition-transform active:scale-95 border border-white/20"
+                        aria-label="Add to media library"
+                        className="bg-white dark:bg-stone-800 text-stone-900 dark:text-white min-w-[44px] min-h-[44px] p-3 rounded-full shadow-xl hover:scale-105 transition-transform active:scale-95 border border-white/20 flex items-center justify-center"
                        >
-                          <Plus size={24} />
+                          <Plus size={20} />
                        </button>
                     </div>
                   </div>
-                  <p className="text-[10px] font-bold text-stone-900 dark:text-stone-300 uppercase tracking-widest truncate">
+                  <p className="text-xs font-semibold text-stone-700 dark:text-stone-300 truncate">
                     {discoveryType === 'photos' ? item.user.name : (discoveryType === 'videos' ? item.user.name : item.artist)}
                   </p>
                 </motion.div>
               ))}
               {discoveryResults.length === 0 && !loading && (
-                <div className="col-span-full py-40 text-center space-y-6 transition-colors">
-                   <div className="w-32 h-32 bg-stone-50 dark:bg-stone-950 rounded-full flex items-center justify-center mx-auto text-stone-200 dark:bg-stone-800 transition-colors">
-                      <Globe size={64} strokeWidth={1} />
+                <div className="col-span-full py-24 sm:py-32 text-center space-y-4 transition-colors px-4">
+                   <div className="w-20 h-20 bg-stone-100 dark:bg-stone-800 rounded-2xl flex items-center justify-center mx-auto text-stone-400 dark:text-stone-500 transition-colors">
+                      <Globe size={40} strokeWidth={1.5} />
                    </div>
-                   <p className="text-stone-400 dark:text-stone-600 text-xs font-bold uppercase tracking-[0.2em]">Enter a search term to discover global {discoveryType} essence.</p>
+                   <p className="text-stone-500 dark:text-stone-400 text-sm font-medium">Enter a search term above to browse stock {discoveryType}.</p>
                 </div>
               )}
               {loading && (
-                <div className="col-span-full py-40 flex items-center justify-center">
-                   <Loader2 size={40} className="text-stone-200 dark:text-stone-800 animate-spin" />
+                <div className="col-span-full py-28 flex items-center justify-center">
+                   <Loader2 size={36} className="text-emerald-600 animate-spin" />
                 </div>
               )}
             </div>
           </div>
         ) : (
-            <div className="bg-white dark:bg-stone-900 rounded-[3rem] border border-stone-100 dark:border-stone-800 shadow-sm p-8 lg:p-12 transition-colors">
-               <div className="max-w-4xl mx-auto space-y-12">
-                  <div className="text-center space-y-4">
-                     <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-[0.4em]">Gemini Visual Engine</span>
-                     <h2 className="text-4xl md:text-5xl font-serif font-black text-stone-900 dark:text-white tracking-tight">AI Studio</h2>
-                     <p className="text-stone-500 dark:text-stone-400 max-w-xl mx-auto text-sm leading-relaxed">Describe a vision, select a style, and let Gemini sculpt unique assets directly into your library.</p>
+            <div className="bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm p-5 sm:p-8 lg:p-10 transition-colors">
+               <div className="max-w-4xl mx-auto space-y-8 sm:space-y-10">
+                  <div className="text-center space-y-3">
+                     <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Gemini Visual Engine</span>
+                     <h2 className="text-3xl sm:text-4xl font-serif font-black text-stone-900 dark:text-white tracking-tight">AI Studio</h2>
+                     <p className="text-stone-500 dark:text-stone-400 max-w-xl mx-auto text-sm leading-relaxed">Describe what you want to create, select a style, and generate custom media directly into your library.</p>
                   </div>
 
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-                     <div className="space-y-8">
-                        <div className="space-y-4">
-                           <label className="text-[10px] font-bold text-stone-400 dark:text-stone-600 uppercase tracking-widest block">Artifact Type</label>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-start">
+                     <div className="space-y-6">
+                        <div className="space-y-3">
+                           <label className="text-xs font-semibold text-stone-600 dark:text-stone-400 block">Media Type</label>
                            <div className="flex flex-wrap gap-2 text-stone-900 dark:text-white">
                               {[
                                 { id: 'image', label: 'Image', icon: ImageIcon },
@@ -1357,41 +1360,43 @@ export default function Media() {
                               ].map(t => (
                                 <button 
                                   key={t.id}
+                                  type="button"
                                   onClick={() => setAiGenType(t.id as any)}
-                                  className={`flex-1 min-w-[100px] flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-[10px] font-bold uppercase tracking-widest transition-all ${
+                                  className={`flex-1 min-w-[96px] min-h-[42px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
                                     aiGenType === t.id 
-                                    ? 'bg-emerald-600 text-white shadow-lg' 
-                                    : 'bg-stone-50 dark:bg-stone-950 text-stone-400 border border-stone-100 dark:border-stone-800'
+                                    ? 'bg-emerald-600 text-white shadow-sm' 
+                                    : 'bg-stone-50 dark:bg-stone-950 text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-stone-800 hover:text-stone-900 dark:hover:text-white'
                                   }`}
                                 >
-                                  <t.icon size={14} />
+                                  <t.icon size={15} />
                                   {t.label}
                                 </button>
                               ))}
                            </div>
                         </div>
 
-                        <div className="space-y-4">
-                           <label className="text-[10px] font-bold text-stone-400 dark:text-stone-600 uppercase tracking-widest block">Prompt Architecture</label>
+                        <div className="space-y-3">
+                           <label className="text-xs font-semibold text-stone-600 dark:text-stone-400 block">Prompt</label>
                            <textarea 
                             value={aiPrompt}
                             onChange={(e) => setAiPrompt(e.target.value)}
-                            placeholder="A minimalist artisan workspace with natural light, sandalwood incense smoke, and high-fire ceramic textures..."
-                            className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-100 dark:border-stone-800 rounded-[2rem] p-8 text-sm text-stone-900 dark:text-white focus:ring-4 focus:ring-emerald-500/10 transition-all min-h-[180px] shadow-inner outline-none resize-none placeholder:text-stone-300 dark:placeholder:text-stone-700"
+                            placeholder="A minimalist studio workspace with soft natural daylight, warm wood surfaces, and ceramic textures..."
+                            className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 sm:p-6 text-sm text-stone-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20 transition-all min-h-[150px] outline-none resize-none placeholder:text-stone-400 dark:placeholder:text-stone-500"
                            />
                         </div>
 
-                        <div className="space-y-4">
-                           <label className="text-[10px] font-bold text-stone-400 dark:text-stone-600 uppercase tracking-widest block">Aesthetic Discipline</label>
-                           <div className="flex flex-wrap gap-3">
+                        <div className="space-y-3">
+                           <label className="text-xs font-semibold text-stone-600 dark:text-stone-400 block">Visual Style</label>
+                           <div className="flex flex-wrap gap-2.5">
                               {stylePresets.map(s => (
                                 <button 
                                   key={s.id}
+                                  type="button"
                                   onClick={() => setAiStyle(s.id)}
-                                  className={`px-6 py-3 rounded-2xl text-[10px] font-bold uppercase tracking-widest transition-all ${
+                                  className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                                     aiStyle === s.id 
-                                    ? 'bg-stone-900 dark:bg-stone-800 text-white shadow-xl shadow-stone-900/30 ring-2 ring-emerald-500/20 shadow-[0_0_20px_rgba(16,185,129,0.1)]' 
-                                    : 'bg-stone-50 dark:bg-stone-950 text-stone-400 dark:text-stone-500 border border-stone-100 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-600 dark:hover:text-stone-300'
+                                    ? 'bg-stone-900 dark:bg-stone-800 text-white shadow-sm ring-2 ring-emerald-500/30' 
+                                    : 'bg-stone-50 dark:bg-stone-950 text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-white'
                                   }`}
                                 >
                                   {s.label}
@@ -1401,81 +1406,67 @@ export default function Media() {
                         </div>
 
                         <button 
+                          type="button"
                           onClick={handleAiStudioGen}
                           disabled={loading || isGenerating || !aiPrompt}
-                          className="w-full bg-stone-950 dark:bg-emerald-600 text-white py-6 rounded-[2rem] font-serif font-bold text-xl flex items-center justify-center gap-4 hover:bg-emerald-950 dark:hover:bg-emerald-500 transition-all shadow-2xl shadow-stone-900/20 active:scale-[0.98] disabled:opacity-50"
+                          className="w-full bg-stone-950 dark:bg-emerald-600 text-white min-h-[52px] py-4 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-3 hover:bg-emerald-950 dark:hover:bg-emerald-500 transition-all shadow-sm active:scale-[0.98] disabled:opacity-50"
                         >
-                          {loading ? <Loader2 size={24} className="animate-spin text-emerald-400 dark:text-white" /> : <Wand2 size={24} className="text-emerald-400 dark:text-white" />}
-                          {loading ? 'SCULPTING...' : 'ENVISION ARTIFACT'}
+                          {loading ? <Loader2 size={20} className="animate-spin text-emerald-400 dark:text-white" /> : <Wand2 size={20} className="text-emerald-400 dark:text-white" />}
+                          {loading ? 'Generating...' : 'Generate Media'}
                         </button>
                      </div>
 
-                      <div className="space-y-6">
-                        <div className="aspect-square bg-stone-50 dark:bg-stone-950 rounded-[3rem] border-2 border-dashed border-stone-100 dark:border-stone-800 flex items-center justify-center overflow-hidden relative shadow-inner group transition-colors">
+                      <div className="space-y-4">
+                        <div className="aspect-square bg-stone-50 dark:bg-stone-950 rounded-2xl sm:rounded-3xl border border-dashed border-stone-200 dark:border-stone-800 flex items-center justify-center overflow-hidden relative group transition-colors">
                            {generatedImg ? (
-                              <>
-                                <img
-                                  src={generatedImg}
-                                  referrerPolicy="no-referrer"
-                                  className="w-full h-full object-cover animate-in fade-in duration-1000"
-                                  loading="lazy"
-                                  alt="Generated"
-                                />
-                                <div className="absolute inset-0 bg-stone-950/40 dark:bg-stone-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4 backdrop-blur-sm">
-                                   <button 
-                                    onClick={saveGeneratedToLibrary}
-                                    disabled={loading || isGenerating}
-                                    className="bg-white dark:bg-stone-800 text-stone-900 dark:text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:scale-105 transition-transform shadow-xl border border-white/10"
-                                   >
-                                      Enshrine in Library
-                                   </button>
-                                   <button 
-                                    onClick={() => setGeneratedImg(null)}
-                                    className="bg-rose-500 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:scale-105 transition-transform shadow-xl"
-                                   >
-                                      Discard
-                                   </button>
-                                </div>
-                              </>
+                              <img
+                                src={generatedImg}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover animate-in fade-in duration-500"
+                                loading="lazy"
+                                alt="Generated asset preview"
+                              />
                            ) : generatedManuscript ? (
-                              <div className="w-full h-full p-8 flex flex-col bg-white dark:bg-stone-900 animate-in fade-in duration-700">
+                              <div className="w-full h-full p-6 flex flex-col bg-white dark:bg-stone-900 animate-in fade-in duration-500">
                                  <div className="flex-1 overflow-y-auto custom-scrollbar prose prose-sm dark:prose-invert">
                                     <div className="text-stone-800 dark:text-stone-200 whitespace-pre-wrap font-medium text-xs leading-relaxed">
                                        {generatedManuscript}
                                     </div>
                                  </div>
-                                 <div className="mt-6 pt-6 border-t border-stone-100 dark:border-stone-800 flex gap-4">
+                                 <div className="mt-4 pt-4 border-t border-stone-200 dark:border-stone-800 flex gap-3">
                                     <button 
+                                      type="button"
                                       onClick={saveManuscriptToLibrary}
                                       disabled={loading || isGenerating}
-                                      className="flex-1 bg-emerald-600 text-white py-3 rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-emerald-700 transition-all shadow-lg"
+                                      className="flex-1 bg-emerald-600 text-white min-h-[44px] py-2.5 px-4 rounded-xl font-bold text-xs hover:bg-emerald-700 transition-all shadow-sm"
                                     >
                                        Save as E-Book
                                     </button>
                                     <button 
+                                      type="button"
                                       onClick={() => setGeneratedManuscript(null)}
-                                      className="px-6 py-3 bg-stone-100 dark:bg-stone-800 text-stone-500 rounded-xl font-bold text-[10px] uppercase tracking-widest"
+                                      className="min-h-[44px] px-5 py-2.5 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 rounded-xl font-bold text-xs"
                                     >
                                        Discard
                                     </button>
                                  </div>
                               </div>
                            ) : (
-                              <div className="text-center space-y-4 px-12 transition-colors">
-                                 <div className="w-20 h-20 bg-white dark:bg-stone-900 rounded-full flex items-center justify-center mx-auto text-stone-100 dark:text-stone-800 shadow-sm border border-stone-100/10">
-                                    <Sparkles size={40} strokeWidth={1} />
+                              <div className="text-center space-y-3 px-8 transition-colors">
+                                 <div className="w-16 h-16 bg-white dark:bg-stone-900 rounded-2xl flex items-center justify-center mx-auto text-stone-400 dark:text-stone-500 border border-stone-200 dark:border-stone-800">
+                                    <Sparkles size={28} strokeWidth={1.5} />
                                  </div>
-                                 <p className="text-stone-300 dark:text-stone-700 text-xs font-bold uppercase tracking-[0.2em] leading-relaxed">The canvas is blank, waiting for your description to manifest.</p>
+                                 <p className="text-stone-500 dark:text-stone-400 text-xs font-medium leading-relaxed">Enter a prompt and generate to preview your asset here.</p>
                               </div>
                            )}
                            
                            {(loading || isGenerating) && (
-                              <div className="absolute inset-0 bg-white/60 dark:bg-stone-950/60 backdrop-blur-md flex flex-col items-center justify-center gap-4 transition-colors">
+                              <div className="absolute inset-0 bg-white/75 dark:bg-stone-950/75 backdrop-blur-sm flex flex-col items-center justify-center gap-4 transition-colors">
                                  <div className="relative">
-                                    <div className="w-24 h-24 border-4 border-stone-100 dark:border-stone-800 border-t-emerald-500 rounded-full animate-spin"></div>
-                                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-emerald-500" size={32} />
+                                    <div className="w-20 h-20 border-4 border-stone-200 dark:border-stone-800 border-t-emerald-500 rounded-full animate-spin"></div>
+                                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-emerald-500" size={26} />
                                  </div>
-                                 <p className="text-xs font-bold text-stone-500 dark:text-emerald-400 uppercase tracking-[0.3em]">
+                                 <p className="text-xs font-semibold text-stone-700 dark:text-emerald-400">
                                    {generationStatus || 'Generating Asset...'}
                                  </p>
                               </div>
@@ -1486,10 +1477,29 @@ export default function Media() {
                            <motion.div 
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="p-6 bg-emerald-50 dark:bg-emerald-900/20 rounded-3xl border border-emerald-100 dark:border-emerald-800 text-center transition-colors"
+                            className="p-4 sm:p-5 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200/70 dark:border-emerald-800 space-y-3 transition-colors"
                            >
-                              <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-1">Reality Manifested</p>
-                              <p className="text-xs text-stone-600 dark:text-stone-400">Your AI-generated artifact is ready. Enshrine it to save it permanently to your library.</p>
+                              <div className="text-center">
+                                <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-0.5">Asset Ready</p>
+                                <p className="text-xs text-stone-600 dark:text-stone-300">Save this generated asset to keep it in your media library.</p>
+                              </div>
+                              <div className="flex gap-3">
+                                <button 
+                                  type="button"
+                                  onClick={saveGeneratedToLibrary}
+                                  disabled={loading || isGenerating}
+                                  className="flex-1 bg-stone-900 dark:bg-emerald-600 text-white min-h-[44px] px-5 py-2.5 rounded-xl font-bold text-xs hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors"
+                                >
+                                  Save to Library
+                                </button>
+                                <button 
+                                  type="button"
+                                  onClick={() => setGeneratedImg(null)}
+                                  className="min-h-[44px] px-5 py-2.5 bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 rounded-xl font-bold text-xs hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors"
+                                >
+                                  Discard
+                                </button>
+                              </div>
                            </motion.div>
                         )}
                      </div>
@@ -1514,28 +1524,30 @@ export default function Media() {
               initial={{ opacity: 0, y: 40, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 40, scale: 0.9 }}
-              className="relative bg-white dark:bg-stone-900 w-full max-w-5xl rounded-[3.5rem] overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh] transition-colors"
+              className="relative bg-white dark:bg-stone-900 w-full max-w-5xl rounded-2xl sm:rounded-3xl overflow-y-auto md:overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92vh] transition-colors border border-stone-200 dark:border-stone-800"
             >
               <button 
+                type="button"
+                aria-label="Close details"
                 onClick={() => { setSelectedItem(null); setIsEditing(false); }}
-                className="absolute top-8 right-8 p-3 text-stone-400 dark:text-stone-600 hover:text-stone-900 dark:hover:text-white hover:bg-stone-50 dark:hover:bg-stone-800 rounded-2xl transition-all z-20 border border-stone-100 dark:border-stone-800 shadow-sm"
+                className="absolute top-4 right-4 sm:top-6 sm:right-6 min-w-[40px] min-h-[40px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white bg-white/90 dark:bg-stone-900/90 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl transition-all z-20 border border-stone-200 dark:border-stone-700 shadow-sm"
               >
                 <X size={20} />
               </button>
 
-              <div className="flex-1 bg-stone-50 dark:bg-stone-950 flex items-center justify-center p-8 md:p-16 relative overflow-hidden transition-colors">
+              <div className="flex-1 bg-stone-50 dark:bg-stone-950 flex items-center justify-center p-4 sm:p-8 lg:p-12 min-h-[260px] sm:min-h-[360px] relative overflow-hidden transition-colors">
                 <div className={`transition-all duration-500 w-full h-full flex items-center justify-center ${activeFilter}`}>
                   {selectedItem.url ? (
                     selectedItem.type === 'video' ? (
                       <div 
                         ref={videoContainerRef}
-                        className="relative group w-full h-full flex items-center justify-center rounded-3xl overflow-hidden shadow-2xl bg-black"
+                        className="relative group w-full h-full flex items-center justify-center rounded-2xl overflow-hidden shadow-xl bg-black"
                         onClick={() => togglePlay()}
                       >
                         <video 
                           ref={videoRef}
                           src={selectedItem.url} 
-                          className="max-w-full max-h-full rounded-3xl object-contain cursor-pointer"
+                          className="max-w-full max-h-full rounded-2xl object-contain cursor-pointer"
                           onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                           onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
                           onEnded={() => {
@@ -1557,27 +1569,27 @@ export default function Media() {
                           />
                         )}
 
-                        {/* Large Centered Play/Pause Button Overlay */}
                         <div className={`absolute inset-0 flex items-center justify-center bg-black/20 transition-opacity duration-300 z-10 ${isPlaying ? 'opacity-0 group-hover:opacity-100' : 'opacity-100 bg-black/40'}`}>
                           <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
+                            type="button"
+                            aria-label={isPlaying ? 'Pause video' : 'Play video'}
+                            whileHover={{ scale: 1.08 }}
+                            whileTap={{ scale: 0.92 }}
                             onClick={(e) => togglePlay(e)}
-                            className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center text-white shadow-xl hover:bg-emerald-500 hover:border-emerald-400 hover:text-white transition-all duration-300"
+                            className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-xl border border-white/30 flex items-center justify-center text-white shadow-xl hover:bg-emerald-500 hover:border-emerald-400 transition-all duration-300"
                           >
                             {isPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} className="ml-1" fill="currentColor" />}
                           </motion.button>
                         </div>
 
-                        {/* Custom Bottom Control Bar */}
                         <div 
                           onClick={(e) => e.stopPropagation()}
-                          className={`absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-stone-950 via-stone-950/65 to-transparent transition-all duration-300 z-20 flex flex-col gap-3 ${isPlaying ? 'opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0' : 'opacity-100 translate-y-0'}`}
+                          className={`absolute bottom-0 left-0 right-0 p-3 sm:p-4 bg-gradient-to-t from-stone-950 via-stone-950/65 to-transparent transition-all duration-300 z-20 flex flex-col gap-2.5 ${isPlaying ? 'opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0' : 'opacity-100 translate-y-0'}`}
                         >
-                          {/* Timeline Slider */}
                           <div className="flex items-center gap-3">
                             <input 
                               type="range"
+                              aria-label="Seek video"
                               min={0}
                               max={duration || 100}
                               step={0.05}
@@ -1590,34 +1602,35 @@ export default function Media() {
                             />
                           </div>
 
-                          {/* Control Controls Row */}
                           <div className="flex items-center justify-between text-white select-none">
-                            <div className="flex items-center gap-4">
-                              {/* Small Play/Pause Toggle */}
+                            <div className="flex items-center gap-3">
                               <button 
+                                type="button"
+                                aria-label={isPlaying ? 'Pause' : 'Play'}
                                 onClick={(e) => togglePlay(e)} 
-                                className="text-white hover:text-emerald-400 transition-colors active:scale-95 duration-200"
+                                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-white hover:text-emerald-400 transition-colors"
                               >
                                 {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
                               </button>
 
-                              {/* Time Display */}
-                              <span className="text-[11px] font-mono text-stone-200/90 font-bold uppercase tracking-wider">
-                                {formatTime(currentTime)} <span className="text-stone-500 font-normal">/</span> {formatTime(duration)}
+                              <span className="text-xs font-mono text-stone-200 font-semibold tabular-nums">
+                                {formatTime(currentTime)} <span className="text-stone-400 font-normal">/</span> {formatTime(duration)}
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-4">
-                              {/* Volume Controls */}
+                            <div className="flex items-center gap-3">
                               <div className="flex items-center gap-2 group/volume relative">
                                 <button 
+                                  type="button"
+                                  aria-label={isMuted || volume === 0 ? 'Unmute' : 'Mute'}
                                   onClick={(e) => toggleMute(e)} 
-                                  className="text-white hover:text-emerald-400 transition-colors active:scale-95 duration-200"
+                                  className="min-w-[36px] min-h-[36px] flex items-center justify-center text-white hover:text-emerald-400 transition-colors"
                                 >
                                   {isMuted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
                                 </button>
                                 <input 
                                   type="range"
+                                  aria-label="Volume"
                                   min={0}
                                   max={1}
                                   step={0.05}
@@ -1630,10 +1643,11 @@ export default function Media() {
                                 />
                               </div>
 
-                              {/* Fullscreen Button */}
                               <button 
+                                type="button"
+                                aria-label="Toggle fullscreen"
                                 onClick={(e) => toggleFullscreen(e)} 
-                                className="text-white hover:text-emerald-400 transition-colors active:scale-95 duration-200"
+                                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-white hover:text-emerald-400 transition-colors"
                               >
                                 <Maximize2 size={18} />
                               </button>
@@ -1642,9 +1656,9 @@ export default function Media() {
                         </div>
                       </div>
                     ) : selectedItem.type === 'audio' ? (
-                      <div className="flex flex-col items-center gap-8 w-full max-w-md">
-                        <div className="w-44 h-44 rounded-3xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
-                           <Music size={72} />
+                      <div className="flex flex-col items-center gap-6 w-full max-w-md py-6">
+                        <div className="w-32 h-32 rounded-3xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
+                           <Music size={56} />
                         </div>
                         <audio 
                           src={selectedItem.url} 
@@ -1655,7 +1669,7 @@ export default function Media() {
                     ) : (
                       <img 
                         src={selectedItem.url}
-                        alt="" 
+                        alt={selectedItem.name} 
                         referrerPolicy="no-referrer"
                         crossOrigin="anonymous"
                         loading="lazy"
@@ -1667,11 +1681,11 @@ export default function Media() {
                             e.currentTarget.src = fallbackUrl;
                           }
                         }}
-                        className="max-w-full max-h-full object-contain rounded-3xl shadow-2xl"
+                        className="max-w-full max-h-[55vh] md:max-h-full object-contain rounded-2xl shadow-lg"
                       />
                     )
                   ) : (
-                    <div className={`scale-[5] opacity-20 ${selectedItem.color || 'text-stone-500'}`}>
+                    <div className={`scale-[3.5] opacity-30 ${selectedItem.color || 'text-stone-500'}`}>
                       {getIcon(selectedItem.icon)}
                     </div>
                   )}
@@ -1679,21 +1693,22 @@ export default function Media() {
                 
                 {isEditing && (
                   <motion.div 
-                    initial={{ y: 100 }}
+                    initial={{ y: 60 }}
                     animate={{ y: 0 }}
-                    className="absolute bottom-8 left-8 right-8 bg-white/80 dark:bg-stone-900/80 backdrop-blur-xl rounded-[2.5rem] p-6 border border-stone-200 dark:border-stone-800 shadow-xl transition-colors"
+                    className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 bg-white/90 dark:bg-stone-900/90 backdrop-blur-xl rounded-2xl p-3 sm:p-4 border border-stone-200 dark:border-stone-800 shadow-xl transition-colors"
                   >
-                    <div className="flex items-center gap-4 overflow-x-auto pb-2 no-scrollbar">
+                    <div className="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar">
                       {FILTERS.map(f => (
                         <button 
                           key={f.name}
+                          type="button"
                           onClick={() => setActiveFilter(f.class)}
-                          className={`shrink-0 flex flex-col items-center gap-2 group p-2 rounded-2xl transition-all ${activeFilter === f.class ? 'bg-stone-900 dark:bg-emerald-600 text-white' : 'hover:bg-stone-50 dark:hover:bg-stone-800'}`}
+                          className={`shrink-0 flex flex-col items-center gap-1.5 group p-2 rounded-xl transition-all ${activeFilter === f.class ? 'bg-stone-900 dark:bg-emerald-600 text-white' : 'hover:bg-stone-100 dark:hover:bg-stone-800'}`}
                         >
-                          <div className={`w-12 h-12 rounded-xl bg-stone-100 dark:bg-stone-950 overflow-hidden border border-stone-200 dark:border-stone-700 ${f.class}`}>
-                            <img src={selectedItem.url} referrerPolicy="no-referrer" className="w-full h-full object-cover" alt="" />
+                          <div className={`w-11 h-11 rounded-lg bg-stone-100 dark:bg-stone-950 overflow-hidden border border-stone-200 dark:border-stone-700 ${f.class}`}>
+                            <img src={selectedItem.url} referrerPolicy="no-referrer" className="w-full h-full object-cover" alt={f.name} />
                           </div>
-                          <span className="text-[8px] font-bold uppercase tracking-widest text-stone-900 dark:text-stone-300 transition-colors">{f.name}</span>
+                          <span className={`text-[10px] font-bold transition-colors ${activeFilter === f.class ? 'text-white' : 'text-stone-700 dark:text-stone-300'}`}>{f.name}</span>
                         </button>
                       ))}
                     </div>
@@ -1701,124 +1716,128 @@ export default function Media() {
                 )}
               </div>
 
-              <div className="w-full md:w-[400px] p-8 md:p-12 space-y-8 overflow-y-auto border-l border-stone-100 dark:border-stone-800 transition-colors">
-                <div className="space-y-6">
+              <div className="w-full md:w-[380px] p-5 sm:p-8 space-y-6 overflow-y-auto border-t md:border-t-0 md:border-l border-stone-200 dark:border-stone-800 transition-colors">
+                <div className="space-y-5">
                   <div>
-                    <div className="flex items-center gap-2 mb-2">
-                       <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: selectedItem.color }} />
-                       <span className="text-[10px] font-black text-stone-300 dark:text-stone-700 uppercase tracking-[0.2em]">{selectedItem.type} Artifact</span>
-                    </div>
+                    <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 capitalize mb-1.5">
+                      {selectedItem.type} Asset
+                    </p>
                     <div className="flex items-center gap-3">
                       {isRenaming ? (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 w-full">
                           <input 
                             type="text" 
                             value={renameValue} 
                             onChange={(e) => setRenameValue(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleRename()}
-                            className="bg-transparent border-b-2 border-emerald-500 text-3xl font-serif font-black text-stone-900 dark:text-white tracking-tight leading-none outline-none focus:ring-0 px-0 py-1"
+                            className="bg-transparent border-b-2 border-emerald-500 text-2xl font-serif font-bold text-stone-900 dark:text-white tracking-tight leading-tight outline-none focus:ring-0 px-0 py-1 w-full min-w-0"
                             autoFocus
                           />
-                          <button onClick={handleRename} className="text-emerald-500 hover:text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 p-2 rounded-xl transition-colors">
-                            <Check size={16} strokeWidth={3} />
+                          <button type="button" onClick={handleRename} aria-label="Save name" className="min-w-[40px] min-h-[40px] flex items-center justify-center text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 rounded-xl transition-colors shrink-0">
+                            <Check size={18} strokeWidth={2.5} />
                           </button>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-3 group/rename cursor-pointer" onClick={() => { setIsRenaming(true); setRenameValue(selectedItem.name); }}>
-                          <h3 className="text-3xl font-serif font-black text-stone-900 dark:text-white tracking-tight leading-none overflow-hidden text-ellipsis">{selectedItem.name}</h3>
-                          <Edit2 size={16} className="text-stone-300 dark:text-stone-600 opacity-0 group-hover/rename:opacity-100 transition-opacity" />
-                        </div>
+                        <button type="button" className="flex items-center gap-2.5 group/rename text-left w-full min-w-0" onClick={() => { setIsRenaming(true); setRenameValue(selectedItem.name); }}>
+                          <h3 className="text-2xl font-serif font-bold text-stone-900 dark:text-white tracking-tight leading-tight truncate">{selectedItem.name}</h3>
+                          <Edit2 size={15} className="text-stone-400 dark:text-stone-500 shrink-0 group-hover/rename:text-emerald-600 transition-colors" />
+                        </button>
                       )}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-6 bg-stone-50 dark:bg-stone-950 p-6 rounded-3xl border border-stone-100 dark:border-stone-800 transition-colors shadow-inner">
+                  <div className="grid grid-cols-2 gap-4 bg-stone-50 dark:bg-stone-950 p-4 rounded-2xl border border-stone-200/70 dark:border-stone-800 transition-colors">
                     <div>
-                      <p className="text-[10px] font-bold text-stone-400 dark:text-stone-600 uppercase tracking-widest mb-1">Scale</p>
-                      <p className="text-sm font-black text-stone-900 dark:text-stone-200">{selectedItem.size}</p>
+                      <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-0.5">File Size</p>
+                      <p className="text-sm font-bold text-stone-900 dark:text-stone-200 tabular-nums">{selectedItem.size}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold text-stone-400 dark:text-stone-600 uppercase tracking-widest mb-1">Discovery</p>
-                      <p className="text-sm font-black text-stone-900 dark:text-stone-200">{selectedItem.date}</p>
+                      <p className="text-xs font-medium text-stone-500 dark:text-stone-400 mb-0.5">Added</p>
+                      <p className="text-sm font-bold text-stone-900 dark:text-stone-200 tabular-nums">{selectedItem.date}</p>
                     </div>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                      <div className="flex items-center justify-between">
-                        <p className="text-[10px] font-black text-stone-300 dark:text-stone-700 uppercase tracking-[0.2em]">Cognitive Essence (Tags)</p>
+                        <p className="text-xs font-semibold text-stone-500 dark:text-stone-400">Tags</p>
                         {selectedItem.type === 'image' && (
                           <button 
+                            type="button"
                             onClick={generateSmartTags}
                             disabled={isTagging}
-                            className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center gap-1 uppercase tracking-widest disabled:opacity-50 transition-colors"
+                            className="min-h-[34px] text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center gap-1.5 disabled:opacity-50 transition-colors"
                           >
-                            {isTagging ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />} Smart Tag
+                            {isTagging ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />} Auto-Tag
                           </button>
                         )}
                      </div>
-                     <div className="flex flex-wrap gap-2">
-                        {selectedItem.tags && selectedItem.tags.length > 0 ? selectedItem.tags.map(t => (
-                          <span key={t} className="bg-stone-100 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 px-3 py-1.5 rounded-xl text-[10px] font-bold text-stone-500 dark:text-stone-400 uppercase tracking-widest transition-colors">{t}</span>
-                        )) : (
-                          <p className="text-[10px] italic text-stone-400 dark:text-stone-600 font-medium">No essences extracted yet.</p>
+                     <div>
+                        {selectedItem.tags && selectedItem.tags.length > 0 ? (
+                          <p className="text-xs font-medium text-stone-600 dark:text-stone-300 leading-relaxed">
+                            {selectedItem.tags.join(' · ')}
+                          </p>
+                        ) : (
+                          <p className="text-xs text-stone-500 dark:text-stone-400">No tags assigned yet.</p>
                         )}
                      </div>
                   </div>
                 </div>
 
-                <div className="space-y-4 pt-10 border-t border-stone-100 dark:border-stone-800 transition-colors">
-                  <div className="grid grid-cols-2 gap-4">
-                    {selectedItem.type === 'image' && (
+                <div className="space-y-3 pt-6 border-t border-stone-200 dark:border-stone-800 transition-colors">
+                  {selectedItem.type === 'image' && (
+                    <div className="grid grid-cols-2 gap-3">
                       <button 
+                        type="button"
                         onClick={() => setIsEditing(!isEditing)}
-                        className={`flex-1 py-4 rounded-2xl font-bold text-[10px] uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 ${
-                          isEditing ? 'bg-emerald-600 dark:bg-emerald-500 text-white shadow-xl shadow-emerald-600/20' : 'bg-stone-50 dark:bg-stone-950 text-stone-600 dark:text-stone-400 border border-stone-100 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800'
+                        className={`min-h-[44px] py-2.5 px-4 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 ${
+                          isEditing ? 'bg-emerald-600 text-white shadow-sm' : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:bg-stone-200 dark:hover:bg-stone-700'
                         }`}
                       >
-                        {isEditing ? <Check size={16} /> : <Edit2 size={16} />}
-                        {isEditing ? 'Preserve' : 'Refine'}
+                        {isEditing ? <Check size={15} /> : <Edit2 size={15} />}
+                        {isEditing ? 'Done' : 'Filters'}
                       </button>
-                    )}
-                    {selectedItem.type === 'image' && (
                       <button 
+                        type="button"
                         onClick={() => setShowArticleLinker(!showArticleLinker)}
-                        className="flex-1 bg-stone-900 dark:bg-stone-800 text-white py-4 rounded-2xl font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-stone-800 dark:hover:bg-stone-700 transition-all flex items-center justify-center gap-2 shadow-xl shadow-stone-900/20"
+                        className="min-h-[44px] bg-stone-900 dark:bg-stone-800 text-white py-2.5 px-4 rounded-xl font-bold text-xs hover:bg-stone-800 dark:hover:bg-stone-700 transition-all flex items-center justify-center gap-2"
                       >
-                         <PanelRight size={16} />
-                         Featured
+                         <PanelRight size={15} />
+                         Set Featured
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   
                   {showArticleLinker && selectedItem.type === 'image' && (
                     <motion.div 
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
-                      className="p-4 bg-stone-50 dark:bg-stone-950 rounded-2xl border border-stone-100 dark:border-stone-800 space-y-3 transition-colors"
+                      className="p-3.5 bg-stone-50 dark:bg-stone-950 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-2.5 transition-colors"
                     >
-                      <p className="text-[9px] font-bold text-stone-400 dark:text-stone-600 uppercase tracking-widest pl-1">Link to Article</p>
-                      <div className="max-h-40 overflow-y-auto space-y-2 no-scrollbar">
+                      <p className="text-xs font-semibold text-stone-500 dark:text-stone-400 pl-1">Select Article</p>
+                      <div className="max-h-40 overflow-y-auto space-y-1.5 no-scrollbar">
                         {articles.length > 0 ? articles.map(art => (
                           <button 
                             key={art.id}
+                            type="button"
                             onClick={() => handleSetAsFeatured(art.id)}
-                            className="w-full text-left p-3 bg-white dark:bg-stone-900 rounded-xl text-[10px] font-bold text-stone-600 dark:text-stone-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 hover:text-emerald-700 dark:hover:text-emerald-300 transition-all border border-stone-100 dark:border-stone-800"
+                            className="w-full text-left p-2.5 bg-white dark:bg-stone-900 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-300 transition-all border border-stone-200/70 dark:border-stone-800 truncate"
                           >
                             {art.title}
                           </button>
                         )) : (
-                          <p className="text-[9px] text-stone-400 dark:text-stone-600 italic p-2">No articles found.</p>
+                          <p className="text-xs text-stone-500 dark:text-stone-400 p-2">No articles found.</p>
                         )}
                       </div>
                     </motion.div>
                   )}
 
                   <button 
+                    type="button"
                     onClick={() => initiateDelete(selectedItem)}
-                    className="w-full py-4 bg-rose-50 dark:bg-rose-900/10 text-rose-500 dark:text-rose-400 text-[10px] font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-rose-100 dark:hover:bg-rose-900/20 transition-all flex items-center justify-center gap-2 border border-rose-100/50 dark:border-rose-900/20"
+                    className="w-full min-h-[44px] py-2.5 px-4 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-xs font-bold rounded-xl hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-all flex items-center justify-center gap-2 border border-rose-200/60 dark:border-rose-900/40"
                   >
-                     <Trash2 size={16} />
-                     Vanish Artifact
+                     <Trash2 size={15} />
+                     Delete Media
                   </button>
                 </div>
               </div>
@@ -1837,38 +1856,39 @@ export default function Media() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.94, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-[2.5rem] shadow-2xl overflow-hidden p-8 border border-stone-100 dark:border-stone-800 transition-colors"
+              exit={{ scale: 0.94, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-7 border border-stone-200 dark:border-stone-800 transition-colors"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shadow-inner">
-                  <Trash2 size={24} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <Trash2 size={22} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Vanish Artifact</h3>
-                  <p className="text-[10px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">Permanent Removal</p>
+                  <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Delete Media</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Permanent removal</p>
                 </div>
               </div>
 
-              <p className="text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-8">
-                Are you certain you wish to let <span className="font-bold text-stone-900 dark:text-white">{itemToDelete?.name}</span> fade from the record? 
-                This action is absolute and cannot be reversed.
+              <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-6">
+                Are you sure you want to remove <span className="font-bold text-stone-900 dark:text-white">{itemToDelete?.name}</span> from your library? This action cannot be undone.
               </p>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={confirmDelete}
-                  className="flex-1 bg-rose-600 text-white py-4 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:bg-rose-700 transition-all active:scale-95 shadow-xl shadow-rose-600/20"
+                  className="flex-1 min-h-[44px] bg-rose-600 text-white py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-rose-700 transition-all active:scale-95"
                 >
-                  Confirm Vanishing
+                  Confirm Delete
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowDeleteModal(false)}
-                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 py-4 rounded-2xl font-bold text-[10px] uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-all border border-stone-200 dark:border-stone-700"
+                  className="min-h-[44px] px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-stone-200 dark:hover:bg-stone-700 transition-all border border-stone-200 dark:border-stone-700"
                 >
-                  Hold
+                  Cancel
                 </button>
               </div>
             </motion.div>

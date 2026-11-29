@@ -29,29 +29,29 @@ interface SavedSite {
 }
 
 const renderMiniSection = (section: any, style: any, index: number) => {
-  const accent = style?.accentColor || '#d97706'; // default amber-600
+  const accent = style?.accentColor || '#059669';
 
   switch (section.type) {
     case 'hero':
       return (
-        <div key={section.id || index} className="p-2 border-b border-stone-100/50 flex flex-col items-center gap-1 bg-white shrink-0">
-          <div className="h-1 bg-stone-900/15 rounded w-1/2" />
-          <div className="h-0.5 bg-stone-900/5 rounded w-3/4" />
+        <div key={section.id || index} className="p-2 border-b border-stone-100 dark:border-stone-800 flex flex-col items-center gap-1 bg-white dark:bg-stone-900 shrink-0">
+          <div className="h-1 bg-stone-900/20 dark:bg-white/20 rounded w-1/2" />
+          <div className="h-0.5 bg-stone-900/10 dark:bg-white/10 rounded w-3/4" />
           <div className="flex gap-1 mt-0.5">
             <div className="h-1.5 w-4 rounded-sm" style={{ backgroundColor: accent }} />
-            <div className="h-1.5 w-4 rounded-sm bg-stone-200" />
+            <div className="h-1.5 w-4 rounded-sm bg-stone-200 dark:bg-stone-700" />
           </div>
         </div>
       );
     case 'features':
     case 'services':
       return (
-        <div key={section.id || index} className="p-2 border-b border-stone-100/50 grid grid-cols-3 gap-1 bg-stone-50/50 shrink-0">
+        <div key={section.id || index} className="p-2 border-b border-stone-100 dark:border-stone-800 grid grid-cols-3 gap-1 bg-stone-50/70 dark:bg-stone-950/60 shrink-0">
           {[1, 2, 3].map(i => (
-            <div key={i} className="bg-white p-1 rounded border border-stone-100 flex flex-col gap-0.5">
-              <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accent }} />
-              <div className="h-0.5 bg-stone-950/10 rounded w-full" />
-              <div className="h-0.5 bg-stone-950/5 rounded w-2/3" />
+            <div key={i} className="bg-white dark:bg-stone-900 p-1 rounded border border-stone-100 dark:border-stone-800 flex flex-col gap-0.5">
+              <div className="w-2 h-1 rounded-sm" style={{ backgroundColor: accent }} />
+              <div className="h-0.5 bg-stone-950/15 dark:bg-white/15 rounded w-full" />
+              <div className="h-0.5 bg-stone-950/10 dark:bg-white/10 rounded w-2/3" />
             </div>
           ))}
         </div>
@@ -60,18 +60,18 @@ const renderMiniSection = (section: any, style: any, index: number) => {
     case 'portfolio':
     case 'team':
       return (
-        <div key={section.id || index} className="p-2 border-b border-stone-100/50 grid grid-cols-2 gap-1 bg-white shrink-0">
-          <div className="aspect-[4/3] bg-stone-100 rounded" />
-          <div className="aspect-[4/3] bg-stone-100 rounded" />
+        <div key={section.id || index} className="p-2 border-b border-stone-100 dark:border-stone-800 grid grid-cols-2 gap-1 bg-white dark:bg-stone-900 shrink-0">
+          <div className="aspect-[4/3] bg-stone-100 dark:bg-stone-800 rounded" />
+          <div className="aspect-[4/3] bg-stone-100 dark:bg-stone-800 rounded" />
         </div>
       );
     case 'pricing':
       return (
-        <div key={section.id || index} className="p-2 border-b border-stone-100/50 grid grid-cols-3 gap-1 bg-stone-50/50 shrink-0">
+        <div key={section.id || index} className="p-2 border-b border-stone-100 dark:border-stone-800 grid grid-cols-3 gap-1 bg-stone-50/70 dark:bg-stone-950/60 shrink-0">
           {[1, 2, 3].map(i => (
-            <div key={i} className="bg-white p-1 rounded border border-stone-100 flex flex-col gap-0.5 items-center">
-              <div className="h-1 bg-stone-900/10 rounded w-2/3" />
-              <div className="h-2 w-full mt-1 bg-stone-50 rounded" style={{ borderColor: accent }} />
+            <div key={i} className="bg-white dark:bg-stone-900 p-1 rounded border border-stone-100 dark:border-stone-800 flex flex-col gap-0.5 items-center">
+              <div className="h-1 bg-stone-900/15 dark:bg-white/15 rounded w-2/3" />
+              <div className="h-2 w-full mt-1 bg-stone-50 dark:bg-stone-800 rounded" style={{ borderColor: accent }} />
             </div>
           ))}
         </div>
@@ -79,27 +79,27 @@ const renderMiniSection = (section: any, style: any, index: number) => {
     case 'contact':
     case 'form':
       return (
-        <div key={section.id || index} className="p-2 border-b border-stone-100/50 flex flex-col gap-1 bg-white shrink-0">
-          <div className="h-1 bg-stone-900/10 rounded w-1/3 mx-auto" />
-          <div className="h-2 bg-stone-50 border border-stone-100 rounded w-full" />
+        <div key={section.id || index} className="p-2 border-b border-stone-100 dark:border-stone-800 flex flex-col gap-1 bg-white dark:bg-stone-900 shrink-0">
+          <div className="h-1 bg-stone-900/15 dark:bg-white/15 rounded w-1/3 mx-auto" />
+          <div className="h-2 bg-stone-50 dark:bg-stone-800 border border-stone-100 dark:border-stone-700 rounded w-full" />
           <div className="h-2 rounded-sm w-8 mx-auto" style={{ backgroundColor: accent }} />
         </div>
       );
     case 'footer':
       return (
-        <div key={section.id || index} className="p-1.5 bg-stone-900 flex justify-between items-center text-[5px] px-2 text-stone-500 shrink-0">
-          <span>© Page Pilot</span>
+        <div key={section.id || index} className="p-1.5 bg-stone-900 flex justify-between items-center text-[6px] px-2 text-stone-400 shrink-0">
+          <span>Page Pilot</span>
           <div className="flex gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-stone-700" />
-            <span className="w-1.5 h-1.5 rounded-full bg-stone-700" />
+            <span className="w-2 h-1 rounded-sm bg-stone-700" />
+            <span className="w-2 h-1 rounded-sm bg-stone-700" />
           </div>
         </div>
       );
     default:
       return (
-        <div key={section.id || index} className="p-1.5 border-b border-stone-50 flex items-center justify-between bg-white shrink-0">
-          <div className="h-1 bg-stone-900/10 rounded w-1/3" />
-          <div className="h-1 bg-stone-900/5 rounded w-1/4" />
+        <div key={section.id || index} className="p-1.5 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between bg-white dark:bg-stone-900 shrink-0">
+          <div className="h-1 bg-stone-900/15 dark:bg-white/15 rounded w-1/3" />
+          <div className="h-1 bg-stone-900/10 dark:bg-white/10 rounded w-1/4" />
         </div>
       );
   }
@@ -164,7 +164,6 @@ export default function MySites() {
   );
 
   const getPreviewImage = (site: SavedSite) => {
-    // Try to find an image in any section
     const imageSection = site.sections?.find(s => 
       (s.type === 'image' && s.content?.url) || 
       (s.type === 'gallery' && s.content?.urls?.[0])
@@ -179,16 +178,16 @@ export default function MySites() {
   };
 
   return (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-6 sm:space-y-8 pb-20">
       {error && <QuotaErrorBox error={error.message || String(error)} />}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-serif font-bold text-stone-900 dark:text-white tracking-tight">My Sites</h2>
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-white tracking-tight">My Sites</h2>
           <p className="text-stone-500 dark:text-stone-400 font-medium text-sm">Manage your saved landing page designs.</p>
         </div>
         <Link 
           to="/builder"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-stone-900 dark:bg-emerald-600 text-white rounded-2xl text-xs font-bold uppercase tracking-widest hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors shadow-lg shadow-stone-900/10 self-start md:self-auto"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 bg-stone-900 dark:bg-emerald-600 text-white rounded-xl sm:rounded-2xl text-xs font-bold uppercase tracking-wider hover:bg-stone-800 dark:hover:bg-emerald-500 transition-colors shadow-sm self-start md:self-auto whitespace-nowrap shrink-0"
         >
           <Layout size={16} />
           New Design
@@ -200,75 +199,71 @@ export default function MySites() {
           <Search size={18} />
         </div>
         <input 
-          type="text"
+          type="search"
+          aria-label="Search your designs"
           placeholder="Search your designs..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl py-3.5 pl-12 pr-4 text-sm font-medium text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all shadow-sm"
+          className="w-full min-h-[44px] bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl sm:rounded-2xl py-3 pl-11 pr-4 text-sm font-medium text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all shadow-sm"
         />
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="status" aria-label="Loading saved designs">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6" role="status" aria-label="Loading saved designs">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-64 bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl flex items-center justify-center">
+            <div key={i} className="h-64 bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl sm:rounded-3xl flex items-center justify-center">
               <Loader2 size={24} className="text-emerald-600 animate-spin" />
             </div>
           ))}
         </div>
       ) : filteredSites.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {filteredSites.map((site, i) => (
             <motion.div
               key={site._id || site.id}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04, duration: 0.2 }}
-              className={`group bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm hover:shadow-xl dark:hover:shadow-black/30 transition-all flex flex-col h-full ${
+              className={`group bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm hover:shadow-lg dark:hover:shadow-black/30 transition-all flex flex-col h-full ${
                 activeMenuId === (site._id || site.id) ? 'z-30 relative' : 'z-0'
               }`}
             >
-              <div className="aspect-[16/10] bg-stone-50 dark:bg-stone-950 relative overflow-hidden rounded-t-3xl flex items-center justify-center border-b border-stone-100 dark:border-stone-800">
+              <div
+                onClick={() => navigate('/builder', { state: { site } })}
+                className="aspect-[16/10] bg-stone-50 dark:bg-stone-950 relative overflow-hidden rounded-t-2xl sm:rounded-t-3xl flex items-center justify-center border-b border-stone-200/70 dark:border-stone-800 cursor-pointer"
+              >
                 {getPreviewImage(site) ? (
                   <img 
                     src={getPreviewImage(site)} 
-                    alt={site.goal} 
+                    alt={site.goal || 'Site design preview'}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="absolute inset-0 flex flex-col justify-start p-3 bg-stone-50/50 dark:bg-stone-950/60 select-none overflow-hidden transition-transform duration-500 group-hover:scale-105">
-                    {/* Mini Browser Bar */}
-                    <div className="h-3 bg-white dark:bg-stone-900 border border-stone-100 dark:border-stone-800 rounded-t-lg flex items-center justify-between px-2 shrink-0 shadow-sm">
-                      <div className="flex gap-0.5">
-                        <span className="w-1 h-1 rounded-full bg-stone-200 dark:bg-stone-700" />
-                        <span className="w-1 h-1 rounded-full bg-stone-200 dark:bg-stone-700" />
-                        <span className="w-1 h-1 rounded-full bg-stone-200 dark:bg-stone-700" />
-                      </div>
-                      <div className="w-1/3 h-1 bg-stone-100 dark:bg-stone-800 rounded" />
+                  <div className="absolute inset-0 flex flex-col justify-start p-3 bg-stone-100/70 dark:bg-stone-950/60 select-none overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                    <div className="h-3.5 bg-white dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800 rounded-t-lg flex items-center justify-between px-2 shrink-0">
+                      <div className="w-5 h-1 bg-stone-200 dark:bg-stone-700 rounded" />
+                      <div className="w-1/3 h-1 bg-stone-200/70 dark:bg-stone-800 rounded" />
                       <div className="w-3 h-1.5 rounded" style={{ backgroundColor: site.style?.accentColor || '#10b981' }} />
                     </div>
                     
-                    {/* Mini Sections */}
-                    <div className="flex-1 bg-white border-x border-b border-stone-100 dark:border-stone-800 rounded-b-lg overflow-hidden shadow-inner flex flex-col">
+                    <div className="flex-1 bg-white dark:bg-stone-900 border-x border-b border-stone-200/70 dark:border-stone-800 rounded-b-lg overflow-hidden flex flex-col">
                       {site.sections && site.sections.length > 0 ? (
                         site.sections.slice(0, 4).map((sec, idx) => renderMiniSection(sec, site.style, idx))
                       ) : (
                         <div className="flex-1 flex items-center justify-center p-4">
-                          <span className="text-[9px] font-bold text-stone-400 uppercase tracking-wider">Empty Canvas</span>
+                          <span className="text-[10px] font-semibold text-stone-400 dark:text-stone-500">No sections yet</span>
                         </div>
-                      )}
-                      {site.sections && site.sections.length > 4 && (
-                        <div className="h-1.5 bg-gradient-to-t from-stone-50 to-transparent shrink-0" />
                       )}
                     </div>
                   </div>
                 )}
                 
-                <div className="absolute inset-0 bg-stone-950/50 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                <div className="hidden sm:flex absolute inset-0 bg-stone-950/45 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center gap-3">
                    <button
                     type="button"
-                    onClick={() => navigate('/builder', { state: { site } })}
-                    className="p-3 bg-white text-stone-900 rounded-full hover:scale-105 transition-transform shadow-xl"
+                    onClick={(e) => { e.stopPropagation(); navigate('/builder', { state: { site } }); }}
+                    className="min-w-[44px] min-h-[44px] p-3 bg-white text-stone-900 rounded-full hover:scale-105 transition-transform shadow-xl flex items-center justify-center"
                     aria-label="Edit Design"
                     title="Edit Design"
                    >
@@ -277,7 +272,7 @@ export default function MySites() {
                    <button
                     type="button"
                     onClick={(e) => initiateDelete(site, e)}
-                    className="p-3 bg-rose-600 text-white rounded-full hover:scale-105 transition-transform shadow-xl"
+                    className="min-w-[44px] min-h-[44px] p-3 bg-rose-600 text-white rounded-full hover:scale-105 transition-transform shadow-xl flex items-center justify-center"
                     aria-label="Delete Design"
                     title="Delete Design"
                    >
@@ -286,17 +281,17 @@ export default function MySites() {
                 </div>
               </div>
 
-              <div className="p-6 flex-1 flex flex-col">
-                <div className="flex items-start justify-between mb-4">
+              <div className="p-5 sm:p-6 flex-1 flex flex-col">
+                <div className="flex items-start justify-between gap-2 mb-4">
                   <div className="flex-1 min-w-0">
                     <h3 className="text-base font-bold text-stone-900 dark:text-white truncate leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                       {site.goal || 'Untitled Site'}
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-stone-400 font-medium mt-1 tabular-nums">
-                      {site.sections?.length || 0} sections • {site.style?.fontFamily || 'serif'}
+                    <p className="text-xs text-stone-500 dark:text-stone-400 font-medium mt-1 tabular-nums capitalize">
+                      {site.sections?.length || 0} {site.sections?.length === 1 ? 'section' : 'sections'} · {site.style?.fontFamily || 'serif'}
                     </p>
                   </div>
-                  <div className="relative">
+                  <div className="relative shrink-0">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -305,7 +300,7 @@ export default function MySites() {
                         setActiveMenuId(activeMenuId === id ? null : id);
                       }}
                       aria-label="Design actions"
-                      className="p-2 text-stone-400 dark:text-stone-500 hover:text-stone-900 dark:hover:text-white transition-colors rounded-lg"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors rounded-xl"
                     >
                       <MoreVertical size={18} />
                     </button>
@@ -322,7 +317,7 @@ export default function MySites() {
                             <button
                               type="button"
                               onClick={() => navigate('/builder', { state: { site } })}
-                              className="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-stone-800 rounded-xl transition-colors"
+                              className="w-full min-h-[40px] flex items-center gap-3 px-3.5 py-2 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl transition-colors"
                             >
                               <Edit2 size={14} />
                               Edit Design
@@ -333,7 +328,7 @@ export default function MySites() {
                                 setActiveMenuId(null);
                                 initiateDelete(site, e);
                               }}
-                              className="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-colors"
+                              className="w-full min-h-[40px] flex items-center gap-3 px-3.5 py-2 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-colors"
                             >
                               <Trash2 size={14} />
                               Delete Design
@@ -345,15 +340,29 @@ export default function MySites() {
                   </div>
                 </div>
 
-                <div className="mt-auto pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
-                  <span className="text-xs font-medium text-stone-500 dark:text-stone-400 tabular-nums">
-                    {site.sections?.length || 0} {site.sections?.length === 1 ? 'section' : 'sections'}
-                  </span>
-                  <div className="flex items-center gap-1.5 text-stone-400 dark:text-stone-500">
-                    <Clock size={12} />
+                <div className="mt-auto pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-stone-500 dark:text-stone-400">
+                    <Clock size={13} className="shrink-0" />
                     <span className="text-xs font-medium tabular-nums">
-                      {site.updatedAt ? new Date(site.updatedAt).toLocaleDateString() : 'Recent'}
+                      Updated {site.updatedAt ? new Date(site.updatedAt).toLocaleDateString() : 'Recently'}
                     </span>
+                  </div>
+                  <div className="flex sm:hidden items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => navigate('/builder', { state: { site } })}
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-semibold"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => initiateDelete(site, e)}
+                      aria-label={`Delete ${site.goal || 'site'}`}
+                      className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    >
+                      <Trash2 size={15} />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -361,17 +370,17 @@ export default function MySites() {
           ))}
         </div>
       ) : (
-        <div className="py-24 flex flex-col items-center justify-center text-center space-y-5">
-           <div className="w-20 h-20 rounded-3xl bg-stone-100 dark:bg-stone-900 flex items-center justify-center text-stone-400 dark:text-stone-500 border border-stone-200 dark:border-stone-800">
-              <MousePointer2 size={34} />
+        <div className="py-20 sm:py-24 flex flex-col items-center justify-center text-center space-y-5 px-4">
+           <div className="w-16 h-16 rounded-2xl bg-stone-100 dark:bg-stone-900 flex items-center justify-center text-stone-400 dark:text-stone-500 border border-stone-200 dark:border-stone-800">
+              <MousePointer2 size={30} />
            </div>
            <div className="space-y-1.5">
              <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">No saved sites yet</h3>
-             <p className="text-stone-500 dark:text-stone-400 max-w-xs mx-auto text-sm">Create your first landing page layout in the Page Builder.</p>
+             <p className="text-stone-500 dark:text-stone-400 max-w-xs mx-auto text-sm">Create your first landing page layout in the Site Builder.</p>
            </div>
            <Link 
             to="/builder"
-            className="px-7 py-3 bg-stone-900 dark:bg-emerald-600 text-white rounded-2xl text-xs font-bold uppercase tracking-widest hover:bg-emerald-600 dark:hover:bg-emerald-500 transition-colors shadow-lg"
+            className="min-h-[44px] inline-flex items-center justify-center px-7 py-3 bg-stone-900 dark:bg-emerald-600 text-white rounded-xl sm:rounded-2xl text-xs font-bold uppercase tracking-wider hover:bg-emerald-600 dark:hover:bg-emerald-500 transition-colors shadow-sm"
            >
              Create First Site
            </Link>
@@ -393,10 +402,10 @@ export default function MySites() {
               initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0, y: 12 }}
-              className="relative w-full max-w-md bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl overflow-hidden p-7 z-10"
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-7 z-10"
             >
               <div className="flex items-center gap-4 mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                   <Trash2 size={22} />
                 </div>
                 <div>
@@ -414,14 +423,14 @@ export default function MySites() {
                   type="button"
                   onClick={confirmDelete}
                   disabled={isDeleting}
-                  className="flex-1 bg-rose-600 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-rose-700 transition-colors disabled:opacity-50"
+                  className="flex-1 min-h-[44px] bg-rose-600 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-rose-700 transition-colors disabled:opacity-50"
                 >
                   {isDeleting ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Delete Design'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(false)}
-                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
+                  className="min-h-[44px] px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
                 >
                   Cancel
                 </button>

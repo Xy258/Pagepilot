@@ -417,72 +417,76 @@ export default function Ecommerce() {
   return (
     <div className="space-y-8">
       {error && <QuotaErrorBox error={error.message || String(error)} />}
-      {/* Commerce Stats Grid: Technical Aesthetic */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-px bg-stone-200 dark:bg-stone-800 border border-stone-200 dark:border-stone-800 rounded-[2rem] overflow-hidden shadow-sm transition-colors duration-300">
+      {/* Commerce Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {[
-          { label: 'Total Revenue', value: `₹${orders.reduce((acc, o) => acc + o.total, 0).toLocaleString()}`, icon: IndianRupee, change: '+12.4%', color: 'text-emerald-600' },
-          { label: 'Active Orders', value: orders.filter(o => o.status === 'pending').length, icon: ShoppingBag, change: 'Running', color: 'text-stone-900 dark:text-stone-100' },
-          { label: 'Catalog Assets', value: products.length, icon: Package, change: 'Verified', color: 'text-stone-900 dark:text-stone-100' },
-          { label: 'Avg. Order', value: `₹${orders.length > 0 ? Math.round(orders.reduce((acc, o) => acc + o.total, 0) / orders.length).toLocaleString() : 0}`, icon: TrendingUp, change: 'Stable', color: 'text-emerald-600' },
+          { label: 'Total Revenue', value: `₹${orders.reduce((acc, o) => acc + o.total, 0).toLocaleString()}`, icon: IndianRupee, change: '+12.4%', color: 'text-emerald-600 dark:text-emerald-400' },
+          { label: 'Active Orders', value: orders.filter(o => o.status === 'pending').length, icon: ShoppingBag, change: 'Pending', color: 'text-stone-600 dark:text-stone-300' },
+          { label: 'Catalog Items', value: products.length, icon: Package, change: 'Active', color: 'text-stone-600 dark:text-stone-300' },
+          { label: 'Avg. Order', value: `₹${orders.length > 0 ? Math.round(orders.reduce((acc, o) => acc + o.total, 0) / orders.length).toLocaleString() : 0}`, icon: TrendingUp, change: 'Steady', color: 'text-emerald-600 dark:text-emerald-400' },
         ].map((stat, i) => (
           <motion.div
             key={i}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: i * 0.05 }}
-            className="bg-white dark:bg-stone-900 p-6 md:p-8 hover:bg-stone-50 dark:hover:bg-stone-800 transition-all group"
+            transition={{ delay: i * 0.04 }}
+            className="bg-white dark:bg-stone-900 p-5 sm:p-6 rounded-2xl border border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 transition-colors group"
           >
-            <div className="flex items-center justify-between mb-6">
-              <p className="text-stone-400 dark:text-stone-500 text-[10px] font-black uppercase tracking-[0.2em]">{stat.label}</p>
-              <div className={`flex items-center gap-1 text-[9px] font-black ${stat.color} bg-stone-50 dark:bg-stone-800 px-2 py-0.5 rounded-full border border-stone-100 dark:border-stone-700`}>
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-stone-500 dark:text-stone-400 text-xs font-semibold">{stat.label}</p>
+              <span className={`text-xs font-semibold tabular-nums ${stat.color}`}>
                 {stat.change}
-              </div>
+              </span>
             </div>
             <div className="flex items-end justify-between">
-              <h3 className="text-3xl font-display font-medium text-stone-900 dark:text-white tracking-tighter tabular-nums">{stat.value}</h3>
-              <stat.icon size={22} className="text-stone-200 dark:text-stone-700 group-hover:text-emerald-500 transition-colors duration-500" />
+              <h3 className="text-2xl sm:text-3xl font-display font-bold text-stone-900 dark:text-white tracking-tight tabular-nums">{stat.value}</h3>
+              <stat.icon size={20} className="text-stone-300 dark:text-stone-600 group-hover:text-emerald-500 transition-colors" />
             </div>
           </motion.div>
         ))}
       </div>
 
       {/* Commerce Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-           <div className="flex bg-stone-200/50 dark:bg-stone-800/50 p-1 rounded-2xl w-fit border border-stone-100 dark:border-stone-800 transition-colors">
+           <div className="flex bg-stone-100 dark:bg-stone-800/70 p-1 rounded-xl w-fit border border-stone-200/70 dark:border-stone-800 transition-colors">
               <button 
+                type="button"
                 onClick={() => setTab('products')}
-                className={`px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${tab === 'products' ? 'bg-white dark:bg-stone-900 shadow-sm text-stone-900 dark:text-white border border-stone-200 dark:border-stone-800' : 'text-stone-400 dark:text-stone-500'}`}
+                className={`px-4 sm:px-5 py-2 min-h-[38px] rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${tab === 'products' ? 'bg-white dark:bg-stone-900 shadow-sm text-stone-900 dark:text-white' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'}`}
               >
                 Products
               </button>
               <button 
+                type="button"
                 onClick={() => setTab('orders')}
-                className={`px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${tab === 'orders' ? 'bg-white dark:bg-stone-900 shadow-sm text-stone-900 dark:text-white border border-stone-200 dark:border-stone-800' : 'text-stone-400 dark:text-stone-500'}`}
+                className={`px-4 sm:px-5 py-2 min-h-[38px] rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${tab === 'orders' ? 'bg-white dark:bg-stone-900 shadow-sm text-stone-900 dark:text-white' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'}`}
               >
                 Orders
               </button>
            </div>
         </div>
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="relative group">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="relative group w-full sm:w-auto">
             <input 
               type="text"
-              placeholder="Search assets..."
+              placeholder="Search products or orders..."
+              aria-label="Search products or orders"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl pl-10 pr-4 py-2.5 text-xs font-bold uppercase tracking-widest focus:outline-none focus:ring-4 focus:ring-emerald-500/5 transition-all text-stone-900 dark:text-white w-full sm:w-[220px]"
+              className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl pl-10 pr-4 py-2.5 min-h-[42px] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-colors text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 w-full sm:w-56"
             />
-            <Filter size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-300 group-focus-within:text-emerald-500 transition-colors" />
+            <Filter size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 group-focus-within:text-emerald-500 transition-colors" />
           </div>
           
-          <div className="flex gap-2 w-full sm:w-auto relative">
+          <div className="flex gap-2.5 w-full sm:w-auto relative">
             <button 
+              type="button"
               onClick={() => setShowFilterMenu(!showFilterMenu)}
-              className={`flex-1 sm:flex-none justify-center px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest border transition-all flex items-center gap-2 ${showFilterMenu || filterCategory !== 'All' || filterStatus !== 'All' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800' : 'bg-white dark:bg-stone-900 text-stone-500 border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800'}`}
+              className={`flex-1 sm:flex-none justify-center px-4 py-2.5 min-h-[42px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 ${showFilterMenu || filterCategory !== 'All' || filterStatus !== 'All' ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:bg-stone-50 dark:hover:bg-stone-800'}`}
             >
-              <Filter size={16} />
-              <span>Filters {(filterCategory !== 'All' || filterStatus !== 'All') && '•'}</span>
+              <Filter size={15} />
+              <span>Filters {(filterCategory !== 'All' || filterStatus !== 'All') ? '(Active)' : ''}</span>
             </button>
 
             <AnimatePresence>
@@ -493,19 +497,20 @@ export default function Ecommerce() {
                     onClick={() => setShowFilterMenu(false)} 
                   />
                   <motion.div 
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-2xl p-4 z-50 space-y-4"
+                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                    className="absolute right-0 top-full mt-2 w-60 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xl p-4 z-50 space-y-4"
                   >
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest px-1">Category</label>
+                      <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 px-1 block">Category</label>
                       <div className="flex flex-wrap gap-1.5">
                         {['All', 'Home', 'Personal Care', 'Kitchen', 'Accessories'].map(cat => (
                           <button
                             key={cat}
+                            type="button"
                             onClick={() => setFilterCategory(cat)}
-                            className={`px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all ${filterCategory === cat ? 'bg-emerald-600 text-white' : 'bg-stone-50 dark:bg-stone-800 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700'}`}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${filterCategory === cat ? 'bg-emerald-600 text-white' : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'}`}
                           >
                             {cat}
                           </button>
@@ -513,13 +518,14 @@ export default function Ecommerce() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black text-stone-400 uppercase tracking-widest px-1">Status</label>
+                      <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 px-1 block">Status</label>
                       <div className="grid grid-cols-2 gap-1.5">
                         {['All', 'active', 'archived', ...(tab === 'orders' ? ['pending', 'completed'] : [])].map(status => (
                           <button
                             key={status}
+                            type="button"
                             onClick={() => setFilterStatus(status)}
-                            className={`px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all ${filterStatus === status ? 'bg-blue-600 text-white' : 'bg-stone-50 dark:bg-stone-800 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700'}`}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${filterStatus === status ? 'bg-stone-900 dark:bg-emerald-600 text-white' : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'}`}
                           >
                             {status === 'archived' ? 'Not Active' : status}
                           </button>
@@ -528,25 +534,28 @@ export default function Ecommerce() {
                     </div>
                     {(filterCategory !== 'All' || filterStatus !== 'All') && (
                       <button 
+                        type="button"
                         onClick={() => {
                           setFilterCategory('All');
                           setFilterStatus('All');
                         }}
-                        className="w-full py-2 text-[10px] font-black text-stone-400 hover:text-stone-900 uppercase tracking-widest text-center"
+                        className="w-full py-2 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white text-center"
                       >
-                        Reset All
+                        Reset Filters
                       </button>
                     )}
                     {profile?.role === 'admin' && (
-                      <div className="pt-4 border-t border-stone-100 dark:border-stone-800">
+                      <div className="pt-3 border-t border-stone-100 dark:border-stone-800">
                         <button 
+                          type="button"
                           onClick={() => {
+                            setShowFilterMenu(false);
                             setShowPurgeModal(true);
                           }}
-                          className="w-full py-2 flex items-center justify-center gap-2 text-[10px] font-black text-rose-400 hover:text-rose-600 uppercase tracking-widest text-center border-t border-dashed border-stone-100 dark:border-stone-800 pt-4"
+                          className="w-full py-2 flex items-center justify-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors"
                         >
-                          <Trash2 size={12} />
-                          Purge All {tab}
+                          <Trash2 size={13} />
+                          Delete All {tab === 'products' ? 'Products' : 'Orders'}
                         </button>
                       </div>
                     )}
@@ -556,6 +565,7 @@ export default function Ecommerce() {
             </AnimatePresence>
             
             <button 
+              type="button"
               onClick={() => {
                 setEditingProduct(null);
                 setNewProduct({
@@ -568,9 +578,9 @@ export default function Ecommerce() {
                 });
                 setShowAddModal(true);
               }}
-              className="flex-1 sm:flex-none justify-center bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-medium flex items-center gap-2 transition-all text-sm shadow-md shadow-emerald-500/10"
+              className="flex-1 sm:flex-none justify-center bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 min-h-[42px] rounded-xl font-semibold flex items-center gap-2 transition-colors text-xs sm:text-sm whitespace-nowrap shrink-0"
             >
-              <Plus size={18} /> <span className="whitespace-nowrap">Add Product</span>
+              <Plus size={17} /> <span>Add Product</span>
             </button>
           </div>
         </div>
@@ -579,111 +589,107 @@ export default function Ecommerce() {
       <AnimatePresence mode="wait">
         <motion.div
           key={tab}
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.2 }}
         >
           {tab === 'products' ? (
             <div className="grid grid-cols-1 gap-6">
               <div className="hidden lg:block bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm overflow-hidden transition-colors">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left">
-                    <thead className="bg-stone-50 dark:bg-stone-950 border-b border-stone-100 dark:border-stone-800">
+                    <thead className="bg-stone-50 dark:bg-stone-950 border-b border-stone-200/70 dark:border-stone-800">
                       <tr>
-                        <th className="px-8 py-4 text-xs font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider">Product</th>
-                        <th className="px-8 py-4 text-xs font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider">Category</th>
-                        <th className="px-8 py-4 text-xs font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider">Price</th>
-                        <th className="px-8 py-4 text-xs font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider">Stock</th>
-                        <th className="px-8 py-4 text-xs font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider">Status</th>
-                        <th className="px-8 py-4 text-xs font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider"></th>
+                        <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Product</th>
+                        <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Category</th>
+                        <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Price</th>
+                        <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Stock</th>
+                        <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
                       {filteredProducts.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="px-8 py-20 text-center">
-                            <div className="flex flex-col items-center gap-2 text-stone-400 dark:text-stone-600">
-                               <Package size={40} strokeWidth={1} />
-                               <p className="font-medium">No results matching criteria</p>
+                          <td colSpan={6} className="px-6 py-20 text-center">
+                            <div className="flex flex-col items-center gap-2 text-stone-500 dark:text-stone-400">
+                               <Package size={36} strokeWidth={1.25} />
+                               <p className="font-medium text-sm">No products match your filters</p>
                             </div>
                           </td>
                         </tr>
                       ) : filteredProducts.map((p) => (
-                        <tr key={p._id || p.id} className="group transition-all duration-300 hover:bg-emerald-50/30 dark:hover:bg-emerald-900/10 relative">
-                          <td className="px-8 py-4 relative">
-                            <div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        <tr key={p._id || p.id} className="group transition-colors hover:bg-stone-50 dark:hover:bg-stone-800/40">
+                          <td className="px-6 py-4">
                             <div className="flex items-center gap-4">
-                              <div className="w-14 h-14 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 overflow-hidden shrink-0 group-hover:shadow-md group-hover:shadow-emerald-500/20 group-hover:border-emerald-200 dark:group-hover:border-emerald-800 transition-all duration-300">
+                              <div className="w-12 h-12 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 overflow-hidden shrink-0">
                                 <ImageCarousel images={p.images} />
                               </div>
                               <div>
-                                <p className="text-sm font-bold text-stone-900 dark:text-white tracking-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{p.name}</p>
-                                <p className="text-[10px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">ID: {(p._id || p.id).substring(0, 8)}</p>
+                                <p className="text-sm font-bold text-stone-900 dark:text-white tracking-tight">{p.name}</p>
+                                <p className="text-xs text-stone-500 dark:text-stone-400 font-mono tabular-nums">#{(p._id || p.id).substring(0, 8)}</p>
                               </div>
                             </div>
                           </td>
-                          <td className="px-8 py-4">
-                            <div className="flex items-center gap-2.5">
-                              <div className={`p-1.5 rounded-lg border shadow-sm group-hover:scale-110 transition-transform duration-300 ${
-                                p.category === 'Home' ? 'bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-900/20 dark:border-amber-900/30' :
-                                p.category === 'Personal Care' ? 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/20 dark:border-emerald-900/30' :
-                                p.category === 'Kitchen' ? 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-900/20 dark:border-blue-900/30' :
-                                'bg-purple-50 text-purple-600 border-purple-100 dark:bg-purple-900/20 dark:border-purple-900/30'
-                              }`}>
-                                <Package size={14} />
-                              </div>
-                              <span className="text-sm text-stone-600 dark:text-stone-400 font-medium">{p.category}</span>
-                            </div>
-                          </td>
-                          <td className="px-8 py-4 text-sm font-bold text-stone-900 dark:text-white tracking-tight">₹{p.price.toLocaleString() ?? '0'}</td>
-                          <td className="px-8 py-4">
+                          <td className="px-6 py-4">
                             <div className="flex items-center gap-2">
-                              <div className="flex-1 max-w-[60px] h-1.5 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+                              <span className="text-sm text-stone-700 dark:text-stone-300 font-medium">{p.category}</span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 text-sm font-bold text-stone-900 dark:text-white tabular-nums">₹{p.price.toLocaleString() ?? '0'}</td>
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-14 h-1.5 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
                                 <div className="h-full bg-emerald-500" style={{ width: `${Math.min(100, (p.stock / 100) * 100)}%` }}></div>
                               </div>
-                              <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">{p.stock} units</span>
+                              <span className="text-xs text-stone-600 dark:text-stone-300 font-medium tabular-nums">{p.stock} units</span>
                             </div>
                           </td>
-                          <td className="px-8 py-4">
+                          <td className="px-6 py-4">
                             <select 
                               value={p.status}
+                              aria-label={`${p.name} status`}
                               onChange={(e) => handleStatusUpdate(p._id || p.id, e.target.value)}
-                              className={`text-[10px] uppercase font-bold tracking-widest px-3 py-1.5 rounded-xl border appearance-none cursor-pointer focus:outline-none focus:ring-4 focus:ring-emerald-500/5 transition-all
-                                ${p.status === 'active' ? 'bg-emerald-50/50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30 hover:border-emerald-200 dark:hover:border-emerald-800' : 'bg-rose-50/50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-400 border-rose-100 dark:border-rose-900/30 hover:border-rose-200 dark:hover:border-rose-800'}`}
+                              className={`text-xs font-semibold px-3 py-1.5 rounded-xl border cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-colors
+                                ${p.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/50' : 'bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900/50'}`}
                             >
-                              <option value="active" className="bg-white dark:bg-stone-900 text-emerald-600">Active</option>
-                              <option value="archived" className="bg-white dark:bg-stone-900 text-rose-600">Not Active</option>
+                              <option value="active" className="bg-white dark:bg-stone-900 text-emerald-700 dark:text-emerald-300">Active</option>
+                              <option value="archived" className="bg-white dark:bg-stone-900 text-rose-700 dark:text-rose-300">Not Active</option>
                             </select>
                           </td>
-                          <td className="px-8 py-4 text-right">
-                            <div className="flex items-center justify-end gap-2">
+                          <td className="px-6 py-4 text-right">
+                            <div className="flex items-center justify-end gap-1.5">
                               <button 
+                                type="button"
                                 onClick={() => handleSimulateBuy(p)}
                                 disabled={p.stock <= 0 || p.status !== 'active'}
-                                className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border flex items-center gap-2 ${
+                                className={`px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-semibold transition-colors border flex items-center gap-1.5 whitespace-nowrap ${
                                   p.stock > 0 && p.status === 'active'
-                                  ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-600 hover:text-white border-emerald-100 hover:shadow-lg hover:shadow-emerald-500/20 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/40' 
-                                  : 'text-stone-400 bg-stone-50 dark:bg-stone-800 border-stone-100 dark:border-stone-700 cursor-not-allowed italic'
+                                  ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-600 hover:text-white border-emerald-200 dark:border-emerald-900/50' 
+                                  : 'text-stone-400 dark:text-stone-500 bg-stone-100 dark:bg-stone-800 border-stone-200 dark:border-stone-700 cursor-not-allowed'
                                 }`}
                               >
                                 <ShoppingBag size={14} />
-                                {p.status !== 'active' ? 'Disabled' : p.stock > 0 ? 'Buy' : 'Not Available'}
+                                {p.status !== 'active' ? 'Disabled' : p.stock > 0 ? 'Test Order' : 'Out of Stock'}
                               </button>
-                              <div className="w-px h-6 bg-stone-100 dark:bg-stone-800 mx-1" />
                               <button 
+                                type="button"
                                 onClick={() => initiateEdit(p)}
-                                className="text-blue-500 hover:text-blue-600 p-2 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl transition-all border border-transparent hover:border-blue-100"
+                                aria-label={`Edit ${p.name}`}
+                                className="min-w-[38px] min-h-[38px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 rounded-xl transition-colors"
                                 title="Edit Product"
                               >
                                 <MoreHorizontal size={18} />
                               </button>
                               <button 
+                                type="button"
                                 onClick={() => initiateDelete(p)}
-                                className="text-rose-400 hover:text-rose-600 p-2 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded-xl transition-all border border-transparent hover:border-rose-100"
+                                aria-label={`Delete ${p.name}`}
+                                className="min-w-[38px] min-h-[38px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-colors"
                                 title="Delete Product"
                               >
-                                <Trash2 size={18} />
+                                <Trash2 size={17} />
                               </button>
                             </div>
                           </td>
@@ -695,39 +701,71 @@ export default function Ecommerce() {
               </div>
 
               <div className="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-                {products.map((p) => (
-                  <div key={p._id || p.id} className="bg-white dark:bg-stone-900 p-5 rounded-[2rem] border border-stone-200 dark:border-stone-800 shadow-sm flex gap-4 transition-colors">
-                    <div className="w-24 h-24 rounded-2xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 overflow-hidden shrink-0">
-                      <ImageCarousel images={p.images} />
+                {filteredProducts.length === 0 ? (
+                  <div className="col-span-full bg-white dark:bg-stone-900 p-12 rounded-2xl border border-stone-200 dark:border-stone-800 flex flex-col items-center gap-2 text-stone-500 dark:text-stone-400 text-center">
+                    <Package size={36} strokeWidth={1.25} />
+                    <p className="font-medium text-sm">No products match your filters</p>
+                  </div>
+                ) : filteredProducts.map((p) => (
+                  <div key={p._id || p.id} className="bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm flex flex-col gap-4 transition-colors">
+                    <div className="flex gap-4">
+                      <div className="w-20 h-20 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 overflow-hidden shrink-0">
+                        <ImageCarousel images={p.images} />
+                      </div>
+                      <div className="flex-1 flex flex-col min-w-0">
+                        <div className="flex justify-between items-start gap-2">
+                          <div className="min-w-0">
+                            <h4 className="font-bold text-stone-900 dark:text-white truncate">{p.name}</h4>
+                            <p className="text-xs text-stone-500 dark:text-stone-400">{p.category}</p>
+                          </div>
+                          <select 
+                            value={p.status}
+                            aria-label={`${p.name} status`}
+                            onChange={(e) => handleStatusUpdate(p._id || p.id, e.target.value)}
+                            className={`text-xs font-semibold px-2.5 py-1 rounded-lg border shrink-0
+                              ${p.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/50' : 'bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900/50'}`}
+                          >
+                            <option value="active">Active</option>
+                            <option value="archived">Not Active</option>
+                          </select>
+                        </div>
+                        <div className="flex items-baseline gap-3 mt-auto pt-2">
+                          <p className="text-lg font-bold text-stone-900 dark:text-white tabular-nums">₹{p.price.toLocaleString()}</p>
+                          <p className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">{p.stock} in stock</p>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex-1 flex flex-col min-w-0">
-                      <div className="flex justify-between items-start mb-2">
-                        <div className="min-w-0">
-                          <h4 className="font-bold text-stone-900 dark:text-white truncate">{p.name}</h4>
-                          <p className="text-[10px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">{p.category}</p>
-                        </div>
-                        <button 
-                          onClick={() => initiateDelete(p)}
-                          className="text-stone-300 dark:text-stone-700 hover:text-rose-500 p-1.5 transition-colors"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                      <div className="flex items-end justify-between mt-auto">
-                        <div>
-                          <p className="text-lg font-bold text-stone-900 dark:text-white leading-none">₹{p.price}</p>
-                          <p className="text-xs text-stone-400 dark:text-stone-500 mt-1">{p.stock} in stock</p>
-                        </div>
-                        <select 
-                          value={p.status}
-                          onChange={(e) => handleStatusUpdate(p._id || p.id, e.target.value)}
-                          className={`text-[9px] uppercase font-bold tracking-widest px-2.5 py-1.5 rounded-lg border appearance-none transition-colors
-                            ${p.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/30' : 'bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-400 border-rose-100 dark:border-rose-900/30'}`}
-                        >
-                          <option value="active">Active</option>
-                          <option value="archived">Not Active</option>
-                        </select>
-                      </div>
+
+                    <div className="pt-3 border-t border-stone-100 dark:border-stone-800 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSimulateBuy(p)}
+                        disabled={p.stock <= 0 || p.status !== 'active'}
+                        className={`flex-1 py-2 min-h-[40px] rounded-xl text-xs font-semibold border flex items-center justify-center gap-1.5 transition-colors ${
+                          p.stock > 0 && p.status === 'active'
+                            ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50'
+                            : 'text-stone-400 bg-stone-100 dark:bg-stone-800 border-stone-200 dark:border-stone-700 cursor-not-allowed'
+                        }`}
+                      >
+                        <ShoppingBag size={14} />
+                        {p.status !== 'active' ? 'Disabled' : p.stock > 0 ? 'Test Order' : 'Out of Stock'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => initiateEdit(p)}
+                        aria-label={`Edit ${p.name}`}
+                        className="px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => initiateDelete(p)}
+                        aria-label={`Delete ${p.name}`}
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                      >
+                        <Trash2 size={16} />
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -736,91 +774,88 @@ export default function Ecommerce() {
           ) : (
             <div className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 space-y-4">
+                <div className="lg:col-span-2 space-y-3.5">
                   {filteredOrders.length === 0 ? (
-                    <div className="bg-white dark:bg-stone-900 p-20 rounded-3xl border border-stone-200 dark:border-stone-800 flex flex-col items-center justify-center text-stone-400 dark:text-stone-600 gap-3 transition-colors">
-                       <ShoppingBag size={48} strokeWidth={1} />
-                       <p className="font-medium">No orders found</p>
+                    <div className="bg-white dark:bg-stone-900 p-16 rounded-2xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 flex flex-col items-center justify-center text-stone-500 dark:text-stone-400 gap-3 transition-colors">
+                       <ShoppingBag size={40} strokeWidth={1.25} />
+                       <p className="font-medium text-sm">No orders found</p>
                     </div>
                   ) : filteredOrders.map((o) => (
                     <div 
                       key={o._id || o.id} 
                       onClick={() => setSelectedOrder(o)}
-                      className="bg-white dark:bg-stone-900 p-6 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm flex items-center justify-between group cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-600 hover:shadow-xl hover:shadow-emerald-900/5 transition-all"
+                      className="bg-white dark:bg-stone-900 p-4 sm:p-5 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 group cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-600 transition-colors"
                     >
-                      <div className="flex items-center gap-6">
-                        <div className="w-12 h-12 rounded-2xl bg-stone-50 dark:bg-stone-800 flex items-center justify-center text-stone-400 dark:text-stone-500 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/20 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                          <ShoppingBag size={24} />
+                      <div className="flex items-center gap-4 min-w-0">
+                        <div className="w-11 h-11 rounded-xl bg-stone-50 dark:bg-stone-800 flex items-center justify-center text-stone-500 dark:text-stone-400 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-950/30 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors shrink-0">
+                          <ShoppingBag size={20} />
                         </div>
-                        <div>
-                          <h4 className="font-serif font-bold text-stone-900 dark:text-white text-lg tracking-tight">Order #{(o._id || o.id).substring(0, 6)}</h4>
-                          <p className="text-[10px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">{o.customerName || 'Guest'} • {o.createdAt ? new Date(o.createdAt).toLocaleDateString() : 'Recent'}</p>
+                        <div className="min-w-0">
+                          <h4 className="font-serif font-bold text-stone-900 dark:text-white text-base tracking-tight tabular-nums">Order #{(o._id || o.id).substring(0, 6)}</h4>
+                          <p className="text-xs text-stone-500 dark:text-stone-400 truncate tabular-nums">
+                            {o.customerName || 'Guest'} · {o.createdAt ? new Date(o.createdAt).toLocaleDateString() : 'Recent'}
+                          </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-8">
-                         <div className="text-right">
-                            <p className="text-lg font-serif font-bold text-stone-900 dark:text-white tracking-tight">₹{o.total.toLocaleString()}</p>
-                            <p className="text-[10px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">{o.status}</p>
+                      <div className="flex items-center justify-between sm:justify-end gap-5 pl-15 sm:pl-0">
+                         <div className="sm:text-right">
+                            <p className="text-base font-serif font-bold text-stone-900 dark:text-white tabular-nums">₹{o.total.toLocaleString()}</p>
+                            <p className="text-xs text-stone-500 dark:text-stone-400 capitalize">{o.status}</p>
                          </div>
-                         <ChevronRight size={20} className="text-stone-300 dark:text-stone-700 group-hover:text-emerald-500 transition-colors" />
+                         <ChevronRight size={18} className="text-stone-400 dark:text-stone-500 group-hover:text-emerald-500 transition-colors shrink-0" />
                       </div>
                     </div>
                   ))}
                 </div>
                 
-                <div className="space-y-6">
-                   <div className="bg-white dark:bg-stone-900 p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm transition-colors">
-                      <h3 className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-[0.2em] mb-8">Fulfillment State</h3>
-                       <div className="space-y-8">
-                          <div className="flex items-center gap-5">
-                             <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                                <Clock size={22} />
+                <div className="space-y-5">
+                   <div className="bg-white dark:bg-stone-900 p-6 rounded-2xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm transition-colors">
+                      <h3 className="text-xs font-semibold text-stone-500 dark:text-stone-400 mb-6">Fulfillment Overview</h3>
+                       <div className="space-y-5">
+                          <div className="flex items-center gap-4">
+                             <div className="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                                <Clock size={20} />
                              </div>
                              <div>
-                                <p className="text-2xl font-serif font-bold text-stone-900 dark:text-white tracking-tight">{orders.filter(o => o.status === 'pending').length}</p>
-                                <p className="text-[10px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">Awaiting Sculpture</p>
+                                <p className="text-2xl font-serif font-bold text-stone-900 dark:text-white tabular-nums">{orders.filter(o => o.status === 'pending').length}</p>
+                                <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Pending Orders</p>
                              </div>
                           </div>
-                          <div className="flex items-center gap-5">
-                             <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                                <CheckCircle2 size={22} />
+                          <div className="flex items-center gap-4">
+                             <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                                <CheckCircle2 size={20} />
                              </div>
                              <div>
-                                <p className="text-2xl font-serif font-bold text-stone-900 dark:text-white tracking-tight">{orders.filter(o => o.status === 'completed').length}</p>
-                                <p className="text-[10px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">Vanishment Success</p>
+                                <p className="text-2xl font-serif font-bold text-stone-900 dark:text-white tabular-nums">{orders.filter(o => o.status === 'completed').length}</p>
+                                <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Completed Orders</p>
                              </div>
                           </div>
                        </div>
                    </div>
 
-                   <div className="bg-stone-900 dark:bg-stone-950 text-white p-8 rounded-[2.5rem] shadow-2xl shadow-stone-900/20 relative overflow-hidden border border-emerald-900/20">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 blur-[80px] rounded-full -mr-16 -mt-16" />
-                      <h3 className="text-[10px] font-bold text-emerald-400 uppercase tracking-[0.3em] flex items-center gap-2 mb-8">
-                        <TrendingUp size={14} />
-                        Growth Milestone
+                   <div className="bg-stone-900 dark:bg-stone-950 text-white p-6 rounded-2xl sm:rounded-3xl shadow-sm border border-stone-800">
+                      <h3 className="text-xs font-semibold text-emerald-400 flex items-center gap-2 mb-5">
+                        <TrendingUp size={15} />
+                        Revenue Target
                       </h3>
-                      <div className="relative pt-1">
-                        <div className="flex mb-4 items-center justify-between">
-                          <div>
-                            <span className="text-[9px] font-black inline-block py-1 px-3 uppercase rounded-lg text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 tracking-widest">
-                               {orders.length > 0 ? 'Active Pulse' : 'Initialization'}
-                            </span>
-                          </div>
-                          <div className="text-right">
-                            <span className="text-lg font-serif font-bold text-white tracking-tight">
-                              {Math.min(100, Math.round((orders.reduce((acc, o) => acc + o.total, 0) / 15000) * 100))}%
-                            </span>
-                          </div>
+                      <div>
+                        <div className="flex mb-3 items-center justify-between">
+                          <span className="text-xs font-medium text-stone-300">
+                            {orders.length > 0 ? 'Goal Progress' : 'Getting Started'}
+                          </span>
+                          <span className="text-lg font-serif font-bold text-white tabular-nums">
+                            {Math.min(100, Math.round((orders.reduce((acc, o) => acc + o.total, 0) / 15000) * 100))}%
+                          </span>
                         </div>
-                        <div className="overflow-hidden h-1.5 mb-6 flex rounded-full bg-stone-800 dark:bg-stone-900">
+                        <div className="overflow-hidden h-2 mb-4 flex rounded-full bg-stone-800">
                           <div 
                             style={{ width: `${Math.min(100, (orders.reduce((acc, o) => acc + o.total, 0) / 15000) * 100)}%` }} 
-                            className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-emerald-500 transition-all duration-1000 shadow-[0_0_10px_rgba(16,185,129,0.3)]"
+                            className="bg-emerald-500 transition-all duration-700"
                           />
                         </div>
                       </div>
-                      <p className="text-stone-400 text-[11px] leading-relaxed font-medium italic opacity-80">
-                        Currently at <span className="text-white font-bold">₹{orders.reduce((acc, o) => acc + o.total, 0).toLocaleString()}</span> towards your ₹15,000 signature goal.
+                      <p className="text-stone-300 text-xs leading-relaxed tabular-nums">
+                        <span className="text-white font-semibold">₹{orders.reduce((acc, o) => acc + o.total, 0).toLocaleString()}</span> earned toward your ₹15,000 target.
                       </p>
                    </div>
                 </div>
@@ -833,7 +868,7 @@ export default function Ecommerce() {
       {/* Add Product Modal */}
       <AnimatePresence>
         {showAddModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -842,19 +877,19 @@ export default function Ecommerce() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-2xl max-h-[90vh] bg-white dark:bg-stone-900 rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col border border-stone-100 dark:border-stone-800 transition-colors"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-2xl max-h-[90vh] bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-stone-200 dark:border-stone-800 transition-colors"
             >
-              <div className="p-6 md:p-8 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between shrink-0">
+              <div className="p-5 sm:p-6 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                     {editingProduct ? <MoreHorizontal size={20} /> : <Plus size={20} />}
                   </div>
-                  <h3 className="text-xl md:text-2xl font-serif font-bold text-stone-900 dark:text-white">{editingProduct ? 'Refine Product' : 'Add New Product'}</h3>
+                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">{editingProduct ? 'Edit Product' : 'Add Product'}</h3>
                 </div>
-                <button onClick={() => setShowAddModal(false)} className="text-stone-400 dark:text-stone-600 hover:text-stone-900 dark:hover:text-white p-2 transition-colors"><X size={20} /></button>
+                <button type="button" aria-label="Close product dialog" onClick={() => setShowAddModal(false)} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"><X size={18} /></button>
               </div>
 
               <form onSubmit={handleAddProduct} className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6">
@@ -1008,14 +1043,14 @@ export default function Ecommerce() {
                 <button 
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-5 rounded-2xl font-bold text-xs uppercase tracking-[0.2em] transition-all shadow-lg shadow-emerald-900/20 disabled:opacity-50 active:scale-95"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 min-h-[44px] rounded-xl font-semibold text-sm transition-colors disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <div className="flex items-center justify-center gap-2">
                        <Loader2 size={16} className="animate-spin" />
-                       {editingProduct ? 'Refining...' : 'Cataloging...'}
+                       {editingProduct ? 'Saving...' : 'Adding...'}
                     </div>
-                  ) : editingProduct ? 'Commit Refinement' : 'Commit to Catalog'}
+                  ) : editingProduct ? 'Save Changes' : 'Add Product'}
                 </button>
               </form>
             </motion.div>
@@ -1025,7 +1060,7 @@ export default function Ecommerce() {
 
       <AnimatePresence>
         {showDeleteModal && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1034,37 +1069,39 @@ export default function Ecommerce() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden p-8"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-7"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                  <AlertTriangle size={28} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <AlertTriangle size={22} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900">Purge Catalog Item</h3>
-                  <p className="text-xs text-stone-400 font-bold uppercase tracking-widest">Destructive Action</p>
+                  <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Delete Product</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Permanent removal</p>
                 </div>
               </div>
 
-              <p className="text-sm text-stone-600 leading-relaxed mb-8">
-                Are you sure you want to remove <span className="font-bold text-stone-900">{productToDelete?.name}</span>? 
-                This will permanently delete this product from your shop's inventory.
+              <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-6">
+                Are you sure you want to remove <span className="font-bold text-stone-900 dark:text-white">{productToDelete?.name}</span>? 
+                This permanently deletes the product from your catalog.
               </p>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={handleDelete}
                   disabled={isDeleting}
-                  className="flex-1 bg-rose-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-rose-700 transition-all active:scale-95 disabled:opacity-50"
+                  className="flex-1 bg-rose-600 text-white py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-rose-700 transition-colors disabled:opacity-50"
                 >
-                  {isDeleting ? <Loader2 size={16} className="animate-spin mx-auto" /> : 'Confirm Purge'}
+                  {isDeleting ? <Loader2 size={16} className="animate-spin mx-auto" /> : 'Delete Product'}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowDeleteModal(false)}
-                  className="px-6 bg-stone-100 text-stone-500 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 transition-all font-display"
+                  className="px-5 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
                 >
                   Cancel
                 </button>
@@ -1076,7 +1113,7 @@ export default function Ecommerce() {
 
       <AnimatePresence>
         {showPurgeModal && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1085,37 +1122,39 @@ export default function Ecommerce() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden p-8"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-7"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                  <AlertTriangle size={28} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <AlertTriangle size={22} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900">Purge All {tab === 'products' ? 'Products' : 'Orders'}</h3>
-                  <p className="text-xs text-stone-400 font-bold uppercase tracking-widest">Catastrophic Action</p>
+                  <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Delete All {tab === 'products' ? 'Products' : 'Orders'}</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">This action cannot be undone</p>
                 </div>
               </div>
 
-              <p className="text-sm text-stone-600 leading-relaxed mb-8">
-                Are you absolutely sure you want to purge all <span className="font-bold text-stone-900">{tab}</span>? 
-                This action is irreversible and will wipe the entire collection permanently from the database.
+              <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-6">
+                Are you sure you want to delete all <span className="font-bold text-stone-900 dark:text-white">{tab}</span>? 
+                This permanently clears the entire collection from the database.
               </p>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={handlePurgeAll}
                   disabled={isPurging}
-                  className="flex-1 bg-rose-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-rose-700 transition-all active:scale-95 disabled:opacity-50"
+                  className="flex-1 bg-rose-600 text-white py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-rose-700 transition-colors disabled:opacity-50"
                 >
-                  {isPurging ? <Loader2 size={16} className="animate-spin mx-auto" /> : `Confirm Purge`}
+                  {isPurging ? <Loader2 size={16} className="animate-spin mx-auto" /> : 'Delete All'}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowPurgeModal(false)}
-                  className="px-6 bg-stone-100 text-stone-500 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 transition-all font-display"
+                  className="px-5 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 py-3 min-h-[44px] rounded-xl font-semibold text-sm hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors"
                 >
                   Cancel
                 </button>
@@ -1128,119 +1167,112 @@ export default function Ecommerce() {
       {/* Order Details Drawer */}
       <AnimatePresence>
         {selectedOrder && (
-          <div className="fixed inset-0 z-50 flex items-center justify-end">
+          <div className="fixed inset-0 z-50 flex items-center justify-end" role="dialog" aria-modal="true">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedOrder(null)}
-              className="absolute inset-0 bg-stone-950/40 backdrop-blur-sm"
+              className="absolute inset-0 bg-stone-950/50 backdrop-blur-sm"
             />
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="relative w-full max-w-xl h-full bg-white dark:bg-stone-900 shadow-2xl flex flex-col border-l border-stone-100 dark:border-stone-800 transition-colors"
+              className="relative w-full max-w-xl h-full bg-white dark:bg-stone-900 shadow-2xl flex flex-col border-l border-stone-200 dark:border-stone-800 transition-colors"
             >
-              <div className="p-8 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between transition-colors">
-                <div className="flex items-center gap-4">
-                   <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                      <ShoppingBag size={24} />
+              <div className="p-5 sm:p-7 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between transition-colors">
+                <div className="flex items-center gap-3.5">
+                   <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <ShoppingBag size={22} />
                    </div>
                    <div>
-                      <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Order #{(selectedOrder._id || selectedOrder.id).substring(0, 8)}</h3>
-                      <p className="text-xs text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">{selectedOrder.status}</p>
+                      <h3 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-white tabular-nums">Order #{(selectedOrder._id || selectedOrder.id).substring(0, 8)}</h3>
+                      <p className="text-xs text-stone-500 dark:text-stone-400 font-semibold capitalize">{selectedOrder.status}</p>
                    </div>
                 </div>
-                <button onClick={() => setSelectedOrder(null)} className="p-2 hover:bg-stone-50 dark:hover:bg-stone-800 rounded-xl text-stone-400 dark:text-stone-600 hover:text-stone-900 dark:hover:text-white transition-colors">
-                  <X size={24} />
+                <button type="button" aria-label="Close order details" onClick={() => setSelectedOrder(null)} className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors">
+                  <X size={20} />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-8 space-y-10 custom-scrollbar">
-                <section className="space-y-4">
-                  <h4 className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest px-1">Customer Profile</h4>
-                  <div className="bg-stone-50 dark:bg-stone-950 rounded-[2rem] p-6 border border-stone-100 dark:border-stone-800 grid grid-cols-1 md:grid-cols-2 gap-6 transition-colors">
-                    <div className="flex items-start gap-4">
-                      <div className="p-2 bg-white dark:bg-stone-900 rounded-xl text-stone-400 dark:text-stone-600 border border-stone-100 dark:border-stone-800 transition-colors">
+              <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-8 custom-scrollbar">
+                <section className="space-y-3">
+                  <h4 className="text-xs font-semibold text-stone-500 dark:text-stone-400 px-1">Customer Details</h4>
+                  <div className="bg-stone-50 dark:bg-stone-950 rounded-2xl p-5 border border-stone-200/70 dark:border-stone-800 grid grid-cols-1 md:grid-cols-2 gap-5 transition-colors">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 bg-white dark:bg-stone-900 rounded-xl text-stone-500 dark:text-stone-400 border border-stone-200/70 dark:border-stone-800">
                         <User size={16} />
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest mb-1">Full Name</p>
-                        <p className="text-sm font-bold text-stone-900 dark:text-white transition-colors">{selectedOrder.customerName || 'Anonymous Sculptor'}</p>
+                        <p className="text-xs text-stone-500 dark:text-stone-400 mb-0.5">Full Name</p>
+                        <p className="text-sm font-bold text-stone-900 dark:text-white">{selectedOrder.customerName || 'Guest Customer'}</p>
                       </div>
                     </div>
-                    <div className="flex items-start gap-4">
-                      <div className="p-2 bg-white dark:bg-stone-900 rounded-xl text-stone-400 dark:text-stone-600 border border-stone-100 dark:border-stone-800 transition-colors">
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 bg-white dark:bg-stone-900 rounded-xl text-stone-500 dark:text-stone-400 border border-stone-200/70 dark:border-stone-800">
                         <Mail size={16} />
                       </div>
-                      <div>
-                        <p className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest mb-1">Email Address</p>
-                        <p className="text-sm font-bold text-stone-900 dark:text-white transition-colors">{selectedOrder.customerEmail || 'no-email@sculpt.io'}</p>
+                      <div className="min-w-0">
+                        <p className="text-xs text-stone-500 dark:text-stone-400 mb-0.5">Email Address</p>
+                        <p className="text-sm font-bold text-stone-900 dark:text-white truncate">{selectedOrder.customerEmail || 'Not provided'}</p>
                       </div>
                     </div>
                   </div>
                 </section>
 
-                <section className="space-y-4">
-                  <h4 className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest px-1">Logistics & Shipping</h4>
-                  <div className="bg-stone-50 dark:bg-stone-950 rounded-[2rem] p-6 border border-stone-100 dark:border-stone-800 flex items-start gap-4 transition-colors">
-                    <div className="p-2 bg-white dark:bg-stone-900 rounded-xl text-stone-400 dark:text-stone-600 border border-stone-100 dark:border-stone-800 shrink-0 transition-colors">
+                <section className="space-y-3">
+                  <h4 className="text-xs font-semibold text-stone-500 dark:text-stone-400 px-1">Shipping &amp; Delivery</h4>
+                  <div className="bg-stone-50 dark:bg-stone-950 rounded-2xl p-5 border border-stone-200/70 dark:border-stone-800 flex items-start gap-3.5 transition-colors">
+                    <div className="p-2 bg-white dark:bg-stone-900 rounded-xl text-stone-500 dark:text-stone-400 border border-stone-200/70 dark:border-stone-800 shrink-0">
                       <MapPin size={16} />
                     </div>
                     <div className="flex-1">
-                      <p className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest mb-1">Delivery Address</p>
-                      <p className="text-sm font-medium text-stone-700 dark:text-stone-400 leading-relaxed italic transition-colors">
+                      <p className="text-xs text-stone-500 dark:text-stone-400 mb-0.5">Delivery Address</p>
+                      <p className="text-sm font-medium text-stone-700 dark:text-stone-300 leading-relaxed">
                         {selectedOrder.shippingAddress || 'Digital Delivery'}
                       </p>
                     </div>
                   </div>
                 </section>
 
-                <section className="space-y-4">
-                  <h4 className="text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest px-1 flex justify-between items-center">
-                    <span>Purchased Elements</span>
-                    <span className="text-stone-900 dark:text-white border-b-2 border-stone-900 dark:border-white transition-colors">{(selectedOrder.items || []).length} items</span>
+                <section className="space-y-3">
+                  <h4 className="text-xs font-semibold text-stone-500 dark:text-stone-400 px-1 flex justify-between items-center">
+                    <span>Order Items</span>
+                    <span className="text-stone-900 dark:text-white tabular-nums">{(selectedOrder.items || []).length} items</span>
                   </h4>
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {(selectedOrder.items || []).map((item: any, i: number) => (
-                      <div key={i} className="flex items-center justify-between p-4 bg-white dark:bg-stone-950 border border-stone-100 dark:border-stone-800 rounded-2xl transition-colors">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-stone-50 dark:bg-stone-900 flex items-center justify-center text-stone-300 dark:text-stone-700 border border-stone-100 dark:border-stone-800 transition-colors relative overflow-hidden group/item">
+                      <div key={i} className="flex items-center justify-between gap-3 p-3.5 bg-white dark:bg-stone-950 border border-stone-200/70 dark:border-stone-800 rounded-2xl">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="w-11 h-11 rounded-xl bg-stone-50 dark:bg-stone-900 flex items-center justify-center text-stone-400 dark:text-stone-500 border border-stone-200/70 dark:border-stone-800 relative overflow-hidden shrink-0">
                             {item.images && item.images.length > 0 ? (
-                              <img src={item.images[0]} className="w-full h-full object-cover" alt="" />
+                              <img src={item.images[0]} className="w-full h-full object-cover" alt={item.name || 'Product'} />
                             ) : (
-                              <Package size={20} />
-                            )}
-                            {item.images && item.images.length > 1 && (
-                              <div className="absolute inset-0 bg-stone-950/40 opacity-0 group-hover/item:opacity-100 transition-opacity flex items-center justify-center">
-                                 <span className="text-[8px] font-black text-white uppercase tracking-tighter">+{item.images.length - 1} More</span>
-                              </div>
+                              <Package size={18} />
                             )}
                           </div>
-                          <div>
-                            <p className="text-sm font-bold text-stone-900 dark:text-white transition-colors">{item.name || 'Site Component'}</p>
-                            <p className="text-xs text-stone-500 dark:text-stone-500 transition-colors">Qty: {item.quantity || 1} • Unit: ₹{item.price || '0.00'}</p>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-stone-900 dark:text-white truncate">{item.name || 'Product'}</p>
+                            <p className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">Qty: {item.quantity || 1} · Unit: ₹{item.price || '0.00'}</p>
                           </div>
                         </div>
-                        <p className="text-sm font-bold text-stone-900 dark:text-white transition-colors">₹{((item.price || 0) * (item.quantity || 1)).toFixed(2)}</p>
+                        <p className="text-sm font-bold text-stone-900 dark:text-white tabular-nums shrink-0">₹{((item.price || 0) * (item.quantity || 1)).toFixed(2)}</p>
                       </div>
                     ))}
                   </div>
                 </section>
 
-                <section className="pt-6 border-t border-stone-100 dark:border-stone-800 transition-colors">
-                  <div className="bg-stone-900 dark:bg-stone-950 p-6 rounded-[2rem] text-white border border-white/5 transition-colors">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2 opacity-60">
-                        <CreditCard size={14} />
-                        <span className="text-[10px] font-bold uppercase tracking-widest">Financial Summary</span>
-                      </div>
+                <section className="pt-4 border-t border-stone-100 dark:border-stone-800">
+                  <div className="bg-stone-900 dark:bg-stone-950 p-5 sm:p-6 rounded-2xl text-white border border-stone-800">
+                    <div className="flex items-center gap-2 text-stone-300 mb-3">
+                      <CreditCard size={14} />
+                      <span className="text-xs font-semibold">Order Summary</span>
                     </div>
-                    <div className="flex justify-between items-end border-t border-white/10 pt-4">
-                      <span className="text-xs font-bold uppercase tracking-widest">Final Total</span>
-                      <span className="text-3xl font-serif font-bold text-emerald-400">₹{selectedOrder.total}</span>
+                    <div className="flex justify-between items-end border-t border-white/10 pt-3.5">
+                      <span className="text-xs font-semibold text-stone-300">Total Amount</span>
+                      <span className="text-2xl sm:text-3xl font-serif font-bold text-emerald-400 tabular-nums">₹{selectedOrder.total}</span>
                     </div>
                   </div>
                 </section>

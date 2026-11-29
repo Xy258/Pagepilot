@@ -63,16 +63,16 @@ export default function NotificationDropdown() {
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls="notifications-panel"
-        className={`transition-all relative p-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${isOpen ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'text-stone-500 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-stone-50 dark:hover:bg-stone-800'}`}
+        className={`min-w-[40px] min-h-[40px] flex items-center justify-center transition-all relative rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${isOpen ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'text-stone-500 dark:text-stone-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-stone-100 dark:hover:bg-stone-800'}`}
       >
-        <Bell size={20} />
+        <Bell size={19} />
         <AnimatePresence>
           {unreadCount > 0 && (
             <motion.span 
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute top-1.5 right-1.5 min-w-[17px] h-[17px] px-1 bg-emerald-600 text-[10px] text-white font-bold rounded-full border-2 border-white dark:border-stone-900 shadow-sm flex items-center justify-center tabular-nums"
+              className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 bg-emerald-600 text-[10px] text-white font-bold rounded-full border-2 border-white dark:border-stone-900 shadow-sm flex items-center justify-center tabular-nums"
             >
               {unreadCount > 9 ? '9+' : unreadCount}
             </motion.span>
@@ -87,7 +87,7 @@ export default function NotificationDropdown() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-stone-950/10" 
+              className="fixed inset-0 z-40 bg-stone-950/20 backdrop-blur-[1px]" 
               onClick={() => setIsOpen(false)}
             />
             <motion.div
@@ -98,10 +98,10 @@ export default function NotificationDropdown() {
               id="notifications-panel"
               role="dialog"
               aria-label="Notifications"
-              className="absolute right-0 mt-3 w-[min(26rem,calc(100vw_-_2rem))] max-h-[calc(100dvh-6rem)] bg-stone-900/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/10 z-50 overflow-hidden"
+              className="fixed inset-x-4 top-[4.5rem] sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-3 w-auto sm:w-[25rem] max-h-[calc(100dvh-6rem)] bg-stone-900/95 backdrop-blur-2xl rounded-2xl sm:rounded-3xl shadow-2xl border border-white/10 z-50 overflow-hidden"
             >
-              <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
+              <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
                    <h3 className="text-xs font-bold text-white uppercase tracking-wider">Notifications</h3>
                    {unreadCount > 0 && (
                      <span className="text-xs font-semibold text-emerald-400 tabular-nums">
@@ -110,18 +110,18 @@ export default function NotificationDropdown() {
                    )}
                 </div>
                 {notifications.length > 0 && (
-                  <div className="flex gap-4">
+                  <div className="flex gap-3">
                     <button 
                       type="button"
                       onClick={handleMarkAllAsRead}
-                      className="text-xs font-medium text-stone-300 hover:text-white transition-colors"
+                      className="text-xs font-medium text-stone-300 hover:text-white transition-colors whitespace-nowrap"
                     >
                       Mark all read
                     </button>
                     <button 
                       type="button"
                       onClick={handleClearAll}
-                      className="text-xs font-medium text-stone-400 hover:text-rose-300 transition-colors"
+                      className="text-xs font-medium text-stone-400 hover:text-rose-300 transition-colors whitespace-nowrap"
                     >
                       Clear
                     </button>
@@ -142,8 +142,8 @@ export default function NotificationDropdown() {
                               {getIcon(n.type)}
                             </div>
                             <div className="flex-1 min-w-0">
-                               <div className="flex items-start justify-between gap-2 mb-1 pr-16 sm:pr-0">
-                                  <h4 className={`text-sm leading-tight truncate ${!n.read ? 'font-bold text-white' : 'font-semibold text-stone-300'}`}>
+                               <div className="flex items-start justify-between gap-2 mb-1 pr-20 sm:pr-0">
+                                  <h4 className={`text-sm leading-tight truncate ${!n.read ? 'font-bold text-white' : 'font-semibold text-stone-200'}`}>
                                     {n.title}
                                   </h4>
                                   <span className="text-[11px] font-medium text-stone-400 whitespace-nowrap mt-0.5 tabular-nums">
@@ -156,48 +156,48 @@ export default function NotificationDropdown() {
                             </div>
                          </div>
                          
-                         <div className="absolute top-4 right-4 sm:top-5 sm:right-5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity flex gap-1.5">
+                         <div className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity flex gap-1.5">
                             {!n.read && (
                               <button 
                                 onClick={(e) => handleMarkAsRead(e, n._id || n.id || '')}
-                                className="p-2 bg-stone-800 border border-white/10 rounded-xl text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all shadow-xl active:scale-90"
+                                className="min-w-[34px] min-h-[34px] flex items-center justify-center bg-stone-800 border border-white/10 rounded-xl text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all shadow-xl active:scale-90"
                                 type="button"
                                 aria-label={`Mark ${n.title} as read`}
                                 title="Mark as read"
                               >
-                                <Check size={12} />
+                                <Check size={14} />
                               </button>
                             )}
                             <button 
                               onClick={(e) => handleDelete(e, n._id || n.id || '')}
-                              className="p-2 bg-stone-800 border border-white/10 rounded-xl text-stone-500 hover:bg-rose-500 hover:text-white transition-all shadow-xl active:scale-90"
+                              className="min-w-[34px] min-h-[34px] flex items-center justify-center bg-stone-800 border border-white/10 rounded-xl text-stone-300 hover:bg-rose-500 hover:text-white transition-all shadow-xl active:scale-90"
                               type="button"
                               aria-label={`Delete ${n.title}`}
                               title="Delete"
                             >
-                              <Trash2 size={12} />
+                              <Trash2 size={14} />
                             </button>
                          </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="p-10 sm:p-20 text-center space-y-4">
+                  <div className="p-10 sm:p-16 text-center space-y-3">
                     <motion.div 
                       initial={{ scale: 0.8, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      className="w-16 h-16 bg-stone-800/50 rounded-3xl flex items-center justify-center mx-auto mb-6 text-stone-700 border border-white/5"
+                      className="w-14 h-14 bg-stone-800/60 rounded-2xl flex items-center justify-center mx-auto mb-4 text-stone-400 border border-white/5"
                     >
-                      <Bell size={32} strokeWidth={1} />
+                      <Bell size={28} strokeWidth={1.5} />
                     </motion.div>
                     <h3 className="text-sm font-bold text-white">You&apos;re all caught up</h3>
-                    <p className="text-[11px] text-stone-400 font-medium leading-relaxed max-w-[15rem] mx-auto">New activity will appear here.</p>
+                    <p className="text-xs text-stone-400 font-medium leading-relaxed max-w-[15rem] mx-auto">New activity will appear here.</p>
                   </div>
                 )}
               </div>
 
-              <div className="p-4 bg-white/5 border-t border-white/5 text-center">
-                <Link to="/settings" onClick={() => setIsOpen(false)} className="text-xs font-semibold text-stone-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded">
+              <div className="p-3.5 bg-white/5 border-t border-white/10 text-center">
+                <Link to="/settings" onClick={() => setIsOpen(false)} className="text-xs font-semibold text-stone-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded px-2 py-1 inline-block">
                   Notification settings
                 </Link>
               </div>

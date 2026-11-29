@@ -676,17 +676,17 @@ export default function Users() {
         )}
       </AnimatePresence>
 
-      <div className="bg-white dark:bg-stone-900 rounded-[2.5rem] border border-stone-200 dark:border-stone-850 shadow-sm overflow-hidden mt-8 transition-colors">
-        <div className="p-6 border-b border-stone-50 dark:border-stone-850 bg-stone-50/10 dark:bg-stone-950/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 shadow-sm overflow-hidden mt-8 transition-colors">
+        <div className="p-4 sm:p-6 border-b border-stone-100 dark:border-stone-800 bg-stone-50/40 dark:bg-stone-950/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
            <div className="relative w-full sm:max-w-md">
-              <Search className="absolute left-4 top-3 text-stone-300 dark:text-stone-600" size={18} />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-500" size={18} />
               <input 
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Find a member by name or email..." 
                 aria-label="Search members by name or email"
-                className="w-full pl-12 pr-4 py-3 bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all outline-none text-stone-900 dark:text-white"
+                className="w-full min-h-[44px] pl-11 pr-4 py-2.5 bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 transition-all text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500"
               />
            </div>
            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
@@ -694,7 +694,7 @@ export default function Users() {
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
                 aria-label="Filter members by role"
-                className="min-w-0 flex-1 sm:flex-none bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-3 text-sm text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                className="min-w-0 min-h-[44px] flex-1 sm:flex-none bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl px-4 py-2.5 text-sm text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
               >
                 <option value="all">All roles</option>
                 <option value="admin">Admin</option>
@@ -702,7 +702,7 @@ export default function Users() {
                 <option value="author">Author</option>
                 <option value="viewer">Viewer</option>
               </select>
-              <button type="button" onClick={handleExportUsers} disabled={filteredUsers.length === 0} className="px-4 py-3 rounded-xl bg-stone-900 dark:bg-emerald-600 text-white text-sm font-semibold hover:bg-stone-800 dark:hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+              <button type="button" onClick={handleExportUsers} disabled={filteredUsers.length === 0} className="min-h-[44px] px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-emerald-600 text-white text-sm font-semibold hover:bg-stone-800 dark:hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0">
                 Export CSV
               </button>
            </div>
@@ -710,111 +710,109 @@ export default function Users() {
 
         {/* Desktop View */}
         <div className="hidden lg:block overflow-x-auto">
-          <table className="w-full text-left">             <thead>
-              <tr className="border-b border-stone-100 dark:border-stone-850 bg-stone-50/5 dark:bg-stone-950/5">
-                <th className="px-8 py-6 text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest font-display">Craftsman</th>
-                <th className="px-8 py-6 text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest font-display">Privileges</th>
-                <th className="px-8 py-6 text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest font-display">Status & Activity</th>
-                <th className="px-8 py-6 text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest font-display">Initiated</th>
-                <th className="px-8 py-6 text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest font-display">Authentication</th>
-                <th className="px-8 py-6 text-[10px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-widest font-display"></th>
+          <table className="w-full text-left">
+            <thead>
+              <tr className="border-b border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-stone-950/30">
+                <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 font-display">Member</th>
+                <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 font-display">Role</th>
+                <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 font-display">Status & Activity</th>
+                <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 font-display">Joined</th>
+                <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 font-display">Verification</th>
+                <th className="px-6 py-4 text-xs font-semibold text-stone-500 dark:text-stone-400 font-display text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-50 dark:divide-stone-850/60">
+            <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
 {filteredUsers.map((user) => {
               const lastLoginDate = user.lastLogin ? new Date(user.lastLogin) : null;
               const profileId = profile?._id || profile?.id || profile?.uid;
               const userId = user?._id || user?.id || user?.uid;
               const isCurrentUser = (profileId && userId && profileId === userId) || (profile?.email && user?.email && profile.email === user.email);
               
-              // Active if login in last 10 mins OR if it's the current user
               const isActive = isCurrentUser || 
                                (lastLoginDate && (lastLoginDate.getTime() > Date.now() - 10 * 60 * 1000));
               const isEmailVerified = user.emailVerified ?? user.verified ?? null;
 
               return (
-              <tr key={user._id || user.id} className="hover:bg-stone-50/50 dark:hover:bg-stone-850/15 transition-colors group">
-                <td className="px-8 py-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-400 dark:text-stone-500 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-950/40 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-all font-bold shadow-sm border border-stone-200/50 dark:border-stone-800 overflow-hidden relative">
+              <tr key={user._id || user.id} className="hover:bg-stone-50/70 dark:hover:bg-stone-800/40 transition-colors group">
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-600 dark:text-stone-300 transition-all font-bold border border-stone-200/70 dark:border-stone-700 overflow-hidden shrink-0">
                       {user.avatarUrl ? <img src={user.avatarUrl} referrerPolicy="no-referrer" alt={`${user.displayName || user.email} avatar`} className="w-full h-full object-cover" /> : (user.displayName?.charAt(0) || user.email?.charAt(0))}
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-bold text-stone-900 dark:text-white tracking-tight">{user.displayName || 'Team Member'}</p>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-sm font-bold text-stone-900 dark:text-white tracking-tight truncate">{user.displayName || 'Team Member'}</p>
                         {user.role === 'admin' && (
-                          <span className="text-[10px] font-bold bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 px-2 py-0.5 rounded uppercase tracking-wider">Admin</span>
+                          <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">· Admin</span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">{user.email}</p>
-                        {user.jobTitle && (
-                          <span className="text-[10px] font-bold bg-emerald-600 dark:bg-emerald-500 text-white px-2 py-0.5 rounded-full leading-none">
-                            {user.jobTitle}
-                          </span>
-                        )}
-                      </div>
+                      <p className="text-xs text-stone-500 dark:text-stone-400 font-medium mt-0.5 truncate">
+                        {user.email}{user.jobTitle ? ` · ${user.jobTitle}` : ''}
+                      </p>
                     </div>
                   </div>
                 </td>
-                <td className="px-8 py-6">
-                   <div className="relative group/role">
-                      <div className="inline-flex items-center gap-2 bg-stone-50 dark:bg-stone-950 px-3 py-1.5 rounded-xl border border-stone-100 dark:border-stone-850 cursor-help group-hover/role:bg-white dark:group-hover/role:bg-stone-900 group-hover/role:border-emerald-200 dark:group-hover/role:border-emerald-900/40 transition-all">
-                        <Shield size={12} className="text-amber-500" />
-                        <span className="text-[11px] font-bold text-stone-600 dark:text-stone-300 uppercase tracking-widest font-display leading-none">{user.role}</span>
-                        <Info size={10} className="text-stone-300 dark:text-stone-600 group-hover/role:text-blue-400 transition-colors" />
-                      </div>
+                <td className="px-6 py-4">
+                   <div className="relative group/role inline-block">
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-200 capitalize cursor-help py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-md"
+                      >
+                        <Shield size={13} className="text-amber-500 shrink-0" />
+                        <span>{user.role}</span>
+                        <Info size={12} className="text-stone-400 dark:text-stone-500 group-hover/role:text-emerald-500 transition-colors" />
+                      </button>
                       
-                      <div className="absolute bottom-full left-0 mb-3 w-64 opacity-0 pointer-events-none group-hover/role:opacity-100 group-hover/role:pointer-events-auto transition-all duration-300 transform translate-y-2 group-hover/role:translate-y-0 z-20">
-                         <div className="bg-stone-900 dark:bg-stone-950 text-white p-4 rounded-2xl shadow-2xl shadow-stone-900/20 dark:shadow-black/50 text-[11px] font-medium leading-relaxed relative border border-white/5 dark:border-stone-850">
-                            <div className="flex items-center gap-2 mb-2 text-emerald-400 border-b border-white/10 dark:border-stone-800 pb-2">
-                               <Shield size={12} />
-                               <span className="uppercase font-bold tracking-widest">{user.role} Privileges</span>
+                      <div className="absolute bottom-full left-0 mb-2 w-64 opacity-0 pointer-events-none group-hover/role:opacity-100 group-focus-within/role:opacity-100 transition-all duration-200 z-20">
+                         <div className="bg-stone-900 dark:bg-stone-950 text-white p-4 rounded-2xl shadow-xl text-xs font-medium leading-relaxed relative border border-stone-800">
+                            <div className="flex items-center gap-2 mb-2 text-emerald-400 border-b border-stone-800 pb-2">
+                               <Shield size={13} />
+                               <span className="capitalize font-bold">{user.role} Role</span>
                             </div>
-                            <p className="text-stone-300 dark:text-stone-400">
+                            <p className="text-stone-300">
                                {ROLE_DESCRIPTIONS[String(user.role).toLowerCase()] || 'Standard access level within the platform ecosystem.'}
                             </p>
-                            <div className="absolute -bottom-1.5 left-6 w-3 h-3 bg-stone-900 dark:bg-stone-950 rotate-45 border-b border-r border-white/5 dark:border-stone-800" />
                          </div>
                       </div>
                    </div>
                 </td>
-                <td className="px-8 py-6">
-                   <div className="flex items-center gap-3">
-                      <div className={`w-2.5 h-2.5 rounded-full ${
-                        isActive ? 'bg-emerald-500' : 'bg-stone-300 dark:bg-stone-700'
-                      }`} />
-                      <div className="flex flex-col">
-                        <span className={`text-[11px] font-bold uppercase tracking-wider ${
-                          isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-500 dark:text-stone-400'
-                        }`}>
-                          {isActive ? 'Active now' : user.lastLogin ? 'Inactive' : 'No activity yet'}
-                        </span>
-                        <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">
-                          {isActive ? 'Current Session' : user.lastLogin ? (
-                            safeFormatDistanceToNow(user.lastLogin)
-                          ) : safeFormatDistanceToNow(user.createdAt || new Date())}
-                        </span>
-                      </div>
+                <td className="px-6 py-4">
+                   <div className="flex flex-col">
+                     <span className={`text-xs font-bold ${
+                       isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-600 dark:text-stone-300'
+                     }`}>
+                       {isActive ? 'Active now' : user.lastLogin ? 'Inactive' : 'No activity yet'}
+                     </span>
+                     <span className="text-xs text-stone-500 dark:text-stone-400 font-medium tabular-nums">
+                       {isActive ? 'Current session' : user.lastLogin ? (
+                         safeFormatDistanceToNow(user.lastLogin)
+                       ) : safeFormatDistanceToNow(user.createdAt || new Date())}
+                     </span>
                    </div>
                 </td>
-                <td className="px-8 py-6">
-                   <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 font-medium text-xs tabular-nums">
-                      <Calendar size={14} className="text-stone-400 dark:text-stone-500" />
+                <td className="px-6 py-4">
+                   <div className="flex items-center gap-2 text-stone-600 dark:text-stone-300 font-medium text-xs tabular-nums">
+                      <Calendar size={14} className="text-stone-400 dark:text-stone-500 shrink-0" />
                       {user.createdAt ? new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
                    </div>
                 </td>
-                <td className="px-8 py-6">
-                   <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-lg uppercase tracking-wider border border-emerald-200/60 dark:border-emerald-900/40 font-display">
+                <td className="px-6 py-4">
+                   <span className={`text-xs font-semibold ${
+                     isEmailVerified === true
+                       ? 'text-emerald-700 dark:text-emerald-400'
+                       : isEmailVerified === false
+                       ? 'text-amber-700 dark:text-amber-400'
+                       : 'text-stone-600 dark:text-stone-300'
+                   }`}>
                      {isEmailVerified === true ? 'Verified' : isEmailVerified === false ? 'Unverified' : 'Registered'}
                    </span>
                 </td>
-                <td className="px-8 py-6 text-right">
+                <td className="px-6 py-4 text-right">
                   <div className="flex items-center justify-end gap-1">
                     <button
                       type="button"
                       onClick={() => handleEditUser(user)}
-                      className="w-10 h-10 rounded-xl text-stone-400 dark:text-stone-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors flex items-center justify-center border border-transparent hover:border-blue-100 dark:hover:border-blue-900/40"
+                      className="w-10 h-10 rounded-xl text-stone-500 dark:text-stone-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors flex items-center justify-center border border-transparent hover:border-blue-100 dark:hover:border-blue-900/40"
                       aria-label={`Edit ${user.displayName || user.email}`}
                       title="Edit User"
                     >
@@ -823,17 +821,17 @@ export default function Users() {
                     <button
                       type="button"
                       onClick={() => initiateMessage(user)}
-                      className="w-10 h-10 rounded-xl text-stone-400 dark:text-stone-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors flex items-center justify-center border border-transparent hover:border-emerald-100 dark:hover:border-emerald-900/40"
+                      className="w-10 h-10 rounded-xl text-stone-500 dark:text-stone-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors flex items-center justify-center border border-transparent hover:border-emerald-100 dark:hover:border-emerald-900/40"
                       aria-label={`Message ${user.displayName || user.email}`}
                       title="Send Private Message"
                     >
                       <Mail size={17} />
                     </button>
-                    {(profile?._id !== (user._id || user.id)) && (
+                    {!isCurrentUser && (
                       <button
                         type="button"
                         onClick={() => initiateDelete(user)}
-                        className="w-10 h-10 rounded-xl text-stone-400 dark:text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors flex items-center justify-center border border-transparent hover:border-rose-100 dark:hover:border-rose-900/40"
+                        className="w-10 h-10 rounded-xl text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors flex items-center justify-center border border-transparent hover:border-rose-100 dark:hover:border-rose-900/40"
                         aria-label={`Delete ${user.displayName || user.email}`}
                         title="Delete User"
                       >
@@ -858,50 +856,58 @@ export default function Users() {
          </div>
  
          {/* Mobile Card View */}
-         <div className="lg:hidden p-4 space-y-4">
+         <div className="lg:hidden p-4 space-y-3.5">
            {!fetching && filteredUsers.length === 0 && <p className="py-10 text-center text-sm text-stone-600 dark:text-stone-400">No members match those filters. Try another search or role.</p>}
            {filteredUsers.map((user) => {
              const lastLoginDate = user.lastLogin ? new Date(user.lastLogin) : null;
-             const isActive = (profile?.uid === (user._id || user.id)) || 
+             const profileId = profile?._id || profile?.id || profile?.uid;
+             const userId = user?._id || user?.id || user?.uid;
+             const isCurrentUser = (profileId && userId && profileId === userId) || (profile?.email && user?.email && profile.email === user.email);
+             const isActive = isCurrentUser ||
                               (lastLoginDate && (lastLoginDate.getTime() > Date.now() - 10 * 60 * 1000));
  
              return (
-             <div key={user._id || user.id} className="bg-stone-50/50 dark:bg-stone-950/20 border border-stone-100 dark:border-stone-850 rounded-3xl p-5 space-y-4">
-               <div className="flex items-center justify-between">
-                 <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-400 dark:text-stone-500 font-bold shadow-sm border border-stone-200/50 dark:border-stone-800 overflow-hidden">
+             <div key={user._id || user.id} className="bg-stone-50/70 dark:bg-stone-950/40 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 space-y-3.5">
+               <div className="flex items-start justify-between gap-2">
+                 <div className="flex items-center gap-3 min-w-0">
+                   <div className="w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-600 dark:text-stone-300 font-bold border border-stone-200/70 dark:border-stone-700 overflow-hidden shrink-0">
                      {user.avatarUrl ? <img src={user.avatarUrl} referrerPolicy="no-referrer" alt={`${user.displayName || user.email} avatar`} className="w-full h-full object-cover" /> : (user.displayName?.charAt(0) || user.email?.charAt(0))}
                    </div>
-                   <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-bold text-stone-900 dark:text-white tracking-tight">{user.displayName || 'Anonymous'}</p>
+                   <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <p className="text-sm font-bold text-stone-900 dark:text-white tracking-tight truncate">{user.displayName || 'Team Member'}</p>
                       {user.role === 'admin' && (
-                        <span className="text-[8px] font-black bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 px-1.5 py-0.5 rounded uppercase tracking-widest shadow-sm">Founder</span>
-                      )}
-                      {user.jobTitle && (
-                        <span className="text-[8px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded uppercase tracking-widest leading-none">
-                          {user.jobTitle}
-                        </span>
+                        <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">· Admin</span>
                       )}
                     </div>
-                    <p className="text-[10px] text-stone-400 dark:text-stone-500 font-medium">{user.email}</p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 font-medium truncate">
+                      {user.email}{user.jobTitle ? ` · ${user.jobTitle}` : ''}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 shrink-0">
                   <button 
                     onClick={() => handleEditUser(user)}
                     type="button"
                     aria-label={`Edit ${user.displayName || user.email}`}
-                    className="p-2.5 text-stone-500 dark:text-stone-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors rounded-xl hover:bg-blue-50 dark:hover:bg-blue-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   >
                     <Edit2 size={16} />
                   </button>
-                  {(profile?._id !== (user._id || user.id)) && (
+                  <button 
+                    onClick={() => initiateMessage(user)}
+                    type="button"
+                    aria-label={`Message ${user.displayName || user.email}`}
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  >
+                    <Mail size={16} />
+                  </button>
+                  {!isCurrentUser && (
                     <button 
                       onClick={() => initiateDelete(user)}
                       type="button"
                       aria-label={`Delete ${user.displayName || user.email}`}
-                      className="p-2.5 text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -909,30 +915,26 @@ export default function Users() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3">
-                <div className="inline-flex items-center gap-1.5 bg-white dark:bg-stone-950 px-2.5 py-1 rounded-lg border border-stone-100 dark:border-stone-850">
-                  <Shield size={10} className="text-emerald-600 dark:text-emerald-400" />
-                  <span className="text-[9px] font-bold text-stone-600 dark:text-stone-300 uppercase tracking-widest leading-none">{user.role}</span>
-                </div>
-                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border shadow-sm ${
-                  isActive ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100/30 dark:border-emerald-900/30 text-emerald-600 dark:text-emerald-400' : 'bg-white dark:bg-stone-950 border-stone-100 dark:border-stone-850 text-stone-500 dark:text-stone-400'
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-stone-700 dark:text-stone-300 capitalize">
+                  <Shield size={12} className="text-amber-500 shrink-0" />
+                  {user.role}
+                </span>
+                <span aria-hidden="true" className="text-stone-300 dark:text-stone-700">·</span>
+                <span className={`font-semibold ${
+                  isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-600 dark:text-stone-400'
                 }`}>
-                  <div className={`w-1.5 h-1.5 rounded-full ${
-                    isActive ? 'bg-emerald-500' : 'bg-stone-300 dark:bg-stone-700'
-                  }`} />
-                  <span className="text-[10px] font-bold uppercase tracking-wider leading-none">
-                    {isActive ? 'Active now' : user.lastLogin ? 'Inactive' : 'No activity yet'}
-                  </span>
-                </div>
+                  {isActive ? 'Active now' : user.lastLogin ? 'Inactive' : 'No activity yet'}
+                </span>
               </div>
 
-              <div className="pt-3 border-t border-stone-100 dark:border-stone-850 flex items-center justify-between">
-                 <div className="flex items-center gap-1.5 text-[10px] text-stone-400 dark:text-stone-500 font-bold uppercase tracking-widest">
-                    <Calendar size={10} className="text-blue-400" />
-                    Joined {user.createdAt ? new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : 'Recently'}
+              <div className="pt-3 border-t border-stone-200/70 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+                 <div className="flex items-center gap-1.5">
+                    <Calendar size={12} className="text-stone-400 dark:text-stone-500 shrink-0" />
+                    <span>Joined {user.createdAt ? new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : 'Recently'}</span>
                  </div>
-                 <span className="text-[8px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 px-2 py-1 rounded-md uppercase tracking-widest flex items-center gap-1 border border-emerald-100/10 dark:border-emerald-900/10">
-                   {user.lastLogin ? `Last Login: ${safeFormatDistanceToNow(user.lastLogin)}` : safeFormatDistanceToNow(user.createdAt || new Date())}
+                 <span>
+                   {user.lastLogin ? `Last seen ${safeFormatDistanceToNow(user.lastLogin)}` : safeFormatDistanceToNow(user.createdAt || new Date())}
                  </span>
               </div>
             </div>

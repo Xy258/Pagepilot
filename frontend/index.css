@@ -133,3 +133,24 @@
 }
 .dark .rich-text-content [style*='color'] { color: inherit !important; }
 .dark .rich-text-content [style*='background-color'] { background-color: transparent !important; }
+
+.rich-text-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.rich-text-content pre,
+.rich-text-content table {
+  max-width: 100%;
+  overflow-x: auto;
+  display: block;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+

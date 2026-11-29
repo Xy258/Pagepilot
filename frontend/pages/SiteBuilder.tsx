@@ -147,11 +147,11 @@ function SortableItem({
       ref={setNodeRef}
       style={dndStyle}
       onClick={onSelect}
-      className={`group relative bg-white transition-all overflow-hidden
-        ${!isPreviewMode ? `${getRadiusClass()} border mb-4 cursor-pointer p-8` : 'p-0 mb-0'}
-        ${isSelected && !isPreviewMode ? 'border-amber-400 ring-4 ring-amber-400/5 shadow-2xl' : !isPreviewMode ? 'border-stone-100 shadow-sm' : ''}
-        ${!isPreviewMode ? 'hover:shadow-2xl hover:shadow-stone-900/5' : ''}
-        ${isDragging ? 'opacity-60 scale-[0.98] ring-4 ring-stone-900/5 rotate-1' : ''}
+      className={`group relative bg-white dark:bg-stone-900 transition-all overflow-hidden
+        ${!isPreviewMode ? `${getRadiusClass()} border mb-4 cursor-pointer p-5 sm:p-8` : 'p-0 mb-0'}
+        ${isSelected && !isPreviewMode ? 'border-emerald-500 ring-2 ring-emerald-500/15 shadow-lg' : !isPreviewMode ? 'border-stone-200 dark:border-stone-800 shadow-sm' : ''}
+        ${!isPreviewMode ? 'hover:shadow-md' : ''}
+        ${isDragging ? 'opacity-60 scale-[0.98] ring-2 ring-stone-900/10 dark:ring-stone-100/10' : ''}
         ${isRefining ? 'pointer-events-none' : ''}`}
     >
       <AnimatePresence>
@@ -160,76 +160,78 @@ function SortableItem({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-50 bg-white/60 backdrop-blur-[2px] flex flex-col items-center justify-center space-y-4"
+            className="absolute inset-0 z-50 bg-white/80 dark:bg-stone-950/80 backdrop-blur-xs flex flex-col items-center justify-center space-y-3"
           >
-            <div className="relative">
-              <motion.div 
-                animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute inset-0 bg-amber-400 blur-2xl rounded-full"
-              />
-              <Loader2 size={32} className="text-amber-500 animate-spin relative z-10" />
-            </div>
-            <p className="text-[10px] font-black text-amber-600 uppercase tracking-[0.3em] font-serif">Refining Essence...</p>
+            <Loader2 size={28} className="text-emerald-600 dark:text-emerald-400 animate-spin" />
+            <p className="text-xs font-semibold text-stone-700 dark:text-stone-200 tracking-wide">Refining section...</p>
           </motion.div>
         )}
       </AnimatePresence>
       {!isPreviewMode && (
-        <div className={`absolute top-4 left-4 flex items-center gap-2 transition-all duration-300 transform 
-          ${isSelected ? 'opacity-100 translate-x-0' : 'opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0'}`}>
-          <div {...attributes} {...listeners} className="p-2 hover:bg-stone-50 rounded-lg text-stone-400 cursor-grab active:cursor-grabbing transition-colors">
-            <GripVertical size={16} />
+        <div className={`absolute top-3.5 left-3.5 flex items-center gap-1.5 transition-all duration-200 z-20
+          ${isSelected ? 'opacity-100' : 'opacity-80 sm:opacity-0 sm:group-hover:opacity-100'}`}>
+          <div {...attributes} {...listeners} className="p-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-lg text-stone-500 dark:text-stone-400 cursor-grab active:cursor-grabbing transition-colors min-w-[34px] min-h-[34px] flex items-center justify-center">
+            <GripVertical size={15} />
           </div>
-          <span className="text-[10px] font-bold text-stone-300 uppercase tracking-[0.2em]">{section.type}</span>
+          <span className="text-[11px] font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">{section.type}</span>
         </div>
       )}
 
       {!isPreviewMode && (
-        <div className={`absolute top-4 right-4 flex gap-1 transition-all duration-300 transform 
-          ${isSelected ? 'opacity-100 translate-x-0' : 'opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0'}`}>
+        <div className={`absolute top-3.5 right-3.5 flex items-center gap-1 transition-all duration-200 z-20 bg-white/90 dark:bg-stone-900/90 backdrop-blur-xs rounded-lg p-0.5 border border-stone-200/80 dark:border-stone-800
+          ${isSelected ? 'opacity-100' : 'opacity-90 sm:opacity-0 sm:group-hover:opacity-100'}`}>
           <button 
-            onClick={(e) => { e.stopPropagation(); onRefine(section.id, "Improve this content to be more engaging, professional and aligned with the high-quality professional aesthetic while keeping the same structure."); }} 
-            className="p-1.5 hover:bg-amber-50 rounded-lg text-amber-500 hover:text-amber-600 transition-colors"
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onRefine(section.id, "Improve this content to be more engaging, professional and aligned with a clear editorial aesthetic while keeping the same structure."); }} 
+            className="p-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-md text-emerald-600 dark:text-emerald-400 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
             title="Auto-Polish with AI"
+            aria-label="Auto-Polish section with AI"
           >
             <Sparkles size={14}/>
           </button>
-          <div className="w-px h-4 bg-stone-100 mx-1 self-center" />
+          <div className="w-px h-4 bg-stone-200 dark:bg-stone-800 mx-0.5 self-center" />
           <button 
+            type="button"
             onClick={(e) => { e.stopPropagation(); moveSection(idx, 'up'); }} 
             disabled={isFirst}
-            className="p-1.5 hover:bg-stone-50 rounded-lg text-stone-300 hover:text-stone-900 disabled:opacity-20 transition-colors"
+            className="p-1.5 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-md text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white disabled:opacity-30 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+            aria-label="Move section up"
           >
             <ChevronUp size={14}/>
           </button>
           <button 
+            type="button"
             onClick={(e) => { e.stopPropagation(); moveSection(idx, 'down'); }} 
             disabled={isLast}
-            className="p-1.5 hover:bg-stone-50 rounded-lg text-stone-300 hover:text-stone-900 disabled:opacity-20 transition-colors"
+            className="p-1.5 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-md text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white disabled:opacity-30 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+            aria-label="Move section down"
           >
             <ChevronDown size={14}/>
           </button>
-          <div className="w-px h-4 bg-stone-100 mx-1 self-center" />
+          <div className="w-px h-4 bg-stone-200 dark:bg-stone-800 mx-0.5 self-center" />
           <button 
+            type="button"
             onClick={(e) => { e.stopPropagation(); removeSection(section.id); }} 
-            className="p-1.5 hover:bg-rose-50 rounded-lg text-stone-200 hover:text-rose-500 transition-colors"
+            className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-md text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+            aria-label="Remove section"
           >
             <Trash2 size={14}/>
           </button>
         </div>
       )}
 
-      <div className={`space-y-6 ${getFontClass()}`}>
+      <div className={`space-y-6 ${!isPreviewMode ? 'pt-6' : ''} ${getFontClass()}`}>
         {section.type === 'hero' && (
-          <div className="text-center py-12 space-y-6">
-            <h1 className={`text-4xl font-bold tracking-tight leading-tight px-4`} style={{ color: style.primaryColor }}>
+          <div className="text-center py-8 sm:py-12 space-y-5">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight px-2 sm:px-4 text-balance text-stone-900 dark:text-white" style={{ color: style.primaryColor }}>
               {section.content.title}
             </h1>
-            <p className="text-stone-500 max-w-sm mx-auto text-sm leading-relaxed font-medium">
+            <p className="text-stone-600 dark:text-stone-300 max-w-md mx-auto text-sm leading-relaxed font-medium">
               {section.content.subtitle}
             </p>
             <button 
-              className={`px-8 py-3 text-white ${getRadiusClass()} text-xs font-bold uppercase tracking-widest hover:scale-105 transition-all shadow-lg`}
+              type="button"
+              className={`px-7 py-3 text-white ${getRadiusClass()} text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-all shadow-md`}
               style={{ backgroundColor: style.accentColor }}
             >
               {section.content.buttonText}
@@ -238,15 +240,15 @@ function SortableItem({
         )}
 
         {section.type === 'features' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-2 sm:p-4">
             {section.content.items?.map((item: any, i: number) => (
-              <div key={i} className="flex gap-4 items-start p-5 bg-stone-50 rounded-2xl border border-stone-100/50">
-                <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0" style={{ color: style.accentColor }}>
+              <div key={i} className="flex gap-4 items-start p-5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/70 dark:border-stone-700/70">
+                <div className="w-10 h-10 rounded-xl bg-white dark:bg-stone-900 border border-stone-200/60 dark:border-stone-700 shadow-xs flex items-center justify-center shrink-0" style={{ color: style.accentColor }}>
                   <Sparkles size={18} />
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-stone-900 mb-1">{item.title}</h4>
-                  <p className="text-[11px] text-stone-500 leading-relaxed font-medium">{item.description}</p>
+                <div className="min-w-0">
+                  <h4 className="text-sm font-bold text-stone-900 dark:text-white mb-1">{item.title}</h4>
+                  <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">{item.description}</p>
                 </div>
               </div>
             ))}
@@ -254,48 +256,68 @@ function SortableItem({
         )}
 
         {section.type === 'text' && (
-          <div className="py-8 px-6 space-y-4">
-             <h3 className="text-xl font-bold text-stone-900" style={{ color: style.primaryColor }}>{section.content.title}</h3>
-             <div className="text-sm text-stone-600 leading-relaxed font-medium whitespace-pre-wrap">
+          <div className="py-6 px-3 sm:px-6 space-y-3">
+             <h3 className="text-xl font-bold text-stone-900 dark:text-white" style={{ color: style.primaryColor }}>{section.content.title}</h3>
+             <div className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed whitespace-pre-wrap">
                {section.content.body}
              </div>
           </div>
         )}
 
         {section.type === 'image' && (
-          <div className={`overflow-hidden ${getRadiusClass()} bg-stone-100 border border-stone-200 aspect-[16/9] relative group/img`}>
-             <img src={section.content.url || 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1200&auto=format&fit=crop'} alt="Section" referrerPolicy="no-referrer" crossOrigin="anonymous" className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110" />
-             <div className="absolute inset-0 bg-gradient-to-t from-stone-900/60 to-transparent flex items-end p-8">
-               <p className="text-white text-xs font-bold uppercase tracking-widest opacity-80">{section.content.caption}</p>
-             </div>
+          <div className={`overflow-hidden ${getRadiusClass()} bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 aspect-[16/9] relative group/img flex items-center justify-center`}>
+             {section.content.url ? (
+               <img src={section.content.url} alt={section.content.caption || 'Section visual'} referrerPolicy="no-referrer" crossOrigin="anonymous" className="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-105" />
+             ) : (
+               <div className="flex flex-col items-center gap-2 text-stone-400 dark:text-stone-500">
+                 <ImageIcon size={32} strokeWidth={1.5} />
+                 <span className="text-xs font-medium">Set an image URL in Properties</span>
+               </div>
+             )}
+             {section.content.caption && (
+               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5 sm:p-8 pointer-events-none">
+                 <p className="text-white text-xs font-bold uppercase tracking-wider">{section.content.caption}</p>
+               </div>
+             )}
           </div>
         )}
 
         {section.type === 'gallery' && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-2">
-                {[1, 2, 3].map((_, i) => (
-                  <div key={i} className={`aspect-square bg-stone-100 ${getRadiusClass()} overflow-hidden border border-stone-100`}>
-                <img src={section.content.urls?.[i] || `https://images.unsplash.com/photo-${1500 + i}?w=400&h=400&fit=crop`} alt="Gallery" referrerPolicy="no-referrer" crossOrigin="anonymous" className="w-full h-full object-cover" />
-              </div>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-2">
+            {[0, 1, 2].map((i) => {
+              const url = section.content.urls?.[i];
+              return (
+                <div key={i} className={`aspect-square bg-stone-100 dark:bg-stone-800 ${getRadiusClass()} overflow-hidden border border-stone-200 dark:border-stone-700 flex items-center justify-center`}>
+                  {url ? (
+                    <img src={url} alt={`Gallery item ${i + 1}`} referrerPolicy="no-referrer" crossOrigin="anonymous" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="flex flex-col items-center gap-1.5 text-stone-400 dark:text-stone-500 p-4 text-center">
+                      <ImageIcon size={24} strokeWidth={1.5} />
+                      <span className="text-[11px] font-medium">Image {i + 1}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 
         {section.type === 'pricing' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-6">
             {section.content.tiers?.map((tier: any, i: number) => (
-              <div key={i} className={`p-6 rounded-3xl border ${i === 1 ? 'border-amber-200 bg-amber-50/30' : 'border-stone-100 bg-stone-50/50'} text-center space-y-4`}>
-                <h4 className="text-[10px] font-bold text-stone-400 uppercase tracking-[0.2em]">{tier.name}</h4>
-                <p className="text-2xl font-bold text-stone-900" style={{ color: i === 1 ? style.accentColor : style.primaryColor }}>
+              <div key={i} className={`p-5 sm:p-6 rounded-2xl border ${i === 1 ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-800/40'} text-center space-y-4`}>
+                <h4 className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">{tier.name}</h4>
+                <p className="text-2xl font-bold tabular-nums text-stone-900 dark:text-white" style={{ color: i === 1 ? style.accentColor : style.primaryColor }}>
                   {tier.price}
                 </p>
                 <div className="space-y-2">
                    {tier.features?.map((f: string, j: number) => (
-                     <p key={j} className="text-[10px] text-stone-500 font-medium">{f}</p>
+                     <p key={j} className="text-xs text-stone-600 dark:text-stone-300 font-medium">{f}</p>
                    ))}
                 </div>
                 <button 
-                  className={`w-full py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${i === 1 ? 'bg-stone-900 text-white' : 'border border-stone-200 text-stone-500 hover:bg-stone-100'}`}
+                  type="button"
+                  className={`w-full py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all ${i === 1 ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900' : 'border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'}`}
                 >
                   Choose {tier.name}
                 </button>
@@ -305,17 +327,16 @@ function SortableItem({
         )}
 
         {section.type === 'testimonials' && (
-          <div className="space-y-8 py-8">
-            <div className="text-[10px] font-bold text-stone-300 uppercase tracking-[0.2em] text-center">Audience Reviews</div>
-            <div className="grid grid-cols-1 gap-10 px-8">
+          <div className="space-y-6 py-6">
+            <div className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider text-center">Customer Reviews</div>
+            <div className="grid grid-cols-1 gap-8 px-4 sm:px-8">
               {section.content.v?.map((v: any, i: number) => (
-                <div key={i} className="text-center space-y-4">
-                  <div className="text-4xl text-stone-200 font-serif leading-none opacity-20">"</div>
-                  <p className="text-lg text-stone-800 leading-relaxed italic px-4">"{v.text}"</p>
+                <div key={i} className="text-center space-y-3">
+                  <p className="text-base sm:text-lg text-stone-800 dark:text-stone-100 leading-relaxed italic px-2 sm:px-4">"{v.text}"</p>
                   <div className="flex flex-col items-center">
-                    <div className="w-12 h-px bg-stone-100 mb-4" />
-                    <div className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">
-                      {v.author} <span className="opacity-40 px-2">|</span> {v.role}
+                    <div className="w-10 h-px bg-stone-200 dark:bg-stone-700 mb-3" />
+                    <div className="text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">
+                      {v.author} <span className="opacity-50 px-2">·</span> {v.role}
                     </div>
                   </div>
                 </div>
@@ -326,17 +347,16 @@ function SortableItem({
 
         {section.type === 'cta' && (
           <div 
-            className={`p-10 text-center text-white ${getRadiusClass()} space-y-8 overflow-hidden relative shadow-2xl`}
+            className={`p-8 sm:p-10 text-center text-white ${getRadiusClass()} space-y-6 overflow-hidden relative shadow-lg`}
             style={{ backgroundColor: style.primaryColor }}
           >
-            <div className="absolute inset-0 opacity-10 bg-white/5" />
-            <div className="relative z-10 space-y-6">
-              <h2 className="text-3xl font-bold tracking-tight">{section.content.title || 'Start Your Journey'}</h2>
-              <div className="flex flex-col items-center gap-6">
-                <p className="text-white/60 text-xs italic font-medium">{section.content.ctaText || 'Connect with the designer today'}</p>
-                <div className="w-32 h-px bg-white/20" />
+            <div className="relative z-10 space-y-5">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-balance">{section.content.title || 'Start Your Journey'}</h2>
+              <div className="flex flex-col items-center gap-5">
+                <p className="text-white/80 text-sm max-w-md">{section.content.ctaText || 'Connect with our team today.'}</p>
                 <button 
-                  className={`px-10 py-4 bg-white rounded-2xl text-xs font-bold uppercase tracking-[0.2em] hover:scale-105 transition-all shadow-xl`}
+                  type="button"
+                  className="px-8 py-3.5 bg-white rounded-xl text-xs font-bold uppercase tracking-wider hover:opacity-95 transition-all shadow-md"
                   style={{ color: style.primaryColor }}
                 >
                   {section.content.buttonLabel || 'Get Started'}
@@ -347,18 +367,18 @@ function SortableItem({
         )}
 
         {section.type === 'contact' && (
-          <div className="py-8 px-6 space-y-6">
-             <div className="text-center space-y-2">
-                <h3 className="text-xl font-bold text-stone-900">{section.content.title || 'Get in Touch'}</h3>
-                <p className="text-xs text-stone-400 font-medium">{section.content.subtitle || 'We typically reply within 24 hours'}</p>
+          <div className="py-6 px-3 sm:px-6 space-y-5">
+             <div className="text-center space-y-1.5">
+                <h3 className="text-xl font-bold text-stone-900 dark:text-white">{section.content.title || 'Get in Touch'}</h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">{section.content.subtitle || 'We typically reply within 24 hours'}</p>
              </div>
              <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                   <input placeholder="Name" className="bg-stone-50 border border-stone-100 rounded-xl px-4 py-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-stone-900/5 transition-all" />
-                   <input placeholder="Email" className="bg-stone-50 border border-stone-100 rounded-xl px-4 py-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-stone-900/5 transition-all" />
+                   <input placeholder="Name" className="bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-4 py-3 text-xs font-medium text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all" />
+                   <input placeholder="Email" className="bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-4 py-3 text-xs font-medium text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all" />
                 </div>
-                <textarea placeholder="Your Message" className="w-full bg-stone-50 border border-stone-100 rounded-xl px-4 py-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-stone-900/5 transition-all h-24 resize-none" />
-                <button className={`w-full py-3 text-white font-bold uppercase tracking-widest text-[10px] ${getRadiusClass()} transition-all shadow-lg shadow-stone-900/10`} style={{ backgroundColor: style.primaryColor }}>
+                <textarea placeholder="Your Message" className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-4 py-3 text-xs font-medium text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all h-24 resize-none" />
+                <button type="button" className={`w-full py-3 text-white font-bold uppercase tracking-wider text-xs ${getRadiusClass()} transition-all shadow-sm`} style={{ backgroundColor: style.primaryColor }}>
                    Send Inquiry
                 </button>
              </div>
@@ -366,18 +386,14 @@ function SortableItem({
         )}
 
         {section.type === 'footer' && (
-          <div className="pt-8 pb-4 border-t border-stone-100 text-center space-y-6">
-             <div className="flex justify-center gap-8 text-[10px] font-bold text-stone-400 uppercase tracking-widest">
-                <span className="hover:text-stone-900 cursor-pointer transition-colors font-display">About</span>
-                <span className="hover:text-stone-900 cursor-pointer transition-colors font-display">Privacy</span>
-                <span className="hover:text-stone-900 cursor-pointer transition-colors font-display">Terms</span>
-                <span className="hover:text-stone-900 cursor-pointer transition-colors font-display">Contact</span>
+          <div className="pt-8 pb-4 border-t border-stone-200 dark:border-stone-800 text-center space-y-4">
+             <div className="flex flex-wrap justify-center gap-6 text-xs font-semibold text-stone-500 dark:text-stone-400 uppercase tracking-wider">
+                <span className="hover:text-stone-900 dark:hover:text-white cursor-pointer transition-colors">About</span>
+                <span className="hover:text-stone-900 dark:hover:text-white cursor-pointer transition-colors">Privacy</span>
+                <span className="hover:text-stone-900 dark:hover:text-white cursor-pointer transition-colors">Terms</span>
+                <span className="hover:text-stone-900 dark:hover:text-white cursor-pointer transition-colors">Contact</span>
              </div>
-             <p className="text-[10px] text-stone-300 font-medium uppercase tracking-[0.2em]">© 2026 {section.content.companyName || 'Page Pilot'}. All Rights Reserved.</p>
-             <div className="flex justify-center gap-2 grayscale brightness-50 opacity-30">
-                <Rocket size={10} className="text-stone-400" />
-                <span className="text-[7px] font-black uppercase tracking-[0.3em] text-stone-400">Created with Page Pilot</span>
-             </div>
+             <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">© 2026 {section.content.companyName || 'Page Pilot'}. All rights reserved.</p>
           </div>
         )}
       </div>
@@ -389,38 +405,40 @@ function SortableItem({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-white via-white/95 to-transparent z-40"
+            className="mt-4 pt-3 border-t border-stone-200/80 dark:border-stone-800 z-30"
           >
             {!showAIInput ? (
-              <div className="flex items-center justify-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <button 
-                  onClick={(e) => { e.stopPropagation(); onRefine(section.id, "Completely rewrite this section with ultra-creative, high-conversion copy based on the site mission."); }}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-amber-500 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-amber-600 transition-all shadow-xl shadow-amber-500/20 active:scale-95"
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onRefine(section.id, "Rewrite this section with clearer, more engaging copy based on the site goal."); }}
+                  className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl font-semibold text-xs hover:bg-emerald-700 transition-all shadow-sm active:scale-95 whitespace-nowrap"
                 >
                   <Wand2 size={14} />
-                  Expressive Rewrite
+                  Rewrite Section
                 </button>
                 <button 
+                  type="button"
                   onClick={(e) => { e.stopPropagation(); setShowAIInput(true); }}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-stone-900 text-white rounded-xl font-bold text-[10px] uppercase tracking-widest hover:bg-stone-800 transition-all shadow-xl shadow-stone-950/20 active:scale-95"
+                  className="flex items-center gap-2 px-4 py-2 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 rounded-xl font-semibold text-xs hover:bg-stone-800 dark:hover:bg-white transition-all shadow-sm active:scale-95 whitespace-nowrap"
                 >
-                  <Sparkles size={14} className="text-amber-400" />
-                  Custom Instructions
+                  <Sparkles size={14} className="text-emerald-400 dark:text-emerald-600" />
+                  Custom Prompt
                 </button>
               </div>
             ) : (
               <motion.div 
-                initial={{ scale: 0.95 }}
+                initial={{ scale: 0.98 }}
                 animate={{ scale: 1 }}
-                className="max-w-md mx-auto bg-stone-50 border border-stone-200 rounded-2xl p-2 flex items-center gap-2 shadow-2xl"
+                className="max-w-md mx-auto bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl p-2 flex items-center gap-2 shadow-lg"
                 onClick={(e) => e.stopPropagation()}
               >
                 <textarea
                   autoFocus
-                  placeholder="Ex: Make it more formal, expand on the features..."
+                  placeholder="Ex: Make it more concise, highlight key benefits..."
                   value={localPrompt}
                   onChange={(e) => setLocalPrompt(e.target.value)}
-                  className="flex-1 bg-transparent border-none text-xs font-medium p-3 focus:outline-none resize-none h-10 custom-scrollbar"
+                  className="flex-1 bg-transparent border-none text-xs font-medium text-stone-900 dark:text-white placeholder:text-stone-400 p-2.5 focus:outline-none resize-none h-10"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
@@ -432,19 +450,23 @@ function SortableItem({
                 />
                 <div className="flex items-center gap-1 shrink-0 p-1">
                   <button 
+                    type="button"
                     onClick={() => setShowAIInput(false)}
-                    className="p-2 text-stone-400 hover:text-stone-900 transition-colors"
+                    className="p-2 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors"
+                    aria-label="Cancel prompt"
                   >
                     <X size={16} />
                   </button>
                   <button 
+                    type="button"
                     disabled={!localPrompt || isRefining}
                     onClick={() => {
                       onRefine(section.id, localPrompt);
                       setLocalPrompt('');
                       setShowAIInput(false);
                     }}
-                    className="aspect-square p-2 bg-stone-900 text-white rounded-xl hover:bg-stone-800 transition-all disabled:opacity-20 flex items-center justify-center"
+                    className="aspect-square p-2 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 rounded-xl hover:bg-stone-800 dark:hover:bg-white transition-all disabled:opacity-30 flex items-center justify-center"
+                    aria-label="Apply custom prompt"
                   >
                     {isRefining ? (
                       <Loader2 size={16} className="animate-spin" />
@@ -482,16 +504,16 @@ const SITE_THEMES: SiteTheme[] = [
 
 const getDefaultContentForType = (type: string) => {
   switch (type) {
-    case 'hero': return { title: 'New Visionary Header', subtitle: 'A compelling subheadline for your next masterpiece.', buttonText: 'Explore Collection' };
-    case 'features': return { items: [{ title: 'Unique Quality', description: 'Exceptional attention to detail in every aspect.' }, { title: 'Modern Aesthetic', description: 'Clean lines and purposeful whitespace.' }] };
-    case 'text': return { title: 'The Story', body: 'Write your narrative here. This section is perfect for deeper context and building trust with your audience.' };
-    case 'image': return { url: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1200&auto=format&fit=crop', caption: 'Atmospheric Visual' };
-    case 'gallery': return { urls: ['https://images.unsplash.com/photo-1500?w=400', 'https://images.unsplash.com/photo-1501?w=400', 'https://images.unsplash.com/photo-1502?w=400'] };
-    case 'pricing': return { tiers: [{ name: 'Essential', price: '₹999', features: ['Core access', 'Standard support'] }, { name: 'Visionary', price: '₹2,499', features: ['Full access', 'Priority support', 'Custom tweaks'] }] };
-    case 'testimonials': return { v: [{ author: 'Alex Rivers', text: 'Truly a remarkable transformation of our digital presence.', role: 'Creative Director' }] };
-    case 'cta': return { title: 'Ready to Manifest?', ctaText: 'Join the community of innovators today.', buttonLabel: 'Start Now' };
-    case 'contact': return { title: 'Reach Out', subtitle: 'We are here to help you build.' };
-    case 'footer': return { companyName: 'Page Pilot Designer' };
+    case 'hero': return { title: 'Clear Headline for Your Brand', subtitle: 'Explain what you build and why it matters to your visitors.', buttonText: 'Get Started' };
+    case 'features': return { items: [{ title: 'Reliable Performance', description: 'Built for consistent speed and clean execution.' }, { title: 'Thoughtful Design', description: 'Clear typography and structured spacing.' }] };
+    case 'text': return { title: 'Our Story', body: 'Share your background, mission, and key details with readers.' };
+    case 'image': return { url: '', caption: 'Featured visual' };
+    case 'gallery': return { urls: ['', '', ''] };
+    case 'pricing': return { tiers: [{ name: 'Essential', price: '₹999', features: ['Core access', 'Standard support'] }, { name: 'Pro', price: '₹2,499', features: ['Full access', 'Priority support', 'Custom domains'] }] };
+    case 'testimonials': return { v: [{ author: 'Alex Rivers', text: 'A clean, dependable platform for managing our site.', role: 'Creative Director' }] };
+    case 'cta': return { title: 'Ready to Get Started?', ctaText: 'Launch your workspace in minutes.', buttonLabel: 'Start Now' };
+    case 'contact': return { title: 'Get in Touch', subtitle: 'Send us a note and our team will reply soon.' };
+    case 'footer': return { companyName: 'Page Pilot' };
     default: return {};
   }
 };
@@ -946,30 +968,32 @@ export default function SiteBuilder() {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 md:gap-8 h-[calc(100dvh_-_14rem)] lg:h-[calc(100dvh_-_12rem)] relative overflow-x-hidden md:overflow-x-visible">
-      {/* Premium Sticky Mobile Tab Bar */}
-      <div className="lg:hidden flex items-center justify-center p-2 bg-stone-100/80 backdrop-blur-md rounded-2xl border border-stone-200/50 sticky top-0 z-40 mx-4 shadow-sm mb-2 w-full">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 min-h-[calc(100dvh_-_9rem)] lg:h-[calc(100dvh_-_8.5rem)] relative">
+      {/* Mobile Tab Switcher */}
+      <div className="lg:hidden flex items-center p-1 bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 sticky top-0 z-30 shadow-xs w-full">
         <button
+          type="button"
           onClick={() => setActiveMobileTab('controls')}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer ${
+          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors min-h-[42px] whitespace-nowrap ${
             activeMobileTab === 'controls'
-              ? 'bg-stone-900 text-white shadow-md shadow-stone-900/10'
-              : 'text-stone-500 hover:text-stone-900'
+              ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 shadow-sm'
+              : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
           }`}
         >
           <Palette size={14} />
-          Architect
+          Controls
         </button>
         <button
+          type="button"
           onClick={() => setActiveMobileTab('preview')}
-          className={`flex-1 py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer ${
+          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors min-h-[42px] whitespace-nowrap ${
             activeMobileTab === 'preview'
-              ? 'bg-stone-900 text-white shadow-md shadow-stone-900/10'
-              : 'text-stone-500 hover:text-stone-900'
+              ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 shadow-sm'
+              : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
           }`}
         >
           <Eye size={14} />
-          Preview
+          Canvas ({sections.length})
         </button>
       </div>
 
@@ -980,44 +1004,48 @@ export default function SiteBuilder() {
             initial={{ opacity: 0, x: 320 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 320 }}
-            className="fixed top-0 right-0 bottom-0 w-80 bg-white border-l border-stone-200 z-[100] shadow-2xl flex flex-col"
+            className="fixed top-0 right-0 bottom-0 w-full sm:w-80 bg-white dark:bg-stone-900 border-l border-stone-200 dark:border-stone-800 z-[100] shadow-2xl flex flex-col"
           >
-            <div className="p-6 border-b border-stone-100 flex items-center justify-between">
+            <div className="p-5 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-serif font-bold text-stone-900">Properties</h3>
-                <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">{selectedSection.type}</p>
+                <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">Section Properties</h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400 font-semibold uppercase tracking-wider">{selectedSection.type}</p>
               </div>
-              <button onClick={() => setShowProperties(false)} className="p-2 hover:bg-stone-100 rounded-xl text-stone-400">
+              <button
+                type="button"
+                onClick={() => setShowProperties(false)}
+                className="p-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl text-stone-500 dark:text-stone-400 min-w-[40px] min-h-[40px] flex items-center justify-center"
+                aria-label="Close properties panel"
+              >
                 <X size={20} />
               </button>
             </div>
             
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
-              {/* Dynamic properties based on section type */}
+            <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
               {selectedSection.type === 'hero' && (
                 <div className="space-y-4">
                   <div>
-                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2 block">Headline</label>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Headline</label>
                     <textarea 
-                      value={selectedSection.content.title}
+                      value={selectedSection.content.title || ''}
                       onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, title: e.target.value })}
-                      className="w-full bg-stone-50 border border-stone-100 rounded-xl p-3 text-xs font-medium focus:outline-none focus:ring-4 focus:ring-stone-900/5 transition-all text-stone-900 resize-none h-24"
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-stone-900 dark:text-white resize-none h-24"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2 block">Subheadline</label>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Subheadline</label>
                     <textarea 
-                      value={selectedSection.content.subtitle}
+                      value={selectedSection.content.subtitle || ''}
                       onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, subtitle: e.target.value })}
-                      className="w-full bg-stone-50 border border-stone-100 rounded-xl p-3 text-xs font-medium focus:outline-none focus:ring-4 focus:ring-stone-900/5 transition-all text-stone-900 resize-none h-24"
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-stone-900 dark:text-white resize-none h-24"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2 block">Button Text</label>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Button Text</label>
                     <input 
-                      value={selectedSection.content.buttonText}
+                      value={selectedSection.content.buttonText || ''}
                       onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, buttonText: e.target.value })}
-                      className="w-full bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none"
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                 </div>
@@ -1026,19 +1054,19 @@ export default function SiteBuilder() {
               {selectedSection.type === 'text' && (
                 <div className="space-y-4">
                   <div>
-                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2 block">Section Title</label>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Section Title</label>
                     <input 
-                      value={selectedSection.content.title}
+                      value={selectedSection.content.title || ''}
                       onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, title: e.target.value })}
-                      className="w-full bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none"
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2 block">Body Content</label>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Body Content</label>
                     <textarea 
-                      value={selectedSection.content.body}
+                      value={selectedSection.content.body || ''}
                       onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, body: e.target.value })}
-                      className="w-full bg-stone-50 border border-stone-100 rounded-xl p-3 text-xs font-medium focus:outline-none focus:ring-4 focus:ring-stone-900/5 transition-all text-stone-900 resize-none h-64"
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-stone-900 dark:text-white resize-none h-60"
                     />
                   </div>
                 </div>
@@ -1046,62 +1074,125 @@ export default function SiteBuilder() {
 
               {selectedSection.type === 'features' && (
                 <div className="space-y-4">
-                   <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block">Features</label>
+                   <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 block">Feature Items</label>
                    {selectedSection.content.items?.map((item: any, i: number) => (
-                     <div key={i} className="p-4 bg-stone-50 rounded-2xl border border-stone-100 space-y-3">
+                     <div key={i} className="p-3.5 bg-stone-50 dark:bg-stone-800/70 rounded-2xl border border-stone-200 dark:border-stone-700 space-y-2.5">
                         <input 
-                          value={item.title}
+                          value={item.title || ''}
                           onChange={(e) => {
                             const newItems = [...selectedSection.content.items];
                             newItems[i] = { ...item, title: e.target.value };
                             handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, items: newItems });
                           }}
                           placeholder="Feature Title"
-                          className="w-full bg-white border border-stone-100 rounded-lg px-3 py-2 text-xs font-bold"
+                          className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-lg px-3 py-2 text-xs font-semibold text-stone-900 dark:text-white"
                         />
                         <textarea 
-                          value={item.description}
+                          value={item.description || ''}
                           onChange={(e) => {
                             const newItems = [...selectedSection.content.items];
                             newItems[i] = { ...item, description: e.target.value };
                             handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, items: newItems });
                           }}
                           placeholder="Description"
-                          className="w-full bg-white border border-stone-100 rounded-lg p-3 text-[10px] font-medium resize-none h-20"
+                          className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-lg p-2.5 text-xs text-stone-800 dark:text-stone-200 resize-none h-20"
                         />
                      </div>
                    ))}
                 </div>
               )}
 
-              {selectedSection.type === 'cta' && (
+              {selectedSection.type === 'image' && (
                 <div className="space-y-4">
                   <div>
-                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2 block">Action Title</label>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Image URL</label>
                     <input 
-                      value={selectedSection.content.title}
-                      onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, title: e.target.value })}
-                      className="w-full bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none"
+                      value={selectedSection.content.url || ''}
+                      onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, url: e.target.value })}
+                      placeholder="https://... or /uploads/..."
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-2 block">Button Label</label>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Caption</label>
                     <input 
-                      value={selectedSection.content.buttonLabel}
-                      onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, buttonLabel: e.target.value })}
-                      className="w-full bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none"
+                      value={selectedSection.content.caption || ''}
+                      onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, caption: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="pt-6">
+              {selectedSection.type === 'cta' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Action Title</label>
+                    <input 
+                      value={selectedSection.content.title || ''}
+                      onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, title: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Supporting Text</label>
+                    <input 
+                      value={selectedSection.content.ctaText || ''}
+                      onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, ctaText: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Button Label</label>
+                    <input 
+                      value={selectedSection.content.buttonLabel || ''}
+                      onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, buttonLabel: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {selectedSection.type === 'contact' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Heading</label>
+                    <input 
+                      value={selectedSection.content.title || ''}
+                      onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, title: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Subtitle</label>
+                    <input 
+                      value={selectedSection.content.subtitle || ''}
+                      onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, subtitle: e.target.value })}
+                      className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {selectedSection.type === 'footer' && (
+                <div>
+                  <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5 block">Brand / Company Name</label>
+                  <input 
+                    value={selectedSection.content.companyName || ''}
+                    onChange={(e) => handleUpdateSectionContent(selectedSection.id, { ...selectedSection.content, companyName: e.target.value })}
+                    className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2.5 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  />
+                </div>
+              )}
+
+              <div className="pt-4">
                 <button 
-                  onClick={() => handleRefineContent(selectedSection.id, "Completely polish this section based on the overall site goal, making it more professional and engaging.")}
+                  type="button"
+                  onClick={() => handleRefineContent(selectedSection.id, "Completely polish this section based on the overall site goal, making it more clear, professional and engaging.")}
                   disabled={isRefining}
-                  className="w-full py-4 bg-emerald-50 text-emerald-600 rounded-2xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 border border-emerald-100 hover:bg-emerald-100 transition-all"
+                  className="w-full py-3.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/70 transition-all"
                 >
-                  {isRefining ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                  {isRefining ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
                   Auto-Polish with AI
                 </button>
               </div>
@@ -1109,96 +1200,107 @@ export default function SiteBuilder() {
           </motion.div>
         )}
       </AnimatePresence>
+
       {/* Editor Controls */}
-      <div className={`w-full lg:w-80 flex-col gap-4 md:gap-6 overflow-y-auto lg:pr-2 custom-scrollbar shrink-0 px-4 md:px-0 flex-1 min-h-0 lg:h-full ${
+      <div className={`w-full lg:w-80 flex-col gap-4 overflow-y-auto lg:pr-1 custom-scrollbar shrink-0 min-h-0 lg:h-full ${
         activeMobileTab === 'controls' ? 'flex' : 'hidden lg:flex'
       }`}>
-        <div className="bg-white rounded-3xl p-5 md:p-6 border border-stone-100 shadow-sm">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-stone-900 flex items-center justify-center text-white">
-              <MousePointer2 size={18} />
+        <div className="bg-white dark:bg-stone-900 rounded-2xl sm:rounded-3xl p-5 border border-stone-200 dark:border-stone-800 shadow-xs space-y-6">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-stone-900 dark:bg-stone-100 flex items-center justify-center text-white dark:text-stone-900 shrink-0">
+              <MousePointer2 size={17} />
             </div>
             <div>
-              <h2 className="text-base md:text-lg font-serif font-bold text-stone-900 leading-none">Architect</h2>
-              <span className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Site Builder</span>
+              <h2 className="text-base font-serif font-bold text-stone-900 dark:text-white leading-tight">Site Builder</h2>
+              <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">Layout & Theme Controls</span>
             </div>
           </div>
 
           <div className="space-y-6">
-            <div className="space-y-3">
-              <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest px-1">Define Objective</label>
+            <div className="space-y-2.5">
+              <label className="text-xs font-semibold text-stone-600 dark:text-stone-300 block">Site Goal</label>
               <div className="relative">
                 <textarea 
                   value={siteGoal}
                   onChange={(e) => setSiteGoal(e.target.value)}
-                  placeholder="Ex: Elegant portfolio for a minimalist furniture designer..."
-                  className="w-full h-24 md:h-28 bg-stone-50 border border-stone-100 rounded-2xl p-4 text-xs font-medium focus:outline-none focus:ring-4 focus:ring-stone-900/5 transition-all text-stone-900 resize-none shadow-inner pr-10"
+                  placeholder="Ex: Portfolio for an architectural furniture studio..."
+                  className="w-full h-24 bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all text-stone-900 dark:text-white placeholder:text-stone-400 resize-none pr-9"
                 />
                 {siteGoal && (
                   <button 
+                    type="button"
                     onClick={() => setSiteGoal('')}
-                    className="absolute top-3 right-3 text-stone-300 hover:text-stone-500"
+                    className="absolute top-2.5 right-2.5 p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+                    aria-label="Clear goal"
                   >
                     <X size={14} />
                   </button>
                 )}
               </div>
+              {generationError && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 rounded-xl px-3 py-2">{generationError}</p>
+              )}
               <button 
+                type="button"
                 onClick={handleGenerateFullSite}
                 disabled={isGenerating}
-                className="w-full flex items-center justify-center gap-3 py-3 bg-stone-900 text-white rounded-2xl text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-stone-800 transition-all shadow-xl shadow-stone-900/20 active:scale-95 disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-3 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-stone-800 dark:hover:bg-white transition-all shadow-sm active:scale-95 disabled:opacity-50 min-h-[42px]"
               >
                 {isGenerating ? (
                    <>
-                    <Loader2 size={16} className="animate-spin text-amber-400" />
-                    Envisioning...
+                    <Loader2 size={15} className="animate-spin text-emerald-400 dark:text-emerald-600" />
+                    Generating...
                    </>
                 ) : (
                   <>
-                    <Sparkles size={16} className="text-amber-400" />
-                    Fast Build: Full Site
+                    <Sparkles size={15} className="text-emerald-400 dark:text-emerald-600" />
+                    Generate Full Site
                   </>
                 )}
               </button>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center justify-between px-1">
-                <label className="text-[10px] font-bold text-stone-900 uppercase tracking-widest">Custom Aesthetic Profiles</label>
-                <div className="flex items-center gap-2">
-                  <div className="flex gap-1">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-semibold text-stone-700 dark:text-stone-200">Color & Font Themes</label>
+                <div className="flex items-center gap-1.5">
+                  <div className="flex gap-1 items-center">
                     <input 
                       type="color" 
                       value={siteStyle.primaryColor}
                       onChange={(e) => setSiteStyle({...siteStyle, primaryColor: e.target.value})}
-                      className="w-4 h-4 rounded-full overflow-hidden border-none cursor-pointer bg-transparent" 
-                      title="Custom Primary"
+                      className="w-5 h-5 rounded-md overflow-hidden border border-stone-200 dark:border-stone-700 cursor-pointer bg-transparent" 
+                      title="Primary Color"
                     />
                     <input 
                       type="color" 
                       value={siteStyle.accentColor}
                       onChange={(e) => setSiteStyle({...siteStyle, accentColor: e.target.value})}
-                      className="w-4 h-4 rounded-full overflow-hidden border-none cursor-pointer bg-transparent" 
-                      title="Custom Accent"
+                      className="w-5 h-5 rounded-md overflow-hidden border border-stone-200 dark:border-stone-700 cursor-pointer bg-transparent" 
+                      title="Accent Color"
                     />
                   </div>
                   <button 
-                    onClick={() => setEditingTheme({ name: 'My Aesthetic', primary: siteStyle.primaryColor, accent: siteStyle.accentColor })}
-                    className="text-stone-300 hover:text-emerald-500 transition-colors p-1"
-                    title="Save current colors as Custom Profile"
+                    type="button"
+                    onClick={() => setEditingTheme({ name: 'Custom Theme', primary: siteStyle.primaryColor, accent: siteStyle.accentColor })}
+                    className="text-stone-500 dark:text-stone-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800"
+                    title="Save current style as theme"
+                    aria-label="Save current style as theme"
                   >
-                    <Save size={12} />
+                    <Save size={14} />
                   </button>
                   <button 
+                    type="button"
                     onClick={() => setShowThemeManager(true)}
-                    className="text-stone-300 hover:text-stone-900 transition-colors p-1"
-                    title="Manage Custom Themes"
+                    className="text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800"
+                    title="Manage Saved Themes"
+                    aria-label="Manage Saved Themes"
                   >
-                    <Settings2 size={12} />
+                    <Settings2 size={14} />
                   </button>
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-2 p-1 bg-stone-50 rounded-2xl border border-stone-100 max-h-48 overflow-y-auto custom-scrollbar">
+              <div className="grid grid-cols-1 gap-1.5 p-1.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200 dark:border-stone-800 max-h-48 overflow-y-auto custom-scrollbar">
                 {allThemes.map((theme) => (
                   <div
                     key={theme._id || theme.id}
@@ -1207,38 +1309,40 @@ export default function SiteBuilder() {
                     tabIndex={0}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') applyTheme(theme); }}
                     className={`flex items-center gap-3 p-2 rounded-xl transition-all cursor-pointer ${
-                      activeThemeId === (theme._id || theme.id) ? 'bg-white shadow-sm ring-1 ring-stone-200' : 'hover:bg-stone-100/50'
+                      activeThemeId === (theme._id || theme.id) ? 'bg-white dark:bg-stone-900 shadow-xs ring-1 ring-stone-200 dark:ring-stone-700' : 'hover:bg-stone-100/70 dark:hover:bg-stone-800'
                     }`}
                   >
                     <div 
-                      className="w-10 h-10 rounded-lg shrink-0 shadow-inner relative flex items-center justify-center text-white" 
+                      className="w-9 h-9 rounded-lg shrink-0 relative flex items-center justify-center text-white border border-black/10" 
                       style={{ backgroundColor: theme.primary }}
                     >
-                      <div className="absolute inset-0 bg-stone-900/10" />
                       {activeThemeId === (theme._id || theme.id) && <Check size={14} className="relative z-10" />}
                       <div 
-                         className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white shadow-sm"
+                         className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-stone-900 shadow-xs"
                          style={{ backgroundColor: theme.accent }}
                       />
                     </div>
                     <div className="flex-1 text-left min-w-0">
-                      <p className={`text-[11px] font-black uppercase tracking-widest truncate ${activeThemeId === (theme._id || theme.id) ? 'text-stone-900' : 'text-stone-900'}`}>
-                        {theme.name || 'Untitled Concept'}
+                      <p className="text-xs font-bold text-stone-900 dark:text-white truncate">
+                        {theme.name || 'Untitled Theme'}
                       </p>
-                      <p className="text-[8px] font-mono text-stone-500 truncate lowercase">{theme.font} • {theme.radius}</p>
+                      <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 truncate lowercase">{theme.font} · {theme.radius}</p>
                     </div>
                     {theme.id?.includes('custom') || theme._id ? (
                       <button 
+                        type="button"
                         onClick={(e) => { e.stopPropagation(); initiateDeleteTheme(theme); }}
-                        className="p-1.5 text-stone-300 hover:text-rose-500 transition-colors"
-                        title="Exterminate Theme"
+                        className="p-1.5 text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                        title="Delete Theme"
+                        aria-label="Delete Theme"
                       >
-                        <Trash2 size={12} />
+                        <Trash2 size={13} />
                       </button>
                     ) : null}
                   </div>
                 ))}
                 <button 
+                  type="button"
                   onClick={() => setEditingTheme({ 
                     name: 'New Theme', 
                     primary: siteStyle.primaryColor, 
@@ -1246,40 +1350,41 @@ export default function SiteBuilder() {
                     font: siteStyle.fontFamily, 
                     radius: siteStyle.borderRadius 
                   })}
-                  className="p-3 rounded-xl border-2 border-dashed border-stone-200 text-stone-400 hover:border-stone-900 hover:text-stone-900 flex items-center justify-center gap-2 transition-all group"
+                  className="p-2.5 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:border-stone-900 dark:hover:border-stone-400 hover:text-stone-900 dark:hover:text-white flex items-center justify-center gap-2 transition-all group"
                 >
-                  <Plus size={14} className="group-hover:rotate-90 transition-transform" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Capture Aesthetic</span>
+                  <Plus size={14} />
+                  <span className="text-xs font-semibold">Save Current Theme</span>
                 </button>
               </div>
             </div>
 
-            {/* Rest of the UI remains mostly the same, just removing direct Firestore usage */}
-            {/* I will keep the component structure as is but ensure all data flows through state/api */}
-            
-            <div className="space-y-4">
-              <div className="flex items-center justify-between px-1">
-                <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">Global Aesthetics</label>
+            <div className="space-y-3 pt-2 border-t border-stone-100 dark:border-stone-800">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-stone-700 dark:text-stone-200">Style Overrides</label>
                 <button 
+                  type="button"
                   onClick={() => applyTheme(SITE_THEMES[0])}
-                  className="text-stone-300 hover:text-stone-900 transition-colors p-1"
-                  title="Reset to defaults"
+                  className="text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800"
+                  title="Reset styles to default"
+                  aria-label="Reset styles to default"
                 >
-                  <RotateCcw size={12} />
+                  <RotateCcw size={13} />
                 </button>
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[9px] font-bold text-stone-400 uppercase ml-1">Typography</span>
-                <div className="grid grid-cols-4 gap-1">
+                <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400">Typography</span>
+                <div className="grid grid-cols-4 gap-1.5">
                   {(['serif', 'sans', 'mono', 'display'] as const).map((f) => (
                     <button
+                      type="button"
                       key={f}
                       onClick={() => setSiteStyle({...siteStyle, fontFamily: f})}
-                      className={`p-2 rounded-lg border text-[10px] font-bold transition-all flex justify-center ${
-                        siteStyle.fontFamily === f ? 'bg-stone-900 border-stone-900 text-white' : 'bg-white border-stone-100 text-stone-400 hover:border-stone-200'
+                      className={`p-2 rounded-lg border text-xs font-semibold transition-all flex justify-center min-h-[36px] items-center ${
+                        siteStyle.fontFamily === f ? 'bg-stone-900 dark:bg-stone-100 border-stone-900 dark:border-stone-100 text-white dark:text-stone-900' : 'bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:border-stone-300 dark:hover:border-stone-600'
                       }`}
                       title={f}
+                      aria-label={`Font ${f}`}
                     >
                       {f === 'serif' && <Baseline size={14}/>}
                       {f === 'sans' && <Type size={14}/>}
@@ -1291,17 +1396,20 @@ export default function SiteBuilder() {
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[9px] font-bold text-stone-500 uppercase ml-1">Edge Logic</span>
-                <div className="flex gap-1 justify-between bg-stone-50 p-1 rounded-xl">
+                <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400">Corner Radius</span>
+                <div className="flex gap-1 justify-between bg-stone-100 dark:bg-stone-800 p-1 rounded-xl">
                   {(['none', 'small', 'medium', 'large', 'full'] as const).map((r) => (
                     <button
+                      type="button"
                       key={r}
                       onClick={() => setSiteStyle({...siteStyle, borderRadius: r})}
-                      className={`w-7 h-7 md:w-8 md:h-8 flex items-center justify-center rounded-lg transition-all ${
-                        siteStyle.borderRadius === r ? 'bg-white shadow-sm scale-110' : 'hover:bg-stone-100'
+                      className={`w-8 h-8 flex items-center justify-center rounded-lg transition-all ${
+                        siteStyle.borderRadius === r ? 'bg-white dark:bg-stone-900 shadow-xs text-stone-900 dark:text-white' : 'hover:bg-stone-200/70 dark:hover:bg-stone-700'
                       }`}
+                      title={`${r} radius`}
+                      aria-label={`${r} corner radius`}
                     >
-                      <div className={`w-2.5 h-2.5 md:w-3 md:h-3 bg-stone-300 ${
+                      <div className={`w-3 h-3 bg-stone-500 dark:bg-stone-400 ${
                         r === 'none' ? 'rounded-none' : 
                         r === 'small' ? 'rounded-sm' : 
                         r === 'medium' ? 'rounded-md' : 
@@ -1311,110 +1419,129 @@ export default function SiteBuilder() {
                   ))}
                 </div>
               </div>
-                <div className="pt-4 border-t border-stone-50">
-               <div className="flex items-center justify-between px-1 mb-4">
-                 <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">Add Elements</label>
-               </div>
+
+              <div className="pt-3 border-t border-stone-100 dark:border-stone-800">
+                <div className="flex items-center justify-between mb-3">
+                  <label className="text-xs font-semibold text-stone-700 dark:text-stone-200">Add Sections</label>
+                </div>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { key: 'hero', label: 'Headline', icon: Layout, color: 'text-amber-500' },
-                    { key: 'features', label: 'USP List', icon: Palette, color: 'text-emerald-500' },
-                    { key: 'text', label: 'Text Block', icon: Type, color: 'text-blue-500' },
-                    { key: 'image', label: 'Visual', icon: ImageIcon, color: 'text-purple-500' },
-                    { key: 'gallery', label: 'Gallery', icon: Layout, color: 'text-pink-500' },
-                    { key: 'pricing', label: 'Pricing', icon: ShoppingBag, color: 'text-orange-500' },
-                    { key: 'testimonials', label: 'Reviews', icon: Sparkles, color: 'text-yellow-500' },
-                    { key: 'cta', label: 'Action', icon: Rocket, color: 'text-rose-500' },
-                    { key: 'contact', label: 'Inquiry', icon: Mail, color: 'text-indigo-500' },
-                    { key: 'footer', label: 'Foot & Mark', icon: Share2, color: 'text-stone-500' },
+                    { key: 'hero', label: 'Hero', icon: Layout, color: 'text-amber-600 dark:text-amber-400' },
+                    { key: 'features', label: 'Features', icon: Palette, color: 'text-emerald-600 dark:text-emerald-400' },
+                    { key: 'text', label: 'Text Block', icon: Type, color: 'text-blue-600 dark:text-blue-400' },
+                    { key: 'image', label: 'Image', icon: ImageIcon, color: 'text-purple-600 dark:text-purple-400' },
+                    { key: 'gallery', label: 'Gallery', icon: Layout, color: 'text-pink-600 dark:text-pink-400' },
+                    { key: 'pricing', label: 'Pricing', icon: ShoppingBag, color: 'text-orange-600 dark:text-orange-400' },
+                    { key: 'testimonials', label: 'Reviews', icon: Sparkles, color: 'text-yellow-600 dark:text-yellow-400' },
+                    { key: 'cta', label: 'CTA Banner', icon: Rocket, color: 'text-rose-600 dark:text-rose-400' },
+                    { key: 'contact', label: 'Contact', icon: Mail, color: 'text-indigo-600 dark:text-indigo-400' },
+                    { key: 'footer', label: 'Footer', icon: Share2, color: 'text-stone-600 dark:text-stone-400' },
                   ].map((btn) => (
                     <button
+                      type="button"
                       key={btn.key}
-                      onClick={() => handleGenerateSection(btn.key as any, undefined, true)}
+                      onClick={() => {
+                        handleGenerateSection(btn.key as any, undefined, true);
+                        setActiveMobileTab('preview');
+                      }}
                       disabled={isGenerating}
-                      className="w-full px-2 md:px-3 py-2 md:py-3 rounded-2xl bg-stone-50 border border-stone-100 text-stone-500 hover:bg-stone-900 hover:text-white hover:border-stone-900 hover:shadow-lg transition-all flex items-center gap-2 group disabled:opacity-50 active:scale-95"
+                      className="w-full px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-900 hover:text-white dark:hover:bg-stone-100 dark:hover:text-stone-900 hover:border-stone-900 dark:hover:border-stone-100 transition-all flex items-center gap-2 group disabled:opacity-50 active:scale-95 min-h-[42px]"
                       title={`Add ${btn.label} Section`}
                     >
-                      <div className={`p-1 bg-white rounded-lg group-hover:bg-stone-800 transition-all shadow-sm shrink-0 ${btn.color}`}>
-                        <Plus size={10} />
+                      <div className={`p-1 bg-white dark:bg-stone-900 rounded-md group-hover:bg-stone-800 dark:group-hover:bg-stone-200 transition-colors shadow-xs shrink-0 ${btn.color}`}>
+                        <Plus size={12} />
                       </div>
-                      <span className="text-[9px] font-bold uppercase tracking-wider truncate">{btn.label}</span>
+                      <span className="text-xs font-semibold truncate">{btn.label}</span>
                     </button>
                   ))}
-               </div>
-            </div>           </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Preview Canvas */}
-      <div className={`flex-1 bg-stone-50 rounded-[2.5rem] md:rounded-[3rem] border border-stone-100 shadow-inner relative overflow-hidden flex-col flex-1 min-h-0 lg:h-full mx-4 md:mx-0 ${
+      <div className={`flex-1 bg-stone-100/70 dark:bg-stone-950/70 rounded-2xl sm:rounded-3xl border border-stone-200 dark:border-stone-800 relative overflow-hidden flex-col min-h-[520px] lg:min-h-0 lg:h-full ${
         activeMobileTab === 'preview' ? 'flex' : 'hidden lg:flex'
       }`}>
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/concrete-wall.png')]"></div>
-        
-        <div className="p-3 md:p-4 border-b border-stone-100 bg-white/70 backdrop-blur-xl flex items-center justify-between relative z-50">
-           <div className="flex items-center gap-2 md:gap-4">
-              <div className="hidden sm:flex gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-stone-200" />
-                <div className="w-2.5 h-2.5 rounded-full bg-stone-200" />
-                <div className="w-2.5 h-2.5 rounded-full bg-stone-200" />
-              </div>
-              <div className="hidden sm:block h-6 w-px bg-stone-100" />
-              <div className="flex gap-1 px-1.5 h-8 items-center bg-stone-100/40 rounded-xl">
+        <div className="p-3 sm:p-4 border-b border-stone-200 dark:border-stone-800 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md flex items-center justify-between gap-3 relative z-30">
+           <div className="flex items-center gap-3 min-w-0">
+              <div className="flex gap-1 p-1 items-center bg-stone-100 dark:bg-stone-800 rounded-xl shrink-0">
                 <button 
+                  type="button"
                   onClick={() => setPreviewDevice('desktop')}
-                  className={`p-1.5 rounded-lg transition-all ${previewDevice === 'desktop' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-300 hover:text-stone-600'}`}
+                  className={`p-1.5 rounded-lg transition-all min-w-[34px] min-h-[34px] flex items-center justify-center ${previewDevice === 'desktop' ? 'bg-white dark:bg-stone-900 shadow-xs text-stone-900 dark:text-white' : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'}`}
                   title="Desktop View"
+                  aria-label="Desktop View"
                 >
-                  <Monitor size={14} />
+                  <Monitor size={15} />
                 </button>
                 <button 
+                  type="button"
                   onClick={() => setPreviewDevice('tablet')}
-                  className={`p-1.5 rounded-lg transition-all ${previewDevice === 'tablet' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-300 hover:text-stone-600'}`}
+                  className={`p-1.5 rounded-lg transition-all min-w-[34px] min-h-[34px] flex items-center justify-center ${previewDevice === 'tablet' ? 'bg-white dark:bg-stone-900 shadow-xs text-stone-900 dark:text-white' : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'}`}
                   title="Tablet View"
+                  aria-label="Tablet View"
                 >
-                  <Tablet size={14} /> 
+                  <Tablet size={15} /> 
                 </button>
                 <button 
+                  type="button"
                   onClick={() => setPreviewDevice('mobile')}
-                  className={`p-1.5 rounded-lg transition-all ${previewDevice === 'mobile' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-300 hover:text-stone-600'}`}
+                  className={`p-1.5 rounded-lg transition-all min-w-[34px] min-h-[34px] flex items-center justify-center ${previewDevice === 'mobile' ? 'bg-white dark:bg-stone-900 shadow-xs text-stone-900 dark:text-white' : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'}`}
                   title="Mobile View"
+                  aria-label="Mobile View"
                 >
-                  <Smartphone size={14} />
+                  <Smartphone size={15} />
                 </button>
               </div>
-              <div className="hidden sm:block h-6 w-px bg-stone-100" />
-              <span className="text-[9px] md:text-[10px] font-mono font-bold text-stone-400 uppercase tracking-widest flex items-center gap-1.5 truncate">
-                Viewing Masterpiece
+              <span className="hidden sm:inline text-xs font-medium text-stone-500 dark:text-stone-400 truncate">
+                {isPreviewMode ? 'Preview Mode' : 'Live Canvas'}
               </span>
            </div>
            
-           <div className="flex items-center gap-2">
-              <div className="flex bg-stone-100 p-1 rounded-xl">
+           <div className="flex items-center gap-2 shrink-0">
+              <div className="flex bg-stone-100 dark:bg-stone-800 p-1 rounded-xl">
                  <button 
+                  type="button"
                   onClick={handleUndo}
                   disabled={history.length === 0}
-                  className="p-1.5 text-stone-400 hover:text-stone-900 disabled:opacity-30 transition-all focus:outline-none"
-                  title="Undo (Ctrl+Z)"
+                  className="p-1.5 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white disabled:opacity-30 transition-all min-w-[34px] min-h-[34px] flex items-center justify-center"
+                  title="Undo"
+                  aria-label="Undo"
                 >
                   <RotateCcw size={14} className="-scale-x-100" />
                 </button>
-                <div className="w-px h-4 bg-stone-200 self-center mx-0.5" />
+                <div className="w-px h-4 bg-stone-200 dark:bg-stone-700 self-center mx-0.5" />
                 <button 
+                  type="button"
                   onClick={handleRedo}
                   disabled={redoStack.length === 0}
-                  className="p-1.5 text-stone-400 hover:text-stone-900 disabled:opacity-30 transition-all focus:outline-none"
-                  title="Redo (Ctrl+Y)"
+                  className="p-1.5 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white disabled:opacity-30 transition-all min-w-[34px] min-h-[34px] flex items-center justify-center"
+                  title="Redo"
+                  aria-label="Redo"
                 >
                   <RotateCcw size={14} />
                 </button>
               </div>
 
+              <button
+                type="button"
+                onClick={handleSaveSite}
+                disabled={sections.length === 0}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors disabled:opacity-40 whitespace-nowrap min-h-[38px]"
+              >
+                <Save size={14} />
+                Save
+              </button>
+
               <div className="relative">
                 <button 
+                  type="button"
                   onClick={() => setShowActionsMenu(!showActionsMenu)}
-                  className={`p-2 rounded-xl transition-all ${showActionsMenu ? 'bg-stone-900 text-white shadow-lg' : 'text-stone-400 bg-stone-100 hover:bg-stone-200'}`}
+                  className={`p-2 rounded-xl transition-all min-w-[38px] min-h-[38px] flex items-center justify-center ${showActionsMenu ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 shadow-sm' : 'text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700'}`}
+                  aria-label="Canvas actions"
                 >
                   <MoreVertical size={18} />
                 </button>
@@ -1427,34 +1554,37 @@ export default function SiteBuilder() {
                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        className="absolute right-0 top-full mt-2 w-48 bg-white border border-stone-200 rounded-2xl shadow-2xl overflow-hidden z-50 p-2"
+                        className="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xl overflow-hidden z-50 p-1.5"
                       >
                          <button 
+                          type="button"
                           onClick={() => { setIsPreviewMode(!isPreviewMode); setShowActionsMenu(false); }}
-                          className="w-full flex items-center gap-3 px-3 py-2 text-[10px] font-bold text-stone-600 hover:bg-stone-50 rounded-xl transition-colors uppercase tracking-widest"
+                          className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl transition-colors"
                         >
-                          <Eye size={16} className={isPreviewMode ? 'text-amber-500' : ''} />
+                          <Eye size={16} className={isPreviewMode ? 'text-emerald-500' : ''} />
                           {isPreviewMode ? 'Exit Preview' : 'Preview Mode'}
                         </button>
                         
                         <button 
+                          type="button"
                           onClick={() => { handleSaveSite(); setShowActionsMenu(false); }}
                           disabled={sections.length === 0}
-                          className="w-full flex items-center gap-3 px-3 py-2 text-[10px] font-bold text-stone-900 hover:bg-stone-50 rounded-xl transition-colors uppercase tracking-widest disabled:opacity-30"
+                          className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-semibold text-stone-900 dark:text-white hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl transition-colors disabled:opacity-40"
                         >
                           <Save size={16} />
                           Save Design
                         </button>
 
-                        <div className="h-px bg-stone-100 my-1 mx-2" />
+                        <div className="h-px bg-stone-100 dark:bg-stone-800 my-1 mx-2" />
 
                         <button 
+                          type="button"
                           onClick={() => { clearAll(); setShowActionsMenu(false); }}
                           disabled={sections.length === 0}
-                          className="w-full flex items-center gap-3 px-3 py-2 text-[10px] font-bold text-rose-500 hover:bg-rose-50 rounded-xl transition-colors uppercase tracking-widest disabled:opacity-30"
+                          className="w-full flex items-center gap-3 px-3 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition-colors disabled:opacity-40"
                         >
                           <Trash2 size={16} />
-                          Clear All
+                          Clear Canvas
                         </button>
                       </motion.div>
                     </>
@@ -1464,13 +1594,13 @@ export default function SiteBuilder() {
            </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto overflow-x-auto p-4 md:p-8 custom-scrollbar relative z-0 flex justify-center">
+        <div className="flex-1 overflow-y-auto overflow-x-auto p-4 sm:p-6 md:p-8 custom-scrollbar relative z-0 flex justify-center">
           <div 
             style={{ 
               width: previewDevice === 'mobile' ? '375px' : previewDevice === 'tablet' ? '768px' : '100%',
               maxWidth: previewDevice === 'desktop' ? '1000px' : 'none'
             }}
-            className={`space-y-4 h-fit min-h-full shrink-0 mx-auto transition-all duration-300 ${previewDevice !== 'desktop' ? 'border-x border-stone-200 bg-white shadow-2xl' : 'max-w-4xl w-full'}`}
+            className={`space-y-4 h-fit min-h-full shrink-0 mx-auto transition-all duration-300 ${previewDevice !== 'desktop' ? 'border-x border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-lg p-3' : 'max-w-4xl w-full'}`}
           >
             <DndContext
               sensors={sensors}
@@ -1504,20 +1634,11 @@ export default function SiteBuilder() {
               </SortableContext>
             </DndContext>
             
-            {sections.length > 0 && (
-              <div className="pt-20 pb-10 flex flex-col items-center gap-4 opacity-50">
-                 <div className="w-12 h-px bg-stone-200" />
-                 <div className="flex items-center gap-2 grayscale brightness-50">
-                    <Rocket size={16} className="text-stone-400" />
-                    <span className="text-[9px] font-black uppercase tracking-[0.3em] text-stone-400">Built with Page Pilot CMS</span>
-                 </div>
-              </div>
-            )}
-            
             {sections.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-32 opacity-20 italic">
-                <MousePointer2 size={48} className="mb-4" />
-                <p className="font-serif">The canvas awaits your vision.</p>
+              <div className="flex flex-col items-center justify-center py-24 sm:py-32 text-center px-6 text-stone-500 dark:text-stone-400">
+                <MousePointer2 size={36} className="mb-3 opacity-60" />
+                <p className="text-base font-serif font-medium text-stone-700 dark:text-stone-200">Canvas is empty</p>
+                <p className="text-xs mt-1 max-w-xs">Add sections or enter a site goal in the controls panel to generate a layout.</p>
               </div>
             )}
           </div>
@@ -1533,39 +1654,43 @@ export default function SiteBuilder() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowThemeManager(false)}
-              className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm"
+              className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-4xl bg-white rounded-[2rem] shadow-2xl overflow-hidden flex flex-col h-[80vh]"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
             >
-              <div className="p-6 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
+              <div className="p-5 sm:p-6 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between bg-stone-50/70 dark:bg-stone-950/40">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                  <div className="p-2 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-xl">
                     <Palette size={18} />
                   </div>
                   <div>
-                    <h3 className="font-serif font-bold text-stone-900">Design Profiles</h3>
-                    <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Library</p>
+                    <h3 className="font-serif font-bold text-stone-900 dark:text-white">Saved Themes</h3>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">Custom color & font profiles</p>
                   </div>
                 </div>
-                <button onClick={() => setShowThemeManager(false)} className="p-2 hover:bg-stone-100 rounded-xl text-stone-400 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => setShowThemeManager(false)}
+                  className="p-2 hover:bg-stone-200/70 dark:hover:bg-stone-800 rounded-xl text-stone-500 dark:text-stone-400 transition-colors min-w-[40px] min-h-[40px] flex items-center justify-center"
+                  aria-label="Close themes modal"
+                >
                   <X size={20} />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-8 bg-stone-50/30">
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {customThemes.map((theme) => (
-                    <div key={theme._id || theme.id} className="bg-white p-5 rounded-[1.5rem] border border-stone-100 shadow-sm hover:shadow-md transition-shadow group relative">
-                      <div className="flex justify-between items-start mb-4">
-                        <div>
-                          <h4 className="font-bold text-stone-900">{theme.name}</h4>
-                        </div>
-                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div key={theme._id || theme.id} className="bg-stone-50/70 dark:bg-stone-800/50 p-4 rounded-2xl border border-stone-200 dark:border-stone-700 group relative">
+                      <div className="flex justify-between items-start mb-3 gap-2">
+                        <h4 className="font-bold text-stone-900 dark:text-white truncate">{theme.name}</h4>
+                        <div className="flex gap-1.5 shrink-0">
                            <button 
+                             type="button"
                              onClick={() => {
                                setSiteStyle({
                                  primaryColor: theme.primary,
@@ -1577,39 +1702,42 @@ export default function SiteBuilder() {
                                setShowThemeManager(false);
                                toast('Theme Applied', `Switched to ${theme.name}`, 'success');
                              }}
-                             className="p-1.5 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-lg transition-colors"
+                             className="p-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 rounded-lg transition-colors"
                              title="Apply Theme"
+                             aria-label="Apply Theme"
                            >
                              <Check size={14} />
                            </button>
                            {user && (
                              <button 
+                               type="button"
                                onClick={() => initiateDeleteTheme(theme)}
-                               className="p-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-lg transition-colors"
+                               className="p-2 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900 rounded-lg transition-colors"
                                title="Delete Theme"
+                               aria-label="Delete Theme"
                              >
                                <Trash2 size={14} />
                              </button>
                            )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-3">
-                         <div className="flex gap-2">
-                           <div className="w-8 h-8 rounded-full border border-stone-200" style={{ backgroundColor: theme.primary }} title="Primary" />
-                           <div className="w-8 h-8 rounded-full border border-stone-200" style={{ backgroundColor: theme.accent }} title="Accent" />
+                      <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-stone-400">
+                         <div className="flex gap-1.5">
+                           <div className="w-6 h-6 rounded-full border border-stone-300 dark:border-stone-600" style={{ backgroundColor: theme.primary }} title="Primary" />
+                           <div className="w-6 h-6 rounded-full border border-stone-300 dark:border-stone-600" style={{ backgroundColor: theme.accent }} title="Accent" />
                          </div>
-                         <div className="h-4 w-px bg-stone-200" />
-                         <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">{theme.font}</span>
-                         <div className="h-4 w-px bg-stone-200" />
-                         <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">{theme.radius} radius</span>
+                         <span aria-hidden="true">·</span>
+                         <span className="font-medium capitalize">{theme.font}</span>
+                         <span aria-hidden="true">·</span>
+                         <span className="font-medium capitalize">{theme.radius} radius</span>
                       </div>
                     </div>
                   ))}
                   {customThemes.length === 0 && (
-                    <div className="col-span-full py-12 flex flex-col items-center justify-center text-stone-400">
-                       <Palette size={32} className="mb-4 opacity-50" />
-                       <p className="text-sm font-medium">No custom design profiles saved yet.</p>
-                       <p className="text-xs mt-1 opacity-70">Save your current styles to build a library.</p>
+                    <div className="col-span-full py-12 flex flex-col items-center justify-center text-stone-500 dark:text-stone-400">
+                       <Palette size={32} className="mb-3 opacity-60" />
+                       <p className="text-sm font-medium">No custom themes saved yet.</p>
+                       <p className="text-xs mt-1">Save your current colors and typography to reuse them later.</p>
                     </div>
                   )}
                 </div>
@@ -1619,6 +1747,7 @@ export default function SiteBuilder() {
         )}
       </AnimatePresence>
 
+      {/* Capture / Save Theme Modal */}
       <AnimatePresence>
         {editingTheme && (
            <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
@@ -1627,54 +1756,64 @@ export default function SiteBuilder() {
                animate={{ opacity: 1 }}
                exit={{ opacity: 0 }}
                onClick={() => setEditingTheme(null)}
-               className="absolute inset-0 bg-stone-950/80 backdrop-blur-md"
+               className="absolute inset-0 bg-stone-950/70 backdrop-blur-sm"
              />
              <motion.div 
-               initial={{ scale: 0.9, opacity: 0, y: 20 }}
+               initial={{ scale: 0.96, opacity: 0, y: 12 }}
                animate={{ scale: 1, opacity: 1, y: 0 }}
-               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-               className="bg-white w-full max-w-sm rounded-[2rem] shadow-2xl relative p-8"
+               exit={{ scale: 0.96, opacity: 0, y: 12 }}
+               className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 w-full max-w-sm rounded-3xl shadow-2xl relative p-6 sm:p-8"
              >
-                <h3 className="text-xl font-serif font-bold text-stone-900 mb-6">Capture Aesthetic</h3>
-                <form onSubmit={handleSaveTheme} className="space-y-6">
-                   <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-stone-900 uppercase tracking-widest pl-1">Aesthetic Name</label>
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Save Theme</h3>
+                  <button
+                    type="button"
+                    onClick={() => setEditingTheme(null)}
+                    className="p-2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 rounded-xl"
+                    aria-label="Close modal"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <form onSubmit={handleSaveTheme} className="space-y-5">
+                   <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-stone-600 dark:text-stone-300">Theme Name</label>
                       <input 
                         required
                         autoFocus
-                        value={editingTheme.name}
+                        value={editingTheme.name || ''}
                         onChange={(e) => setEditingTheme({...editingTheme, name: e.target.value})}
-                        className="w-full bg-stone-50 border border-stone-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-4 focus:ring-stone-900/5 transition-all"
-                        placeholder="Ex: Desert Bloom"
+                        className="w-full bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-4 py-3 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                        placeholder="Ex: Studio Minimal"
                       />
                    </div>
-                   <div className="flex gap-4">
-                       <div className="flex-1 p-4 bg-stone-50 rounded-2xl border border-stone-100 flex flex-col items-center gap-2">
-                          <label className="text-[9px] font-bold text-stone-400 uppercase tracking-wider">Primary Color</label>
+                   <div className="flex gap-3">
+                       <div className="flex-1 p-3.5 bg-stone-50 dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 flex flex-col items-center gap-2">
+                          <label className="text-xs font-medium text-stone-500 dark:text-stone-400">Primary</label>
                           <input 
                             type="color"
                             value={editingTheme.primary || siteStyle.primaryColor}
                             onChange={(e) => setEditingTheme({...editingTheme, primary: e.target.value})}
-                            className="w-10 h-10 cursor-pointer rounded-lg border-2 border-stone-200 shadow-sm"
+                            className="w-10 h-10 cursor-pointer rounded-lg border border-stone-300 dark:border-stone-600"
                           />
-                          <span className="text-[10px] font-mono font-bold text-stone-600 uppercase">{editingTheme.primary || siteStyle.primaryColor}</span>
+                          <span className="text-xs font-mono font-semibold text-stone-600 dark:text-stone-300 uppercase">{editingTheme.primary || siteStyle.primaryColor}</span>
                        </div>
-                       <div className="flex-1 p-4 bg-stone-50 rounded-2xl border border-stone-100 flex flex-col items-center gap-2">
-                          <label className="text-[9px] font-bold text-stone-400 uppercase tracking-wider">Accent Color</label>
+                       <div className="flex-1 p-3.5 bg-stone-50 dark:bg-stone-800 rounded-2xl border border-stone-200 dark:border-stone-700 flex flex-col items-center gap-2">
+                          <label className="text-xs font-medium text-stone-500 dark:text-stone-400">Accent</label>
                           <input 
                             type="color"
                             value={editingTheme.accent || siteStyle.accentColor}
                             onChange={(e) => setEditingTheme({...editingTheme, accent: e.target.value})}
-                            className="w-10 h-10 cursor-pointer rounded-lg border-2 border-stone-200 shadow-sm"
+                            className="w-10 h-10 cursor-pointer rounded-lg border border-stone-300 dark:border-stone-600"
                           />
-                          <span className="text-[10px] font-mono font-bold text-stone-600 uppercase">{editingTheme.accent || siteStyle.accentColor}</span>
+                          <span className="text-xs font-mono font-semibold text-stone-600 dark:text-stone-300 uppercase">{editingTheme.accent || siteStyle.accentColor}</span>
                        </div>
                     </div>
                     <button 
                       type="submit"
-                      className="w-full bg-stone-900 text-white py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-stone-800 transition-all shadow-xl shadow-stone-900/10 active:scale-95"
+                      className="w-full bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-stone-800 dark:hover:bg-white transition-all shadow-sm active:scale-95"
                     >
-                      COMMIT TO VAULT
+                      Save Theme
                     </button>
                 </form>
              </motion.div>
@@ -1682,6 +1821,7 @@ export default function SiteBuilder() {
         )}
       </AnimatePresence>
 
+      {/* Delete Theme Modal */}
       <AnimatePresence>
         {showDeleteThemeModal && (
           <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
@@ -1693,46 +1833,42 @@ export default function SiteBuilder() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden p-8 z-10"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-8 z-10"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                  <Trash2 size={28} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <Trash2 size={24} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900">Purge Aesthetic</h3>
-                  <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Permanent Removal</p>
+                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Delete Theme</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Permanent removal</p>
                 </div>
               </div>
 
-              <div className="space-y-4 mb-8">
-                <p className="text-sm text-stone-600 leading-relaxed">
-                  Are you certain you wish to let the custom aesthetic profile <span className="font-bold text-stone-900">{themeToDelete?.name || 'Untitled Aesthetic'}</span> fade from the workshop record?
-                  This will permanently delete this design concept.
+              <div className="space-y-4 mb-6">
+                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                  Are you sure you want to delete <span className="font-bold text-stone-900 dark:text-white">{themeToDelete?.name || 'this theme'}</span>? This action cannot be undone.
                 </p>
-                <div className="p-4 bg-rose-50/50 rounded-2xl border border-rose-100/50">
-                  <p className="text-[10px] font-bold text-rose-600 uppercase tracking-widest leading-tight">
-                    Absolute: This action is final. The aesthetic profile will be erased immediately.
-                  </p>
-                </div>
               </div>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={confirmDeleteTheme}
                   disabled={isDeletingTheme}
-                  className="flex-1 bg-rose-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-rose-700 transition-all shadow-xl shadow-rose-900/20 active:scale-95 disabled:opacity-50"
+                  className="flex-1 bg-rose-600 text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-rose-700 transition-all shadow-sm active:scale-95 disabled:opacity-50"
                 >
-                  {isDeletingTheme ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Confirm Purging'}
+                  {isDeletingTheme ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Delete Theme'}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowDeleteThemeModal(false)}
-                  className="px-6 bg-stone-100 text-stone-500 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 transition-all font-display"
+                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-stone-200 dark:hover:bg-stone-700 transition-all"
                 >
-                  Hold
+                  Cancel
                 </button>
               </div>
             </motion.div>
@@ -1752,40 +1888,42 @@ export default function SiteBuilder() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden p-8"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-8"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                  <Save size={28} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <Save size={24} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900">Save Design</h3>
-                  <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Commit Blueprint</p>
+                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Save Design</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Save layout to My Sites</p>
                 </div>
               </div>
 
-              <div className="space-y-4 mb-8">
-                <p className="text-sm text-stone-600 leading-relaxed">
-                  Are you ready to commit this design to the secure vault? This will make the current layout your finalized blueprint.
+              <div className="mb-6">
+                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                  Save this page layout and theme settings so you can view, reuse, or edit it anytime from My Sites.
                 </p>
               </div>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={confirmSaveSite}
                   disabled={isSavingSite}
-                  className="flex-1 bg-amber-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-amber-700 transition-all shadow-xl shadow-amber-900/20 active:scale-95 disabled:opacity-50"
+                  className="flex-1 bg-emerald-600 text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-emerald-700 transition-all shadow-sm active:scale-95 disabled:opacity-50"
                 >
-                  {isSavingSite ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Commit Design'}
+                  {isSavingSite ? <Loader2 size={18} className="animate-spin mx-auto" /> : 'Save Design'}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowSaveModal(false)}
-                  className="px-6 bg-stone-100 text-stone-500 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 transition-all font-display"
+                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-stone-200 dark:hover:bg-stone-700 transition-all"
                 >
-                  Hold
+                  Cancel
                 </button>
               </div>
             </motion.div>
@@ -1805,44 +1943,41 @@ export default function SiteBuilder() {
               className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden p-8"
+              exit={{ scale: 0.96, opacity: 0, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl overflow-hidden p-6 sm:p-8"
             >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                  <Trash2 size={28} />
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <Trash2 size={24} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-serif font-bold text-stone-900">Erase Blueprint</h3>
-                  <p className="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Clear All Layers</p>
+                  <h3 className="text-xl font-serif font-bold text-stone-900 dark:text-white">Clear Canvas</h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Remove all sections</p>
                 </div>
               </div>
 
-              <div className="space-y-4 mb-8">
-                <p className="text-sm text-stone-600 leading-relaxed">
-                  Are you certain you wish to erase all constructed layers? This will wipe the canvas completely.
+              <div className="mb-6">
+                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+                  Are you sure you want to remove all sections from the canvas? You can still undo immediately afterward.
                 </p>
-                <div className="p-4 bg-rose-50/50 rounded-2xl border border-rose-100/50">
-                  <p className="text-[10px] font-bold text-rose-600 uppercase tracking-widest leading-tight">
-                    Absolute: This action is final.
-                  </p>
-                </div>
               </div>
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={confirmClearAll}
-                  className="flex-1 bg-rose-600 text-white py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-rose-700 transition-all shadow-xl shadow-rose-900/20 active:scale-95"
+                  className="flex-1 bg-rose-600 text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-rose-700 transition-all shadow-sm active:scale-95"
                 >
-                  Erase Layers
+                  Clear All
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowClearModal(false)}
-                  className="px-6 bg-stone-100 text-stone-500 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-stone-200 transition-all font-display"
+                  className="px-6 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-stone-200 dark:hover:bg-stone-700 transition-all"
                 >
-                  Hold
+                  Cancel
                 </button>
               </div>
             </motion.div>
